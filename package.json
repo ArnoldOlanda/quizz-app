@@ -1,0 +1,16 @@
+{
+  "name": "quiz-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "api:dev": "pnpm --filter api start:dev",
+    "api:build": "pnpm --filter api build",
+    "api:test": "pnpm --filter api test",
+    "api:lint": "pnpm --filter api lint",
+    "app:start": "pnpm --filter app start",
+    "app:android": "pnpm --filter app android",
+    "app:ios": "pnpm --filter app ios",
+    "app:lint": "pnpm --filter app lint",
+    "dev": "pnpm api:dev"
+  }
+}
