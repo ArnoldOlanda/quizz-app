@@ -25,6 +25,7 @@ export class GameService {
     });
     const quiz = await this.quizRepository.findOne({
       where: { id: createGameDto.quizId },
+      relations: ['questions'],
     });
 
     if (!room || !quiz) {
@@ -39,7 +40,12 @@ export class GameService {
 
     room.status = RoomStatus.WAITING;
 
-    return this.gameRepository.save(newGame);
+    const savedGame = await this.gameRepository.save(newGame);
+
+    return this.gameRepository.findOneOrFail({
+      where: { id: savedGame.id },
+      relations: ['room', 'room.players', 'quiz', 'quiz.questions'],
+    });
   }
 
   async startGame(gameId: string) {
@@ -120,7 +126,7 @@ export class GameService {
   async endGame(gameId: string) {
     const game = await this.gameRepository.findOne({
       where: { id: gameId },
-      relations: ['room', 'room.players', 'quiz', 'answers', 'answers.user'],
+      relations: ['room', 'room.players', 'quiz', 'quiz.questions', 'answers', 'answers.user'],
     });
 
     if (!game) {

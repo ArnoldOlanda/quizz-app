@@ -23,10 +23,10 @@ export class Game {
   @ManyToOne(() => Quiz, (quiz) => quiz.games, { onDelete: 'SET NULL', nullable: true })
   quiz: Quiz;
 
-  @Column({ type: 'timestamp', name: 'started_at' })
+  @Column({ type: 'timestamp', name: 'started_at', nullable: true })
   startedAt: Date;
 
-  @Column({ type: 'timestamp', name: 'ended_at' })
+  @Column({ type: 'timestamp', name: 'ended_at', nullable: true })
   endedAt: Date;
 
   @CreateDateColumn({ type: 'timestamp', name: 'created_at' })
