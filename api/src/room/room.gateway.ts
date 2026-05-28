@@ -17,7 +17,7 @@ import { Logger } from '@nestjs/common';
 @WebSocketGateway()
 export class RoomGateway implements OnGatewayDisconnect {
   @WebSocketServer()
-  server: Server;
+  server!: Server;
 
   private readonly logger = new Logger(RoomGateway.name);
 

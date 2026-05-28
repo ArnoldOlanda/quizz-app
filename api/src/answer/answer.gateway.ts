@@ -18,7 +18,7 @@ export class AnswerGateway {
   }
 
   @SubscribeMessage('findOneAnswer')
-  findOne(@MessageBody() id: number) {
+  findOne(@MessageBody() id: string) {
     return this.answerService.findOne(id);
   }
 
@@ -28,7 +28,7 @@ export class AnswerGateway {
   }
 
   @SubscribeMessage('removeAnswer')
-  remove(@MessageBody() id: number) {
+  remove(@MessageBody() id: string) {
     return this.answerService.remove(id);
   }
 }

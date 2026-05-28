@@ -15,34 +15,34 @@ import { Answer as AnswerEnum } from '../../question/enums/answer.enum';
 @Entity()
 export class Answer {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
   @ManyToOne(() => Game, (game) => game.answers, { onDelete: 'CASCADE' })
-  game: Game;
+  game!: Game;
 
   @ManyToOne(() => Question, (question) => question.answers, {
     onDelete: 'CASCADE',
   })
-  question: Question;
+  question!: Question;
 
   @ManyToOne(() => User, (user) => user.answers, { onDelete: 'CASCADE' })
-  user: User;
+  user!: User;
 
   @Column({ type: 'enum', enum: AnswerEnum })
-  answer: AnswerEnum;
+  answer!: AnswerEnum;
 
   @Column({ type: 'boolean', name: 'is_correct', default: false })
-  isCorrect: boolean;
+  isCorrect!: boolean;
 
   @Column({ type: 'integer', name: 'response_time' })
-  responseTime: number;
+  responseTime!: number;
 
   @CreateDateColumn({ type: 'timestamp', name: 'created_at' })
-  createdAt: Date;
+  createdAt!: Date;
 
   @UpdateDateColumn({ type: 'timestamp', name: 'updated_at' })
-  updatedAt: Date;
+  updatedAt!: Date;
 
   @DeleteDateColumn({ type: 'timestamp', name: 'deleted_at' })
-  deletedAt: Date;
+  deletedAt!: Date;
 }
