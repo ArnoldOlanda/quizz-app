@@ -81,7 +81,11 @@ export class RoomService {
     }
 
     const savedRoom = await this.roomRepository.save(room);
-    return savedRoom;
+    
+    return this.roomRepository.findOneOrFail({
+      where: { id: savedRoom.id },
+      relations: ['host', 'players'],
+    });
   }
 
   /**

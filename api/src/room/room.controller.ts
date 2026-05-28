@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { RoomService } from './room.service';
 import { CreateRoomDto } from './dto/create-room.dto';
 
@@ -12,5 +12,15 @@ export class RoomController {
         @Body() body: CreateRoomDto
     ){
         return this.roomService.create(body);
+    }
+
+    @Get('code/:roomCode')
+    findByCode(@Param('roomCode') roomCode: string) {
+        return this.roomService.findByCode(roomCode);
+    }
+
+    @Get(':id')
+    findOne(@Param('id') id: string) {
+        return this.roomService.findOne(id);
     }
 }
