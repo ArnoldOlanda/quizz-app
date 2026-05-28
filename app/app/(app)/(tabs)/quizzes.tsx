@@ -2,7 +2,6 @@ import { Link } from 'expo-router';
 import { Pressable, View, Text, StyleSheet, FlatList, ActivityIndicator, RefreshControl } from 'react-native';
 import { useQuizzes, useDeleteQuiz } from '@/hooks/use-quiz';
 import { Difficulty, type Quiz } from '@/types';
-import { useAuthStore } from '@/stores/auth.store';
 
 const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   [Difficulty.EASY]: 'Fácil',
@@ -16,10 +15,8 @@ const DIFFICULTY_COLORS: Record<Difficulty, string> = {
   [Difficulty.HARD]: '#ef4444',
 };
 
-export default function HomeScreen() {
+export default function QuizzesScreen() {
   const { data: quizzes, isLoading, refetch, isRefetching } = useQuizzes();
-  const user = useAuthStore((s) => s.user);
-  const logout = useAuthStore((s) => s.logout);
   const deleteQuiz = useDeleteQuiz();
 
   const handleDelete = (id: string) => {
@@ -37,39 +34,10 @@ export default function HomeScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <View>
-          <Text style={styles.greeting}>Hola, {user?.name}</Text>
-          <Text style={styles.title}>Quizzes disponibles</Text>
-        </View>
-        <View style={styles.headerActions}>
-          <Link href="/(app)/quiz/create" asChild>
-            <Pressable style={styles.createButton}>
-              <Text style={styles.createButtonText}>+ Crear</Text>
-            </Pressable>
-          </Link>
-          <Pressable onPress={logout} style={styles.logoutButton}>
-            <Text style={styles.logoutButtonText}>Salir</Text>
-          </Pressable>
-        </View>
-      </View>
-
-      <View style={styles.multiplayerSection}>
-        <Link href="/(app)/room/create" asChild>
-          <Pressable style={styles.roomButton}>
-            <Text style={styles.roomButtonIcon}>🎮</Text>
-            <View>
-              <Text style={styles.roomButtonText}>Crear sala</Text>
-              <Text style={styles.roomButtonSubtext}>Jugá con amigos</Text>
-            </View>
-          </Pressable>
-        </Link>
-        <Link href="/(app)/room/join" asChild>
-          <Pressable style={[styles.roomButton, styles.roomButtonSecondary]}>
-            <Text style={styles.roomButtonIcon}>🔗</Text>
-            <View>
-              <Text style={[styles.roomButtonText, styles.roomButtonTextSecondary]}>Unirse</Text>
-              <Text style={styles.roomButtonSubtext}>Con código</Text>
-            </View>
+        <Text style={styles.title}>Quizzes</Text>
+        <Link href="/(app)/quiz/create" asChild>
+          <Pressable style={styles.createButton}>
+            <Text style={styles.createButtonText}>+ Crear</Text>
           </Pressable>
         </Link>
       </View>
@@ -148,18 +116,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#eee',
   },
-  greeting: {
-    fontSize: 14,
-    color: '#666',
-  },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
     color: '#111',
-    marginTop: 4,
-  },
-  headerActions: {
-    gap: 8,
   },
   createButton: {
     backgroundColor: '#0a7ea4',
@@ -171,55 +131,6 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: '600',
     fontSize: 14,
-  },
-  logoutButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#ddd',
-  },
-  logoutButtonText: {
-    color: '#666',
-    fontSize: 12,
-  },
-  multiplayerSection: {
-    flexDirection: 'row',
-    padding: 16,
-    gap: 12,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  roomButton: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#0a7ea4',
-    padding: 16,
-    borderRadius: 12,
-    gap: 12,
-  },
-  roomButtonSecondary: {
-    backgroundColor: '#fff',
-    borderWidth: 2,
-    borderColor: '#10b981',
-  },
-  roomButtonIcon: {
-    fontSize: 24,
-  },
-  roomButtonText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-  roomButtonTextSecondary: {
-    color: '#10b981',
-  },
-  roomButtonSubtext: {
-    color: 'rgba(255,255,255,0.8)',
-    fontSize: 12,
-    marginTop: 2,
   },
   list: {
     padding: 16,
@@ -285,12 +196,12 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: '#f0f0f0',
     paddingTop: 10,
-    gap: 12,
-    justifyContent: 'center',
+    gap: 4,
+    justifyContent: 'flex-end',
   },
   editButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 2,
     borderRadius: 6,
     borderWidth: 1,
     borderColor: '#0a7ea4',
@@ -302,8 +213,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   deleteButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 2,
     borderRadius: 6,
     borderWidth: 1,
     borderColor: '#fecaca',

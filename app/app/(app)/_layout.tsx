@@ -10,7 +10,7 @@ export default function AppLayout() {
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="index" />
+      <Stack.Screen name="(tabs)" />
       <Stack.Screen name="quiz/[id]" />
       <Stack.Screen name="quiz/create" />
       <Stack.Screen name="quiz/edit/[id]" />
