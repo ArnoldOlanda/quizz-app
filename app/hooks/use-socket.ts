@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect } from 'react';
 import { getSocket } from '@/lib';
 
 export function useSocket() {
@@ -29,41 +29,32 @@ export function useSocket() {
     };
   }, [socket]);
 
-  const emit = useCallback(
-    <T = any>(event: string, data?: any): Promise<T> => {
-      return new Promise((resolve, reject) => {
-        socket.emit(event, data, (response: any) => {
-          if (response?.error) {
-            reject(new Error(response.error));
-          } else {
-            resolve(response);
-          }
-        });
+  const emit = <T = any>(event: string, data?: any): Promise<T> => {
+    return new Promise((resolve, reject) => {
+      socket.emit(event, data, (response: any) => {
+        if (response?.error) {
+          reject(new Error(response.error));
+        } else {
+          resolve(response);
+        }
       });
-    },
-    [socket]
-  );
+    });
+  };
 
-  const on = useCallback(
-    (event: string, callback: (...args: any[]) => void) => {
-      socket.on(event, callback);
-      return () => {
-        socket.off(event, callback);
-      };
-    },
-    [socket]
-  );
+  const on = (event: string, callback: (...args: any[]) => void) => {
+    socket.on(event, callback);
+    return () => {
+      socket.off(event, callback);
+    };
+  };
 
-  const off = useCallback(
-    (event: string, callback?: (...args: any[]) => void) => {
-      if (callback) {
-        socket.off(event, callback);
-      } else {
-        socket.off(event);
-      }
-    },
-    [socket]
-  );
+  const off = (event: string, callback?: (...args: any[]) => void) => {
+    if (callback) {
+      socket.off(event, callback);
+    } else {
+      socket.off(event);
+    }
+  };
 
   return {
     socket,

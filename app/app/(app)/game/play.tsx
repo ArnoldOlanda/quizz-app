@@ -47,7 +47,7 @@ export default function PlayScreen() {
       };
       useGameStore.getState().startQuestion(question, data.questionNumber - 1, data.question.timeLimit);
       setQuestionStartTime(Date.now());
-    });
+  });
 
     const unsubTimerUpdate = on('timer-update', (data: { timeRemaining: number }) => {
       useGameStore.getState().updateTimer(data.timeRemaining);
@@ -80,7 +80,7 @@ export default function PlayScreen() {
     };
   }, [room, gameId, on]);
 
-  const handleAnswer = useCallback(async (option: AnswerOption) => {
+  const handleAnswer = async (option: AnswerOption) => {
     if (!gameId || !currentQuestion || !user || myAnswer) return;
 
     const timeElapsed = (Date.now() - questionStartTime) / 1000;
@@ -98,7 +98,7 @@ export default function PlayScreen() {
     } catch (error) {
       console.error('Error submitting answer:', error);
     }
-  }, [gameId, currentQuestion, user, myAnswer, questionStartTime, emit]);
+  };
 
   const getOptionStyle = (option: AnswerOption, index: number) => {
     if (phase === 'answer-feedback' || phase === 'leaderboard') {
