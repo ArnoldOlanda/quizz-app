@@ -10,6 +10,16 @@ import { AnswerOption, type QuestionStartedEvent, type QuestionEndedEvent, type 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'];
 const OPTION_COLORS = ['#ef4444', '#3b82f6', '#f59e0b', '#10b981'];
 
+const TIMER_GREEN = '#10b981';
+const TIMER_YELLOW = '#f59e0b';
+const TIMER_RED = '#ef4444';
+
+const getTimerColor = (percent: number): string => {
+  if (percent > 30) return TIMER_GREEN;
+  if (percent > 5) return TIMER_YELLOW;
+  return TIMER_RED;
+};
+
 export default function PlayScreen() {
   const user = useAuthStore((s) => s.user);
   const room = useRoomStore((s) => s.room);
@@ -18,6 +28,7 @@ export default function PlayScreen() {
   const currentQuestion = useGameStore((s) => s.currentQuestion);
   const currentQuestionIndex = useGameStore((s) => s.currentQuestionIndex);
   const totalQuestions = useGameStore((s) => s.totalQuestions);
+  const questionTimeLimit = useGameStore((s) => s.questionTimeLimit);
   const timeRemaining = useGameStore((s) => s.timeRemaining);
   const myAnswer = useGameStore((s) => s.myAnswer);
   const isCorrect = useGameStore((s) => s.isCorrect);
@@ -132,11 +143,20 @@ export default function PlayScreen() {
             {currentQuestionIndex + 1} / {totalQuestions}
           </Text>
         </View>
-        <View style={[styles.timerContainer, timeRemaining <= 5 && styles.timerWarning]}>
-          <Text style={[styles.timerText, timeRemaining <= 5 && styles.timerTextWarning]}>
-            {timeRemaining}s
-          </Text>
+        <View style={styles.timerBarContainer}>
+          <View
+            style={[
+              styles.timerBarFill,
+              {
+                width: `${(timeRemaining / questionTimeLimit) * 100}%`,
+                backgroundColor: getTimerColor(
+                  (timeRemaining / questionTimeLimit) * 100
+                ),
+              },
+            ]}
+          />
         </View>
+        <Text style={styles.timerText}>{timeRemaining}s</Text>
       </View>
 
       {phase === 'question' && currentQuestion && (
@@ -239,7 +259,6 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
     padding: 20,
     paddingTop: 60,
@@ -256,24 +275,24 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
-  timerContainer: {
-    backgroundColor: '#10b981',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    minWidth: 60,
-    alignItems: 'center',
+  timerBarContainer: {
+    flex: 1,
+    height: 10,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderRadius: 5,
+    overflow: 'hidden',
+    marginHorizontal: 12,
   },
-  timerWarning: {
-    backgroundColor: '#ef4444',
+  timerBarFill: {
+    height: '100%',
+    borderRadius: 5,
   },
   timerText: {
     color: '#fff',
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  timerTextWarning: {
-    color: '#fff',
+    fontSize: 13,
+    fontWeight: '600',
+    minWidth: 32,
+    textAlign: 'right',
   },
   content: {
     flex: 1,

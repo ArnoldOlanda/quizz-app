@@ -15,6 +15,7 @@ interface GameState {
   currentQuestionIndex: number;
   currentQuestion: GameQuestion | null;
   totalQuestions: number;
+  questionTimeLimit: number;
   timeRemaining: number;
   leaderboard: LeaderboardEntry[];
   myAnswer: string | null;
@@ -42,6 +43,7 @@ export const useGameStore = create<GameState>((set) => ({
   currentQuestionIndex: 0,
   currentQuestion: null,
   totalQuestions: 0,
+  questionTimeLimit: 0,
   timeRemaining: 0,
   leaderboard: [],
   myAnswer: null,
@@ -58,6 +60,7 @@ export const useGameStore = create<GameState>((set) => ({
       phase: 'question',
       currentQuestion: question,
       currentQuestionIndex: index,
+      questionTimeLimit: timeLimit,
       timeRemaining: timeLimit,
       myAnswer: null,
       isCorrect: null,
@@ -95,6 +98,7 @@ export const useGameStore = create<GameState>((set) => ({
       currentQuestionIndex: 0,
       currentQuestion: null,
       totalQuestions: 0,
+      questionTimeLimit: 0,
       timeRemaining: 0,
       leaderboard: [],
       myAnswer: null,
