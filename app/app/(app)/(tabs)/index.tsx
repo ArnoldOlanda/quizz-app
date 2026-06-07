@@ -1,8 +1,10 @@
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { Pressable, View, Text, StyleSheet, ScrollView } from 'react-native';
+import { Entypo } from '@expo/vector-icons';
 import { useAuthStore } from '@/stores/auth.store';
 
 export default function HomeScreen() {
+  const router = useRouter();
   const user = useAuthStore((s) => s.user);
 
   return (
@@ -15,24 +17,25 @@ export default function HomeScreen() {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Multijugador</Text>
         <View style={styles.roomActions}>
-          <Link href="/(app)/room/create" asChild>
-            <Pressable style={styles.roomButton}>
-              <Text style={styles.roomButtonIcon}>🎮</Text>
-              <View>
-                <Text style={styles.roomButtonText}>Crear sala</Text>
-                <Text style={styles.roomButtonSubtext}>Jugá con amigos</Text>
-              </View>
-            </Pressable>
-          </Link>
-          <Link href="/(app)/room/join" asChild>
-            <Pressable style={[styles.roomButton, styles.roomButtonSecondary]}>
-              <Text style={styles.roomButtonIcon}>🔗</Text>
-              <View>
-                <Text style={[styles.roomButtonText, styles.roomButtonTextSecondary]}>Unirse</Text>
-                <Text style={styles.roomButtonSubtext}>Con código</Text>
-              </View>
-            </Pressable>
-          </Link>
+          <Pressable 
+            style={styles.roomButton}
+            onPress={() => router.push('/(app)/room/join')}
+          >
+            <Entypo name="link" size={24} color="#fff" />
+            <View>
+              <Text style={[styles.roomButtonText, {color: '#fff'}]}>Unirse</Text>
+              <Text style={styles.roomButtonSubtext}>Con código</Text>
+            </View>
+          </Pressable>
+          <Pressable 
+            style={[styles.roomButton, styles.roomButtonSecondary]}
+            onPress={() => router.push('/(app)/room/create')}
+          >
+            <Entypo name="game-controller" size={24} color="#0a7ea4" />
+            <View>
+              <Text style={styles.roomButtonText}>Crear</Text>
+            </View>
+          </Pressable>
         </View>
       </View>
 
@@ -42,7 +45,7 @@ export default function HomeScreen() {
           <Text style={styles.emptyIcon}>🔍</Text>
           <Text style={styles.emptyText}>No hay salas activas</Text>
           <Text style={styles.emptySubtext}>
-            Creá una o unite con un código
+            Crea una o unete con un código.
           </Text>
         </View>
       </View>
@@ -85,36 +88,37 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   roomActions: {
+    width: '100%',
     flexDirection: 'row',
-    gap: 12,
+    gap: 4,
   },
   roomButton: {
-    flex: 1,
+    flex: 2,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: '#0a7ea4',
     padding: 16,
     borderRadius: 12,
-    gap: 12,
+    gap: 4,
   },
   roomButtonSecondary: {
+    flex: 1,
     backgroundColor: '#fff',
-    borderWidth: 2,
-    borderColor: '#10b981',
-  },
-  roomButtonIcon: {
-    fontSize: 24,
+    borderWidth: 1,
+    borderColor: '#0a7ea4',
+    justifyContent: 'center',
   },
   roomButtonText: {
-    color: '#fff',
+    color: '#0a7ea4',
     fontWeight: 'bold',
     fontSize: 16,
   },
   roomButtonTextSecondary: {
-    color: '#10b981',
+    color: '#d4e8ff',
   },
   roomButtonSubtext: {
-    color: 'rgba(255,255,255,0.8)',
+    color: '#c6e4ff',
     fontSize: 12,
     marginTop: 2,
   },
