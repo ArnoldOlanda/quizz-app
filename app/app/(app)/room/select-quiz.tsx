@@ -20,12 +20,22 @@ const DIFFICULTY_COLORS: Record<Difficulty, string> = {
 export default function SelectQuizScreen() {
   const { data: quizzes, isLoading } = useQuizzes();
   const room = useRoomStore((s) => s.room);
+  const setSelectedQuiz = useRoomStore((s) => s.setSelectedQuiz);
   const { emit } = useSocket();
 
   const handleSelectQuiz = async (quizId: string) => {
     if (!room) return;
+    const selectedQuiz = quizzes?.find((quiz) => quiz.id === quizId);
 
     try {
+      if (selectedQuiz) {
+        setSelectedQuiz({
+          id: selectedQuiz.id,
+          name: selectedQuiz.name,
+          difficulty: selectedQuiz.difficulty,
+          totalQuestions: selectedQuiz.questions?.length ?? 0,
+        });
+      }
       await emit('select-quiz', { roomId: room.id, quizId });
       router.back();
     } catch (error: any) {

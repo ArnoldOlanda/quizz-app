@@ -19,6 +19,7 @@ interface GameState {
   timeRemaining: number;
   leaderboard: LeaderboardEntry[];
   myAnswer: string | null;
+  answerSubmitted: boolean;
   isCorrect: boolean | null;
   correctAnswer: string | null;
   finalStats: {
@@ -30,7 +31,8 @@ interface GameState {
   setTotalQuestions: (total: number) => void;
   startQuestion: (question: GameQuestion, index: number, timeLimit: number) => void;
   updateTimer: (timeRemaining: number) => void;
-  submitAnswer: (answer: string, isCorrect: boolean, correctAnswer: string) => void;
+  submitAnswer: (answer: string) => void;
+  revealAnswer: (correctAnswer: string) => void;
   setLeaderboard: (leaderboard: LeaderboardEntry[]) => void;
   setPhase: (phase: GamePhase) => void;
   endGame: (stats: { totalQuestions: number; averageScore: number }) => void;
@@ -47,6 +49,7 @@ export const useGameStore = create<GameState>((set) => ({
   timeRemaining: 0,
   leaderboard: [],
   myAnswer: null,
+  answerSubmitted: false,
   isCorrect: null,
   correctAnswer: null,
   finalStats: null,
@@ -63,19 +66,25 @@ export const useGameStore = create<GameState>((set) => ({
       questionTimeLimit: timeLimit,
       timeRemaining: timeLimit,
       myAnswer: null,
+      answerSubmitted: false,
       isCorrect: null,
       correctAnswer: null,
     }),
 
   updateTimer: (timeRemaining) => set({ timeRemaining }),
 
-  submitAnswer: (answer, isCorrect, correctAnswer) =>
+  submitAnswer: (answer) =>
     set({
-      phase: 'answer-feedback',
       myAnswer: answer,
-      isCorrect,
-      correctAnswer,
+      answerSubmitted: true,
     }),
+
+  revealAnswer: (correctAnswer) =>
+    set((state) => ({
+      phase: 'answer-feedback',
+      correctAnswer,
+      isCorrect: state.myAnswer ? state.myAnswer === correctAnswer : false,
+    })),
 
   setLeaderboard: (leaderboard) =>
     set({
@@ -102,6 +111,7 @@ export const useGameStore = create<GameState>((set) => ({
       timeRemaining: 0,
       leaderboard: [],
       myAnswer: null,
+      answerSubmitted: false,
       isCorrect: null,
       correctAnswer: null,
       finalStats: null,

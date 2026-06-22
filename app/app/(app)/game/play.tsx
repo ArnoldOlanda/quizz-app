@@ -1,10 +1,11 @@
-import { useEffect, useState, useCallback } from 'react';
-import { View, Text, StyleSheet, Pressable, Animated } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { router } from 'expo-router';
+import { useIsFocused } from '@react-navigation/native';
 import { useSocket } from '@/hooks/use-socket';
 import { useAuthStore } from '@/stores/auth.store';
 import { useRoomStore } from '@/stores/room.store';
-import { useGameStore, type GamePhase } from '@/stores/game.store';
+import { useGameStore } from '@/stores/game.store';
 import { AnswerOption, type QuestionStartedEvent, type QuestionEndedEvent, type LeaderboardUpdateEvent, type GameEndedEvent } from '@/types';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'];
@@ -31,16 +32,20 @@ export default function PlayScreen() {
   const questionTimeLimit = useGameStore((s) => s.questionTimeLimit);
   const timeRemaining = useGameStore((s) => s.timeRemaining);
   const myAnswer = useGameStore((s) => s.myAnswer);
+  const answerSubmitted = useGameStore((s) => s.answerSubmitted);
   const isCorrect = useGameStore((s) => s.isCorrect);
   const correctAnswer = useGameStore((s) => s.correctAnswer);
   const leaderboard = useGameStore((s) => s.leaderboard);
-  const finalStats = useGameStore((s) => s.finalStats);
 
   const { on, emit } = useSocket();
+  const isFocused = useIsFocused();
   const [questionStartTime, setQuestionStartTime] = useState<number>(0);
-  const [timerScale] = useState(new Animated.Value(1));
 
   useEffect(() => {
+    if (!isFocused) {
+      return;
+    }
+
     if (!room || !gameId) {
       router.replace('/(app)');
       return;
@@ -58,18 +63,14 @@ export default function PlayScreen() {
       };
       useGameStore.getState().startQuestion(question, data.questionNumber - 1, data.question.timeLimit);
       setQuestionStartTime(Date.now());
-  });
+    });
 
     const unsubTimerUpdate = on('timer-update', (data: { timeRemaining: number }) => {
       useGameStore.getState().updateTimer(data.timeRemaining);
     });
 
     const unsubQuestionEnded = on('question-ended', (data: QuestionEndedEvent) => {
-      useGameStore.getState().submitAnswer(
-        useGameStore.getState().myAnswer || '',
-        useGameStore.getState().myAnswer === data.correctAnswer,
-        data.correctAnswer
-      );
+      useGameStore.getState().revealAnswer(data.correctAnswer);
     });
 
     const unsubLeaderboard = on('leaderboard-update', (data: LeaderboardUpdateEvent) => {
@@ -89,14 +90,14 @@ export default function PlayScreen() {
       unsubLeaderboard();
       unsubGameEnded();
     };
-  }, [room, gameId, on]);
+  }, [isFocused, room, gameId, on]);
 
   const handleAnswer = async (option: AnswerOption) => {
-    if (!gameId || !currentQuestion || !user || myAnswer) return;
+    if (!gameId || !currentQuestion || !user || answerSubmitted) return;
 
     const timeElapsed = (Date.now() - questionStartTime) / 1000;
 
-    useGameStore.getState().submitAnswer(option, false, '');
+    useGameStore.getState().submitAnswer(option);
 
     try {
       await emit('submit-answer', {
@@ -120,6 +121,11 @@ export default function PlayScreen() {
         return [styles.option, { backgroundColor: '#fee2e2', borderColor: '#ef4444' }];
       }
     }
+
+    if (phase === 'question' && answerSubmitted && option === myAnswer) {
+      return [styles.option, { backgroundColor: '#dbeafe', borderColor: '#2563eb' }];
+    }
+
     return [styles.option, { backgroundColor: OPTION_COLORS[index] + '20', borderColor: OPTION_COLORS[index] }];
   };
 
@@ -176,7 +182,7 @@ export default function PlayScreen() {
                 key={option}
                 style={getOptionStyle(option, index)}
                 onPress={() => handleAnswer(option)}
-                disabled={!!myAnswer}
+                disabled={answerSubmitted}
               >
                 <View style={getOptionLabelStyle(index)}>
                   <Text style={styles.optionLabelText}>{OPTION_LABELS[index]}</Text>
@@ -185,13 +191,30 @@ export default function PlayScreen() {
               </Pressable>
             ))}
           </View>
+
+          {answerSubmitted && (
+            <View style={styles.answerSubmittedBox}>
+              <Text style={styles.answerSubmittedTitle}>Respuesta enviada</Text>
+              <Text style={styles.answerSubmittedText}>
+                Esperando a que termine el tiempo para mostrar el resultado.
+              </Text>
+            </View>
+          )}
         </View>
       )}
 
       {phase === 'answer-feedback' && (
         <View style={styles.content}>
           <View style={styles.feedbackContainer}>
-            {isCorrect ? (
+            {myAnswer === null ? (
+              <>
+                <Text style={styles.feedbackIcon}>⏱️</Text>
+                <Text style={styles.feedbackTextTimeout}>Se acabó el tiempo</Text>
+                <Text style={styles.correctAnswerText}>
+                  La respuesta correcta era: {correctAnswer}
+                </Text>
+              </>
+            ) : isCorrect ? (
               <>
                 <Text style={styles.feedbackIcon}>✓</Text>
                 <Text style={styles.feedbackTextCorrect}>¡Correcto!</Text>
@@ -213,28 +236,32 @@ export default function PlayScreen() {
         <View style={styles.content}>
           <Text style={styles.leaderboardTitle}>Ranking</Text>
           <View style={styles.leaderboardList}>
-            {leaderboard.slice(0, 5).map((entry, index) => (
-              <View
-                key={entry.playerId}
-                style={[
-                  styles.leaderboardItem,
-                  entry.playerId === user?.id && styles.leaderboardItemMe,
-                ]}
-              >
-                <Text style={styles.leaderboardRank}>
-                  {entry.medal === 'gold' ? '🥇' : entry.medal === 'silver' ? '🥈' : entry.medal === 'bronze' ? '🥉' : `#${index + 1}`}
-                </Text>
-                <View style={styles.leaderboardInfo}>
-                  <Text style={styles.leaderboardName}>
-                    {entry.playerName}
-                    {entry.playerId === user?.id && ' (vos)'}
+            {[...leaderboard]
+              .sort((a, b) => a.rank - b.rank || b.points - a.points)
+              .slice(0, 5)
+              .map((entry, index) => (
+                <View
+                  key={entry.playerId}
+                  style={[
+                    styles.leaderboardItem,
+                    entry.playerId === user?.id && styles.leaderboardItemMe,
+                  ]}
+                >
+                  <Text style={styles.leaderboardRank}>
+                    {entry.medal === 'gold' ? '🥇' : entry.medal === 'silver' ? '🥈' : entry.medal === 'bronze' ? '🥉' : `#${index + 1}`}
                   </Text>
-                  <Text style={styles.leaderboardStats}>
-                    {entry.correctAnswers} correctas · {entry.points} pts
-                  </Text>
+                  <View style={styles.leaderboardInfo}>
+                    <Text style={styles.leaderboardName}>
+                      {entry.playerName}
+                      {entry.playerId === user?.id && ' (vos)'}
+                    </Text>
+                    <Text style={styles.leaderboardStats}>
+                      {entry.correctAnswers} correctas · {entry.points} pts
+                    </Text>
+                  </View>
+                  <Text style={styles.leaderboardPoints}>{entry.points}</Text>
                 </View>
-              </View>
-            ))}
+              ))}
           </View>
         </View>
       )}
@@ -338,6 +365,24 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#333',
   },
+  answerSubmittedBox: {
+    marginTop: 20,
+    padding: 16,
+    borderRadius: 12,
+    backgroundColor: '#eff6ff',
+    borderWidth: 1,
+    borderColor: '#bfdbfe',
+  },
+  answerSubmittedTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1d4ed8',
+    marginBottom: 4,
+  },
+  answerSubmittedText: {
+    fontSize: 14,
+    color: '#475569',
+  },
   feedbackContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -357,10 +402,16 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#ef4444',
   },
+  feedbackTextTimeout: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#f59e0b',
+  },
   correctAnswerText: {
     fontSize: 16,
     color: '#666',
     marginTop: 12,
+    textAlign: 'center',
   },
   leaderboardTitle: {
     fontSize: 24,
@@ -400,5 +451,10 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#666',
     marginTop: 2,
+  },
+  leaderboardPoints: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#0a7ea4',
   },
 });

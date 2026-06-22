@@ -17,8 +17,12 @@ export default function CreateRoomScreen() {
   const createRoomMutation = useMutation({
     mutationFn: async () => {
       const data = await roomService.create({ hostId: user?.id });
-      await emit('join-room', { roomId: data.id, userId: user?.id, playerId: user?.id });
-      return data;
+      const joinedRoom = await emit('join-room', {
+        roomId: data.id,
+        userId: user?.id,
+        playerId: user?.id,
+      });
+      return joinedRoom ?? data;
     },
     onSuccess: (data) => {
       setRoom(data);
@@ -63,8 +67,6 @@ export default function CreateRoomScreen() {
     );
   }
 
-  const players = room.players ?? [];
-
   if (createRoomMutation.isError) {
     return (
       <View style={styles.center}>
@@ -81,6 +83,8 @@ export default function CreateRoomScreen() {
       </View>
     );
   }
+
+  const players = room.players ?? [];
 
   return (
     <View style={styles.container}>

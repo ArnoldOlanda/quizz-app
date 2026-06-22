@@ -17,8 +17,11 @@ export default function ResultsScreen() {
     router.replace('/(app)');
   };
 
-  const winner = leaderboard[0];
-  const myEntry = leaderboard.find((e) => e.playerId === user?.id);
+  const sortedLeaderboard = [...leaderboard].sort(
+    (a, b) => a.rank - b.rank || b.points - a.points
+  );
+  const winner = sortedLeaderboard[0];
+  const myEntry = sortedLeaderboard.find((e) => e.playerId === user?.id);
   const myRank = myEntry?.rank;
 
   return (
@@ -58,7 +61,7 @@ export default function ResultsScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Ranking final</Text>
           <View style={styles.leaderboardList}>
-            {leaderboard.map((entry, index) => (
+            {sortedLeaderboard.map((entry, index) => (
               <View
                 key={entry.playerId}
                 style={[

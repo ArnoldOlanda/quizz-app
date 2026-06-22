@@ -11,7 +11,7 @@ import { getErrorMessage } from '@/lib';
 export default function JoinRoomScreen() {
   const [code, setCode] = useState('');
   const user = useAuthStore((s) => s.user);
-  const { setRoom, clearRoom } = useRoomStore();
+  const { setRoom, setIsHost, clearRoom } = useRoomStore();
   const { emit } = useSocket();
 
   const joinMutation = useMutation({
@@ -23,6 +23,8 @@ export default function JoinRoomScreen() {
 
       const room = await roomService.findByCode(trimmedCode);
 
+      clearRoom();
+
       await emit('join-room', {
         roomId: room.id,
         userId: user?.id,
@@ -33,6 +35,7 @@ export default function JoinRoomScreen() {
     },
     onSuccess: (room) => {
       setRoom(room);
+      setIsHost(false);
       router.replace('/(app)/room/lobby');
     },
     onError: (error) => {

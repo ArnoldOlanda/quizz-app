@@ -1,23 +1,37 @@
 import { useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView, Alert } from 'react-native';
 import { router } from 'expo-router';
+import { useIsFocused } from '@react-navigation/native';
 import { useSocket } from '@/hooks/use-socket';
 import { useAuthStore } from '@/stores/auth.store';
 import { useRoomStore } from '@/stores/room.store';
 import { useGameStore } from '@/stores/game.store';
-import type { GameStartedEvent } from '@/types';
+import { Difficulty, type GameStartedEvent } from '@/types';
+
+const DIFFICULTY_LABELS: Record<Difficulty, string> = {
+  [Difficulty.EASY]: 'Fácil',
+  [Difficulty.MEDIUM]: 'Media',
+  [Difficulty.HARD]: 'Difícil',
+};
+
+const DIFFICULTY_COLORS: Record<Difficulty, string> = {
+  [Difficulty.EASY]: '#10b981',
+  [Difficulty.MEDIUM]: '#f59e0b',
+  [Difficulty.HARD]: '#ef4444',
+};
 
 export default function LobbyScreen() {
   const user = useAuthStore((s) => s.user);
   const room = useRoomStore((s) => s.room);
   const isHost = useRoomStore((s) => s.isHost);
   const gameId = useRoomStore((s) => s.gameId);
+  const selectedQuiz = useRoomStore((s) => s.selectedQuiz);
   const { setGameId, setTotalQuestions } = useGameStore();
   const { on, emit } = useSocket();
+  const isFocused = useIsFocused();
 
   useEffect(() => {
     if (!room) {
-      router.replace('/(app)');
       return;
     }
 
@@ -35,6 +49,12 @@ export default function LobbyScreen() {
 
     const unsubQuizSelected = on('quiz-selected', (data: any) => {
       useRoomStore.getState().setGameId(data.game.id);
+      useRoomStore.getState().setSelectedQuiz({
+        id: data.quiz.id,
+        name: data.quiz.name,
+        difficulty: data.quiz.difficulty,
+        totalQuestions: data.quiz.totalQuestions ?? 0,
+      });
     });
 
     const unsubGameStarted = on('game-started', (data: GameStartedEvent) => {
@@ -57,6 +77,12 @@ export default function LobbyScreen() {
       unsubRoomClosed();
     };
   }, [room, on, setGameId, setTotalQuestions]);
+
+  useEffect(() => {
+    if (!room && isFocused) {
+      router.replace('/(app)');
+    }
+  }, [isFocused, room]);
 
   if (!room) {
     return null;
@@ -160,6 +186,38 @@ export default function LobbyScreen() {
             </Pressable>
           </View>
         )}
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Quiz seleccionado</Text>
+          {selectedQuiz ? (
+            <View style={styles.quizCard}>
+              <View style={styles.quizCardHeader}>
+                <Text style={styles.quizName}>{selectedQuiz.name}</Text>
+                <View
+                  style={[
+                    styles.quizDifficultyBadge,
+                    { backgroundColor: DIFFICULTY_COLORS[selectedQuiz.difficulty] },
+                  ]}
+                >
+                  <Text style={styles.quizDifficultyText}>
+                    {DIFFICULTY_LABELS[selectedQuiz.difficulty]}
+                  </Text>
+                </View>
+              </View>
+              <Text style={styles.quizMeta}>
+                {selectedQuiz.totalQuestions} preguntas
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.quizEmptyCard}>
+              <Text style={styles.quizEmptyText}>
+                {isHost
+                  ? 'Todavía no seleccionaste un quiz.'
+                  : 'Esperando a que el host seleccione un quiz.'}
+              </Text>
+            </View>
+          )}
+        </View>
       </ScrollView>
 
       <View style={styles.footer}>
@@ -286,6 +344,51 @@ const styles = StyleSheet.create({
     color: '#0a7ea4',
     fontSize: 16,
     fontWeight: '600',
+  },
+  quizCard: {
+    backgroundColor: '#f9f9f9',
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#eee',
+  },
+  quizCardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+  },
+  quizName: {
+    flex: 1,
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#111',
+  },
+  quizDifficultyBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  quizDifficultyText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  quizMeta: {
+    marginTop: 8,
+    fontSize: 13,
+    color: '#666',
+  },
+  quizEmptyCard: {
+    backgroundColor: '#f9f9f9',
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#eee',
+  },
+  quizEmptyText: {
+    fontSize: 14,
+    color: '#666',
   },
   footer: {
     padding: 20,

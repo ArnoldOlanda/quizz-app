@@ -180,14 +180,6 @@ export class GameGateway implements OnGatewayDisconnect {
       received: true,
     });
 
-    // Get game to check total players
-    const game = await this.gameService.getGameState(gameId);
-    
-    // Check if all players have answered
-    if (gameState.answeredPlayers.size === game.room.players.length) {
-      this.endQuestion(gameId, game.room.roomCode);
-    }
-
     return { success: true };
   }
 
