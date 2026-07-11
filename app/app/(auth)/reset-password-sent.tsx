@@ -1,5 +1,6 @@
 import { useLocalSearchParams, router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Colors } from '@/constants/theme';
 
 export default function ResetPasswordSentScreen() {
   const { email } = useLocalSearchParams<{ email: string }>();
@@ -31,7 +32,7 @@ export default function ResetPasswordSentScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     padding: 24,
   },
@@ -42,7 +43,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#e3f2fd',
+    backgroundColor: Colors.infoBackground,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 24,
@@ -53,36 +54,36 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#111',
+    color: Colors.text,
     marginBottom: 16,
     textAlign: 'center',
   },
   description: {
     fontSize: 16,
-    color: '#666',
+    color: Colors.textMuted,
     textAlign: 'center',
     marginBottom: 8,
   },
   email: {
     fontWeight: '600',
-    color: '#333',
+    color: Colors.text,
   },
   instructions: {
     fontSize: 14,
-    color: '#888',
+    color: Colors.textMuted,
     textAlign: 'center',
     marginBottom: 32,
     lineHeight: 20,
   },
   button: {
-    backgroundColor: '#0a7ea4',
+    backgroundColor: Colors.primary,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
     width: '100%',
   },
   buttonText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },

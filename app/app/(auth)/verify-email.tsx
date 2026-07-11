@@ -1,6 +1,7 @@
 import { useLocalSearchParams, router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View, ActivityIndicator } from 'react-native';
 import { useResendVerificationEmail } from '@/hooks/use-auth';
+import { Colors } from '@/constants/theme';
 
 export default function VerifyEmailScreen() {
   const { email } = useLocalSearchParams<{ email: string }>();
@@ -46,7 +47,7 @@ export default function VerifyEmailScreen() {
           disabled={resendMutation.isPending}
         >
           {resendMutation.isPending ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={Colors.onPrimary} />
           ) : (
             <Text style={styles.buttonText}>Reenviar email</Text>
           )}
@@ -63,7 +64,7 @@ export default function VerifyEmailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     padding: 24,
   },
@@ -74,7 +75,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#e3f2fd',
+    backgroundColor: Colors.infoBackground,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 24,
@@ -85,49 +86,49 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#111',
+    color: Colors.text,
     marginBottom: 16,
     textAlign: 'center',
   },
   description: {
     fontSize: 16,
-    color: '#666',
+    color: Colors.textMuted,
     textAlign: 'center',
     marginBottom: 8,
   },
   email: {
     fontWeight: '600',
-    color: '#333',
+    color: Colors.text,
   },
   instructions: {
     fontSize: 14,
-    color: '#888',
+    color: Colors.textMuted,
     textAlign: 'center',
     marginBottom: 32,
     lineHeight: 20,
   },
   success: {
     fontSize: 14,
-    color: '#10b981',
+    color: Colors.success,
     textAlign: 'center',
     padding: 12,
-    backgroundColor: '#d1fae5',
+    backgroundColor: Colors.successBackground,
     borderRadius: 8,
     marginBottom: 16,
     width: '100%',
   },
   error: {
     fontSize: 14,
-    color: '#ef4444',
+    color: Colors.danger,
     textAlign: 'center',
     padding: 12,
-    backgroundColor: '#fee',
+    backgroundColor: Colors.dangerBackground,
     borderRadius: 8,
     marginBottom: 16,
     width: '100%',
   },
   button: {
-    backgroundColor: '#0a7ea4',
+    backgroundColor: Colors.primary,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
@@ -138,7 +139,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   buttonText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -146,7 +147,7 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   linkText: {
-    color: '#0a7ea4',
+    color: Colors.primary,
     fontSize: 14,
     fontWeight: '600',
   },

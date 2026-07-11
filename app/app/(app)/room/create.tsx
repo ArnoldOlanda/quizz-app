@@ -7,6 +7,7 @@ import { useSocket } from '@/hooks/use-socket';
 import { useAuthStore } from '@/stores/auth.store';
 import { useRoomStore } from '@/stores/room.store';
 import { getErrorMessage } from '@/lib';
+import { Colors } from '@/constants/theme';
 
 export default function CreateRoomScreen() {
   const user = useAuthStore((s) => s.user);
@@ -150,7 +151,7 @@ export default function CreateRoomScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.background,
   },
   center: {
     flex: 1,
@@ -161,33 +162,33 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 16,
     fontSize: 16,
-    color: '#666',
+    color: Colors.textMuted,
   },
   errorTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#ef4444',
+    color: Colors.danger,
     marginBottom: 8,
   },
   errorText: {
     fontSize: 14,
-    color: '#666',
+    color: Colors.textMuted,
     textAlign: 'center',
     marginBottom: 20,
   },
   header: {
     padding: 20,
     paddingTop: 60,
-    backgroundColor: '#0a7ea4',
+    backgroundColor: Colors.primary,
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#fff',
+    color: Colors.onPrimary,
   },
   subtitle: {
     fontSize: 14,
-    color: 'rgba(255,255,255,0.8)',
+    color: Colors.onPrimary,
     marginTop: 4,
   },
   content: {
@@ -197,19 +198,19 @@ const styles = StyleSheet.create({
   codeContainer: {
     alignItems: 'center',
     padding: 32,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.surface,
     borderRadius: 16,
     marginBottom: 24,
   },
   codeLabel: {
     fontSize: 14,
-    color: '#666',
+    color: Colors.textMuted,
     marginBottom: 8,
   },
   code: {
     fontSize: 48,
     fontWeight: 'bold',
-    color: '#0a7ea4',
+    color: Colors.primary,
     letterSpacing: 4,
   },
   playersSection: {
@@ -218,7 +219,7 @@ const styles = StyleSheet.create({
   playersTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#111',
+    color: Colors.text,
     marginBottom: 16,
   },
   playersList: {
@@ -226,7 +227,7 @@ const styles = StyleSheet.create({
   },
   emptyPlayers: {
     fontSize: 14,
-    color: '#888',
+    color: Colors.textMuted,
     textAlign: 'center',
     paddingVertical: 20,
   },
@@ -234,37 +235,37 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.surface,
     borderRadius: 8,
   },
   playerAvatar: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#0a7ea4',
+    backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
   },
   playerAvatarText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: 'bold',
   },
   playerName: {
     fontSize: 16,
-    color: '#333',
+    color: Colors.text,
   },
   footer: {
     padding: 20,
     flexDirection: 'row',
     gap: 12,
     borderTopWidth: 1,
-    borderTopColor: '#eee',
+    borderTopColor: Colors.border,
   },
   button: {
     flex: 1,
-    backgroundColor: '#0a7ea4',
+    backgroundColor: Colors.primary,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
@@ -273,21 +274,21 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   buttonText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },
   secondaryButton: {
     flex: 1,
-    backgroundColor: '#f3f4f6',
+    backgroundColor: Colors.surface,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: Colors.border,
   },
   secondaryButtonText: {
-    color: '#666',
+    color: Colors.textMuted,
     fontSize: 16,
     fontWeight: '600',
   },

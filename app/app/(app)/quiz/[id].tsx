@@ -2,6 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
 import { useQuiz } from '@/hooks/use-quiz';
 import { Difficulty, AnswerOption, type Question } from '@/types';
+import { Colors } from '@/constants/theme';
 
 const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   [Difficulty.EASY]: 'Fácil',
@@ -10,9 +11,9 @@ const DIFFICULTY_LABELS: Record<Difficulty, string> = {
 };
 
 const DIFFICULTY_COLORS: Record<Difficulty, string> = {
-  [Difficulty.EASY]: '#10b981',
-  [Difficulty.MEDIUM]: '#f59e0b',
-  [Difficulty.HARD]: '#ef4444',
+  [Difficulty.EASY]: Colors.success,
+  [Difficulty.MEDIUM]: Colors.warning,
+  [Difficulty.HARD]: Colors.danger,
 };
 
 const ANSWER_OPTIONS = [
@@ -109,7 +110,7 @@ function QuestionCard({ question, index }: { question: Question; index: number }
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: Colors.background,
   },
   center: {
     flex: 1,
@@ -118,19 +119,19 @@ const styles = StyleSheet.create({
   },
   error: {
     fontSize: 16,
-    color: '#ef4444',
+    color: Colors.danger,
   },
   header: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     padding: 20,
     paddingTop: 60,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: Colors.border,
   },
   name: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#111',
+    color: Colors.text,
     marginBottom: 8,
   },
   badge: {
@@ -140,13 +141,13 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   badgeText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 14,
     fontWeight: '600',
   },
   category: {
     fontSize: 14,
-    color: '#666',
+    color: Colors.textMuted,
     marginTop: 8,
   },
   section: {
@@ -155,17 +156,17 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 20,
     fontWeight: '600',
-    color: '#111',
+    color: Colors.text,
     marginBottom: 16,
   },
   emptyText: {
     fontSize: 16,
-    color: '#888',
+    color: Colors.textMuted,
     textAlign: 'center',
     paddingVertical: 40,
   },
   questionCard: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     padding: 16,
     borderRadius: 12,
     marginBottom: 16,
@@ -178,7 +179,7 @@ const styles = StyleSheet.create({
   questionText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#111',
+    color: Colors.text,
     marginBottom: 12,
   },
   options: {
@@ -188,32 +189,32 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.surface,
     borderRadius: 8,
   },
   correctOption: {
-    backgroundColor: '#d1fae5',
+    backgroundColor: Colors.successBackground,
   },
   optionLabel: {
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: '#e5e7eb',
+    backgroundColor: Colors.surfaceMuted,
     textAlign: 'center',
     lineHeight: 24,
     fontSize: 12,
     fontWeight: '600',
-    color: '#666',
+    color: Colors.textMuted,
     marginRight: 12,
   },
   optionText: {
     flex: 1,
     fontSize: 14,
-    color: '#333',
+    color: Colors.text,
   },
   correctMark: {
     fontSize: 18,
-    color: '#10b981',
+    color: Colors.success,
     fontWeight: 'bold',
   },
 });

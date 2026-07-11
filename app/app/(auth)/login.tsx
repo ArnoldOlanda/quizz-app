@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import Icon from '@expo/vector-icons/MaterialIcons';
 import { Pressable, StyleSheet, Text, TextInput, View, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { Link } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, type LoginFormData } from '@/schemas/auth';
 import { useLogin } from '@/hooks/use-auth';
+import { Colors } from '@/constants/theme';
 import { getErrorMessage } from '@/lib';
 
 export default function LoginScreen() {
@@ -48,7 +50,7 @@ export default function LoginScreen() {
                 <TextInput
                   style={[styles.input, errors.email && styles.inputError]}
                   placeholder="tu@email.com"
-                  placeholderTextColor="#999"
+                  placeholderTextColor={Colors.textMuted}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoComplete="email"
@@ -71,8 +73,8 @@ export default function LoginScreen() {
                   <TextInput
                     style={[styles.input, styles.passwordInput, errors.password && styles.inputError]}
                     placeholder="••••••••"
-                    placeholderTextColor="#999"
-                    secureTextEntry={!showPassword}
+placeholderTextColor={Colors.textMuted}
+                  secureTextEntry={!showPassword}
                     autoCapitalize="none"
                     autoComplete="password"
                     onBlur={onBlur}
@@ -82,7 +84,7 @@ export default function LoginScreen() {
                 )}
               />
               <Pressable onPress={() => setShowPassword(!showPassword)} style={styles.eyeButton}>
-                <Text style={styles.eyeButtonText}>{showPassword ? 'Ocultar' : 'Ver'}</Text>
+                <Icon name={showPassword ? 'visibility' : 'visibility-off'} size={24} color={Colors.primary} />
               </Pressable>
             </View>
             {errors.password && <Text style={styles.error}>{errors.password.message}</Text>}
@@ -106,7 +108,7 @@ export default function LoginScreen() {
             disabled={loginMutation.isPending}
           >
             {loginMutation.isPending ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color={Colors.onPrimary} />
             ) : (
               <Text style={styles.buttonText}>Iniciar Sesión</Text>
             )}
@@ -128,20 +130,21 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     padding: 24,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.background,
   },
   header: {
     marginTop: 60,
     marginBottom: 40,
+    alignItems: 'center',
   },
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: '#111',
+    color: Colors.text,
   },
   subtitle: {
     fontSize: 16,
-    color: '#666',
+    color: Colors.textMuted,
     marginTop: 8,
   },
   form: {
@@ -153,18 +156,18 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: Colors.text,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: Colors.border,
     borderRadius: 8,
     padding: 16,
     fontSize: 16,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.surface,
   },
   inputError: {
-    borderColor: '#ef4444',
+    borderColor: Colors.danger,
   },
   passwordContainer: {
     position: 'relative',
@@ -180,33 +183,33 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   eyeButtonText: {
-    color: '#0a7ea4',
+    color: Colors.primary,
     fontSize: 14,
     fontWeight: '600',
   },
   error: {
     fontSize: 12,
-    color: '#ef4444',
+    color: Colors.danger,
     marginTop: 4,
   },
   apiError: {
     fontSize: 14,
-    color: '#ef4444',
+    color: Colors.danger,
     textAlign: 'center',
     padding: 12,
-    backgroundColor: '#fee',
+    backgroundColor: Colors.dangerBackground,
     borderRadius: 8,
   },
   link: {
     alignSelf: 'flex-end',
   },
   linkText: {
-    color: '#0a7ea4',
+    color: Colors.primary,
     fontSize: 14,
     fontWeight: '600',
   },
   button: {
-    backgroundColor: '#0a7ea4',
+    backgroundColor: Colors.primary,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
@@ -216,7 +219,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   buttonText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -227,6 +230,6 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: 14,
-    color: '#666',
+    color: Colors.textMuted,
   },
 });

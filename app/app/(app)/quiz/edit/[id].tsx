@@ -23,6 +23,8 @@ import { createQuizSchema, type CreateQuizFormData, type CreateQuestionFormData 
 import { Difficulty } from '@/types';
 import { getErrorMessage } from '@/lib';
 import { QuestionForm } from '@/components/question-form';
+import { AiGenerateModal } from '@/components/ai-generate-modal';
+import { Colors } from '@/constants/theme';
 
 const DIFFICULTY_OPTIONS = [
   { value: Difficulty.EASY, label: 'Fácil' },
@@ -41,6 +43,7 @@ export default function EditQuizScreen() {
   const [deletedQuestionIds, setDeletedQuestionIds] = useState<string[]>([]);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [aiModalVisible, setAiModalVisible] = useState(false);
 
   const updateQuizMutation = useUpdateQuiz();
   const createQuestionMutation = useCreateQuestion();
@@ -93,6 +96,10 @@ export default function EditQuizScreen() {
 
   const handleAddQuestion = (question: CreateQuestionFormData) => {
     setQuestions([...questions, question]);
+  };
+
+  const handleAddGeneratedQuestions = (newQuestions: CreateQuestionFormData[]) => {
+    setQuestions([...questions, ...newQuestions]);
   };
 
   const handleUpdateQuestion = (question: CreateQuestionFormData) => {
@@ -199,7 +206,7 @@ export default function EditQuizScreen() {
                 <TextInput
                   style={[styles.input, quizErrors.name && styles.inputError]}
                   placeholder="Ej: Capitales del mundo"
-                  placeholderTextColor="#999"
+                  placeholderTextColor={Colors.textMuted}
                   onBlur={onBlur}
                   onChangeText={onChange}
                   value={value}
@@ -254,7 +261,7 @@ export default function EditQuizScreen() {
             disabled={updateQuizMutation.isPending}
           >
             {updateQuizMutation.isPending ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color={Colors.onPrimary} />
             ) : (
               <Text style={styles.buttonText}>Continuar</Text>
             )}
@@ -301,11 +308,24 @@ export default function EditQuizScreen() {
           </View>
         )}
 
+        <Pressable
+          style={styles.aiButton}
+          onPress={() => setAiModalVisible(true)}
+        >
+          <Text style={styles.aiButtonText}>✨ Generar con IA</Text>
+        </Pressable>
+
         <QuestionForm
           key={editingIndex ?? 'new'}
           onAdd={handleAddQuestion}
           onUpdate={handleUpdateQuestion}
           initialData={editingQuestion}
+        />
+
+        <AiGenerateModal
+          visible={aiModalVisible}
+          onClose={() => setAiModalVisible(false)}
+          onAddQuestions={handleAddGeneratedQuestions}
         />
 
         {editingIndex !== null && (
@@ -320,7 +340,7 @@ export default function EditQuizScreen() {
           disabled={isSaving || questions.length === 0}
         >
           {isSaving ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={Colors.onPrimary} />
           ) : (
             <Text style={styles.buttonText}>Guardar cambios</Text>
           )}
@@ -333,7 +353,7 @@ export default function EditQuizScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.background,
   },
   center: {
     flex: 1,
@@ -342,22 +362,22 @@ const styles = StyleSheet.create({
   },
   error: {
     fontSize: 16,
-    color: '#ef4444',
+    color: Colors.danger,
   },
   header: {
     padding: 20,
     paddingTop: 60,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: Colors.border,
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#111',
+    color: Colors.text,
   },
   subtitle: {
     fontSize: 14,
-    color: '#666',
+    color: Colors.textMuted,
     marginTop: 4,
   },
   form: {
@@ -370,25 +390,25 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: Colors.text,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: Colors.border,
     borderRadius: 8,
     padding: 16,
     fontSize: 16,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.surface,
   },
   inputError: {
-    borderColor: '#ef4444',
+    borderColor: Colors.danger,
   },
   apiError: {
     fontSize: 14,
-    color: '#ef4444',
+    color: Colors.danger,
     textAlign: 'center',
     padding: 12,
-    backgroundColor: '#fee',
+    backgroundColor: Colors.dangerBackground,
     borderRadius: 8,
   },
   difficultyContainer: {
@@ -400,23 +420,23 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: Colors.border,
     alignItems: 'center',
   },
   difficultyButtonActive: {
-    backgroundColor: '#0a7ea4',
-    borderColor: '#0a7ea4',
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
   },
   difficultyButtonText: {
     fontSize: 14,
-    color: '#666',
+    color: Colors.textMuted,
     fontWeight: '600',
   },
   difficultyButtonTextActive: {
-    color: '#fff',
+    color: Colors.onPrimary,
   },
   button: {
-    backgroundColor: '#0a7ea4',
+    backgroundColor: Colors.primary,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
@@ -426,7 +446,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   buttonText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -439,13 +459,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 12,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.surface,
     borderRadius: 8,
   },
   questionPreviewEditing: {
-    backgroundColor: '#fef3c7',
+    backgroundColor: Colors.warningBackground,
     borderWidth: 1,
-    borderColor: '#f59e0b',
+    borderColor: Colors.warning,
   },
   questionPreviewContent: {
     flex: 1,
@@ -453,15 +473,15 @@ const styles = StyleSheet.create({
   },
   questionPreviewText: {
     fontSize: 14,
-    color: '#333',
+    color: Colors.text,
   },
   editHint: {
     fontSize: 11,
-    color: '#999',
+    color: Colors.textMuted,
     marginTop: 2,
   },
   removeButton: {
-    color: '#ef4444',
+    color: Colors.danger,
     fontSize: 13,
   },
   cancelEditButton: {
@@ -469,7 +489,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cancelEditText: {
-    color: '#666',
+    color: Colors.textMuted,
     fontSize: 14,
+  },
+  aiButton: {
+    backgroundColor: Colors.infoBackground,
+    padding: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: Colors.primary,
+    borderStyle: 'dashed',
+  },
+  aiButtonText: {
+    color: Colors.primary,
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

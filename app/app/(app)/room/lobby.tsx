@@ -7,6 +7,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { useRoomStore } from '@/stores/room.store';
 import { useGameStore } from '@/stores/game.store';
 import { Difficulty, type GameStartedEvent } from '@/types';
+import { Colors } from '@/constants/theme';
 
 const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   [Difficulty.EASY]: 'Fácil',
@@ -15,9 +16,9 @@ const DIFFICULTY_LABELS: Record<Difficulty, string> = {
 };
 
 const DIFFICULTY_COLORS: Record<Difficulty, string> = {
-  [Difficulty.EASY]: '#10b981',
-  [Difficulty.MEDIUM]: '#f59e0b',
-  [Difficulty.HARD]: '#ef4444',
+  [Difficulty.EASY]: Colors.success,
+  [Difficulty.MEDIUM]: Colors.warning,
+  [Difficulty.HARD]: Colors.danger,
 };
 
 export default function LobbyScreen() {
@@ -250,12 +251,12 @@ export default function LobbyScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.background,
   },
   header: {
     padding: 20,
     paddingTop: 60,
-    backgroundColor: '#0a7ea4',
+    backgroundColor: Colors.primary,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -263,7 +264,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#fff',
+    color: Colors.onPrimary,
   },
   codeBadge: {
     backgroundColor: 'rgba(255,255,255,0.2)',
@@ -280,7 +281,7 @@ const styles = StyleSheet.create({
   code: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#fff',
+    color: Colors.onPrimary,
     letterSpacing: 2,
   },
   content: {
@@ -293,7 +294,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#111',
+    color: Colors.text,
     marginBottom: 12,
   },
   playersList: {
@@ -303,20 +304,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.surface,
     borderRadius: 8,
   },
   playerAvatar: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#0a7ea4',
+    backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
   },
   playerAvatarText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 18,
     fontWeight: 'bold',
   },
@@ -325,32 +326,32 @@ const styles = StyleSheet.create({
   },
   playerName: {
     fontSize: 16,
-    color: '#333',
+    color: Colors.text,
   },
   hostBadge: {
     fontSize: 12,
-    color: '#10b981',
+    color: Colors.success,
     fontWeight: '600',
   },
   actionButton: {
-    backgroundColor: '#f3f4f6',
+    backgroundColor: Colors.surface,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: Colors.border,
   },
   actionButtonText: {
-    color: '#0a7ea4',
+    color: Colors.primary,
     fontSize: 16,
     fontWeight: '600',
   },
   quizCard: {
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#eee',
+    borderColor: Colors.border,
   },
   quizCardHeader: {
     flexDirection: 'row',
@@ -362,7 +363,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     fontWeight: '600',
-    color: '#111',
+    color: Colors.text,
   },
   quizDifficultyBadge: {
     paddingHorizontal: 10,
@@ -370,36 +371,36 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   quizDifficultyText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 12,
     fontWeight: '600',
   },
   quizMeta: {
     marginTop: 8,
     fontSize: 13,
-    color: '#666',
+    color: Colors.textMuted,
   },
   quizEmptyCard: {
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#eee',
+    borderColor: Colors.border,
   },
   quizEmptyText: {
     fontSize: 14,
-    color: '#666',
+    color: Colors.textMuted,
   },
   footer: {
     padding: 20,
     flexDirection: 'row',
     gap: 12,
     borderTopWidth: 1,
-    borderTopColor: '#eee',
+    borderTopColor: Colors.border,
   },
   button: {
     flex: 1,
-    backgroundColor: '#0a7ea4',
+    backgroundColor: Colors.primary,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
@@ -408,21 +409,21 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   buttonText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },
   dangerButton: {
     flex: 1,
-    backgroundColor: '#fee2e2',
+    backgroundColor: Colors.dangerBackground,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#fecaca',
+    borderColor: Colors.danger,
   },
   dangerButtonText: {
-    color: '#ef4444',
+    color: Colors.danger,
     fontSize: 16,
     fontWeight: '600',
   },

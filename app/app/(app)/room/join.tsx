@@ -7,6 +7,7 @@ import { useSocket } from '@/hooks/use-socket';
 import { useAuthStore } from '@/stores/auth.store';
 import { useRoomStore } from '@/stores/room.store';
 import { getErrorMessage } from '@/lib';
+import { Colors } from '@/constants/theme';
 
 export default function JoinRoomScreen() {
   const [code, setCode] = useState('');
@@ -60,7 +61,7 @@ export default function JoinRoomScreen() {
           <TextInput
             style={styles.input}
             placeholder="Ej: ABCD1234"
-            placeholderTextColor="#999"
+            placeholderTextColor={Colors.textMuted}
             value={code}
             onChangeText={handleCodeChange}
             autoCapitalize="characters"
@@ -91,7 +92,7 @@ export default function JoinRoomScreen() {
           disabled={code.length !== 8 || joinMutation.isPending}
         >
           {joinMutation.isPending ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={Colors.onPrimary} />
           ) : (
             <Text style={styles.buttonText}>Unirse</Text>
           )}
@@ -104,17 +105,17 @@ export default function JoinRoomScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.background,
   },
   header: {
     padding: 20,
     paddingTop: 60,
-    backgroundColor: '#10b981',
+    backgroundColor: Colors.success,
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#fff',
+    color: Colors.onPrimary,
   },
   subtitle: {
     fontSize: 14,
@@ -131,28 +132,28 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: Colors.text,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: Colors.border,
     borderRadius: 8,
     padding: 16,
     fontSize: 24,
     textAlign: 'center',
     letterSpacing: 4,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.surface,
     fontWeight: 'bold',
   },
   hint: {
     fontSize: 12,
-    color: '#888',
+    color: Colors.textMuted,
     textAlign: 'center',
     marginTop: 4,
   },
   errorText: {
     fontSize: 14,
-    color: '#ef4444',
+    color: Colors.danger,
     textAlign: 'center',
     marginTop: 16,
   },
@@ -161,11 +162,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
     borderTopWidth: 1,
-    borderTopColor: '#eee',
+    borderTopColor: Colors.border,
   },
   button: {
     flex: 1,
-    backgroundColor: '#10b981',
+    backgroundColor: Colors.success,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
@@ -174,21 +175,21 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   buttonText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },
-  secondaryButton: {
+secondaryButton: {
     flex: 1,
-    backgroundColor: '#f3f4f6',
+    backgroundColor: Colors.surface,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: Colors.border,
   },
   secondaryButtonText: {
-    color: '#666',
+    color: Colors.textMuted,
     fontSize: 16,
     fontWeight: '600',
   },

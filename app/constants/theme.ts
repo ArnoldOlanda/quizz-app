@@ -1,41 +1,58 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
-
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
-
+/**
+ * Dark-only palette. The app forces dark mode regardless of OS scheme.
+ * Tokens are semantic — use them instead of hardcoded hex colors.
+ *
+ * Hierarchy (top → bottom in lightness):
+ *   background      #444  → base
+ *   border          #555  → edges, slightly lighter than bg to be visible
+ *   surfaceMuted    #3A3A → subtle contrast zones
+ *   surface         #3A3A → cards / inputs / elevated blocks
+ *   primary         #4DA3D9 → accent (calibrated for WCAG AA on #444)
+ */
 export const Colors = {
-  light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
-  },
-  dark: {
-    text: '#ECEDEE',
-    background: '#151718',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
-  },
+  background: '#444444',
+  surface: '#3A3A3A',
+  surfaceMuted: '#2F2F2F',
+  border: '#555555',
+  borderStrong: '#666666',
+
+  text: '#EDEDED',
+  textMuted: '#A0A0A0',
+  textInverse: '#1A1A1A',
+
+  icon: '#A0A0A0',
+  iconActive: '#EDEDED',
+
+  primary: '#4DA3D9',
+  primaryPressed: '#3A8FBE',
+  onPrimary: '#FFFFFF',
+
+  tabActive: '#4DA3D9',
+  tabInactive: '#888888',
+  tabBarBorder: '#555555',
+
+  danger: '#F87171',
+  dangerBackground: '#3A2A2A',
+
+  success: '#34D399',
+  successBackground: '#1F3A2E',
+
+  warning: '#FBBF24',
+  warningBackground: '#3A3320',
+
+  info: '#4DA3D9',
+  infoBackground: '#1F2E3A',
+
+  overlay: 'rgba(0,0,0,0.6)',
 };
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {

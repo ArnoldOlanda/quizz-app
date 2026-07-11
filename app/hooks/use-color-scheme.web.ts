@@ -1,21 +1,18 @@
 import { useEffect, useState } from 'react';
-import { useColorScheme as useRNColorScheme } from 'react-native';
 
 /**
- * To support static rendering, this value needs to be re-calculated on the client side for web
+ * Web variant: returns 'dark' once hydrated to match the native hook.
  */
-export function useColorScheme() {
+export function useColorScheme(): 'dark' | 'light' {
   const [hasHydrated, setHasHydrated] = useState(false);
 
   useEffect(() => {
     setHasHydrated(true);
   }, []);
 
-  const colorScheme = useRNColorScheme();
-
   if (hasHydrated) {
-    return colorScheme;
+    return 'dark';
   }
 
-  return 'light';
+  return 'dark';
 }

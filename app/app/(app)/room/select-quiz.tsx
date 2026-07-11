@@ -4,6 +4,7 @@ import { useQuizzes } from '@/hooks/use-quiz';
 import { useSocket } from '@/hooks/use-socket';
 import { useRoomStore } from '@/stores/room.store';
 import { Difficulty } from '@/types';
+import { Colors } from '@/constants/theme';
 
 const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   [Difficulty.EASY]: 'Fácil',
@@ -12,9 +13,9 @@ const DIFFICULTY_LABELS: Record<Difficulty, string> = {
 };
 
 const DIFFICULTY_COLORS: Record<Difficulty, string> = {
-  [Difficulty.EASY]: '#10b981',
-  [Difficulty.MEDIUM]: '#f59e0b',
-  [Difficulty.HARD]: '#ef4444',
+  [Difficulty.EASY]: Colors.success,
+  [Difficulty.MEDIUM]: Colors.warning,
+  [Difficulty.HARD]: Colors.danger,
 };
 
 export default function SelectQuizScreen() {
@@ -98,7 +99,7 @@ export default function SelectQuizScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.background,
   },
   center: {
     flex: 1,
@@ -109,16 +110,16 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingTop: 60,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: Colors.border,
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#111',
+    color: Colors.text,
   },
   subtitle: {
     fontSize: 14,
-    color: '#666',
+    color: Colors.textMuted,
     marginTop: 4,
   },
   list: {
@@ -131,14 +132,14 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    color: '#888',
+    color: Colors.textMuted,
   },
   card: {
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.surface,
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#eee',
+    borderColor: Colors.border,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -148,7 +149,7 @@ const styles = StyleSheet.create({
   cardName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#111',
+    color: Colors.text,
     flex: 1,
     marginRight: 8,
   },
@@ -158,13 +159,13 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   difficultyText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 12,
     fontWeight: '600',
   },
   cardMeta: {
     fontSize: 13,
-    color: '#888',
+    color: Colors.textMuted,
     marginTop: 8,
   },
 });

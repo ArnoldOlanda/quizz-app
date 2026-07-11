@@ -1,8 +1,9 @@
 import { StyleSheet } from "react-native";
+import { Colors } from "@/constants/theme";
 
 export const rootStyles = StyleSheet.create({
     link: {
-        color: '#1B95E0',
+        color: Colors.primary,
         textDecorationLine: 'underline',
     },
 })

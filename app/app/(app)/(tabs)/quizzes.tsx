@@ -2,6 +2,7 @@ import { Link } from 'expo-router';
 import { Pressable, View, Text, StyleSheet, FlatList, ActivityIndicator, RefreshControl } from 'react-native';
 import { useQuizzes, useDeleteQuiz } from '@/hooks/use-quiz';
 import { Difficulty, type Quiz } from '@/types';
+import { Colors } from '@/constants/theme';
 
 const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   [Difficulty.EASY]: 'Fácil',
@@ -10,9 +11,9 @@ const DIFFICULTY_LABELS: Record<Difficulty, string> = {
 };
 
 const DIFFICULTY_COLORS: Record<Difficulty, string> = {
-  [Difficulty.EASY]: '#10b981',
-  [Difficulty.MEDIUM]: '#f59e0b',
-  [Difficulty.HARD]: '#ef4444',
+  [Difficulty.EASY]: Colors.success,
+  [Difficulty.MEDIUM]: Colors.warning,
+  [Difficulty.HARD]: Colors.danger,
 };
 
 export default function QuizzesScreen() {
@@ -98,7 +99,7 @@ function QuizCard({ quiz, onDelete }: { quiz: Quiz; onDelete: (id: string) => vo
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: Colors.background,
   },
   center: {
     flex: 1,
@@ -112,23 +113,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 60,
     paddingBottom: 16,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: Colors.border,
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#111',
+    color: Colors.text,
   },
   createButton: {
-    backgroundColor: '#0a7ea4',
+    backgroundColor: Colors.primary,
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 8,
   },
   createButtonText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontWeight: '600',
     fontSize: 14,
   },
@@ -142,15 +143,15 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 18,
-    color: '#666',
+    color: Colors.textMuted,
   },
   emptySubtext: {
     fontSize: 14,
-    color: '#999',
+    color: Colors.textMuted,
     marginTop: 4,
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     padding: 16,
     borderRadius: 12,
     shadowColor: '#000',
@@ -167,7 +168,7 @@ const styles = StyleSheet.create({
   cardName: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#111',
+    color: Colors.text,
     flex: 1,
     marginRight: 8,
   },
@@ -177,7 +178,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   difficultyText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 12,
     fontWeight: '600',
   },
@@ -188,13 +189,13 @@ const styles = StyleSheet.create({
   },
   cardMetaText: {
     fontSize: 13,
-    color: '#888',
+    color: Colors.textMuted,
   },
   cardActions: {
     flexDirection: 'row',
     marginTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    borderTopColor: Colors.border,
     paddingTop: 10,
     gap: 4,
     justifyContent: 'flex-end',
@@ -204,10 +205,10 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#0a7ea4',
+    borderColor: Colors.primary,
   },
   editButtonText: {
-    color: '#0a7ea4',
+    color: Colors.primary,
     fontSize: 13,
     textAlign: 'center',
     fontWeight: '600',
@@ -217,10 +218,10 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#fecaca',
+    borderColor: Colors.danger,
   },
   deleteButtonText: {
-    color: '#ef4444',
+    color: Colors.danger,
     fontSize: 13,
     textAlign: 'center',
   },

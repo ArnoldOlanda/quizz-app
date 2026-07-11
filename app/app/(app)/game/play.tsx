@@ -7,13 +7,14 @@ import { useAuthStore } from '@/stores/auth.store';
 import { useRoomStore } from '@/stores/room.store';
 import { useGameStore } from '@/stores/game.store';
 import { AnswerOption, type QuestionStartedEvent, type QuestionEndedEvent, type LeaderboardUpdateEvent, type GameEndedEvent } from '@/types';
+import { Colors } from '@/constants/theme';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'];
-const OPTION_COLORS = ['#ef4444', '#3b82f6', '#f59e0b', '#10b981'];
+const OPTION_COLORS = [Colors.danger, Colors.info, Colors.warning, Colors.success];
 
-const TIMER_GREEN = '#10b981';
-const TIMER_YELLOW = '#f59e0b';
-const TIMER_RED = '#ef4444';
+const TIMER_GREEN = Colors.success;
+const TIMER_YELLOW = Colors.warning;
+const TIMER_RED = Colors.danger;
 
 const getTimerColor = (percent: number): string => {
   if (percent > 30) return TIMER_GREEN;
@@ -115,15 +116,15 @@ export default function PlayScreen() {
   const getOptionStyle = (option: AnswerOption, index: number) => {
     if (phase === 'answer-feedback' || phase === 'leaderboard') {
       if (option === correctAnswer) {
-        return [styles.option, { backgroundColor: '#d1fae5', borderColor: '#10b981' }];
+        return [styles.option, { backgroundColor: Colors.successBackground, borderColor: Colors.success }];
       }
       if (option === myAnswer && option !== correctAnswer) {
-        return [styles.option, { backgroundColor: '#fee2e2', borderColor: '#ef4444' }];
+        return [styles.option, { backgroundColor: Colors.dangerBackground, borderColor: Colors.danger }];
       }
     }
 
     if (phase === 'question' && answerSubmitted && option === myAnswer) {
-      return [styles.option, { backgroundColor: '#dbeafe', borderColor: '#2563eb' }];
+      return [styles.option, { backgroundColor: Colors.infoBackground, borderColor: Colors.info }];
     }
 
     return [styles.option, { backgroundColor: OPTION_COLORS[index] + '20', borderColor: OPTION_COLORS[index] }];
@@ -272,7 +273,7 @@ export default function PlayScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.background,
   },
   center: {
     flex: 1,
@@ -282,14 +283,14 @@ const styles = StyleSheet.create({
   },
   waitingText: {
     fontSize: 18,
-    color: '#666',
+    color: Colors.textMuted,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 20,
     paddingTop: 60,
-    backgroundColor: '#111',
+    backgroundColor: Colors.surfaceMuted,
   },
   progressContainer: {
     backgroundColor: 'rgba(255,255,255,0.2)',
@@ -298,7 +299,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   progressText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -315,7 +316,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   timerText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 13,
     fontWeight: '600',
     minWidth: 32,
@@ -326,7 +327,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   questionContainer: {
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.surface,
     padding: 24,
     borderRadius: 16,
     marginBottom: 24,
@@ -334,7 +335,7 @@ const styles = StyleSheet.create({
   questionText: {
     fontSize: 20,
     fontWeight: '600',
-    color: '#111',
+    color: Colors.text,
     textAlign: 'center',
   },
   optionsContainer: {
@@ -356,32 +357,32 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   optionLabelText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: 'bold',
   },
   optionText: {
     flex: 1,
     fontSize: 16,
-    color: '#333',
+    color: Colors.text,
   },
   answerSubmittedBox: {
     marginTop: 20,
     padding: 16,
     borderRadius: 12,
-    backgroundColor: '#eff6ff',
+    backgroundColor: Colors.infoBackground,
     borderWidth: 1,
-    borderColor: '#bfdbfe',
+    borderColor: Colors.info,
   },
   answerSubmittedTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1d4ed8',
+    color: Colors.info,
     marginBottom: 4,
   },
   answerSubmittedText: {
     fontSize: 14,
-    color: '#475569',
+    color: Colors.textMuted,
   },
   feedbackContainer: {
     flex: 1,
@@ -395,28 +396,28 @@ const styles = StyleSheet.create({
   feedbackTextCorrect: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#10b981',
+    color: Colors.success,
   },
   feedbackTextIncorrect: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#ef4444',
+    color: Colors.danger,
   },
   feedbackTextTimeout: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#f59e0b',
+    color: Colors.warning,
   },
   correctAnswerText: {
     fontSize: 16,
-    color: '#666',
+    color: Colors.textMuted,
     marginTop: 12,
     textAlign: 'center',
   },
   leaderboardTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#111',
+    color: Colors.text,
     marginBottom: 20,
     textAlign: 'center',
   },
@@ -427,13 +428,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
   },
   leaderboardItemMe: {
-    backgroundColor: '#e0f2fe',
+    backgroundColor: Colors.infoBackground,
     borderWidth: 2,
-    borderColor: '#0a7ea4',
+    borderColor: Colors.primary,
   },
   leaderboardRank: {
     fontSize: 24,
@@ -445,16 +446,16 @@ const styles = StyleSheet.create({
   leaderboardName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
+    color: Colors.text,
   },
   leaderboardStats: {
     fontSize: 13,
-    color: '#666',
+    color: Colors.textMuted,
     marginTop: 2,
   },
   leaderboardPoints: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#0a7ea4',
+    color: Colors.primary,
   },
 });

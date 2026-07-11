@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useGameStore } from '@/stores/game.store';
 import { useRoomStore } from '@/stores/room.store';
 import { useAuthStore } from '@/stores/auth.store';
+import { Colors } from '@/constants/theme';
 
 export default function ResultsScreen() {
   const user = useAuthStore((s) => s.user);
@@ -117,18 +118,18 @@ export default function ResultsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.background,
   },
   header: {
     padding: 20,
     paddingTop: 60,
-    backgroundColor: '#0a7ea4',
+    backgroundColor: Colors.primary,
     alignItems: 'center',
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#fff',
+    color: Colors.onPrimary,
     marginBottom: 16,
   },
   winnerContainer: {
@@ -145,11 +146,11 @@ const styles = StyleSheet.create({
   winnerName: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#fff',
+    color: Colors.onPrimary,
   },
   winnerPoints: {
     fontSize: 18,
-    color: 'rgba(255,255,255,0.8)',
+    color: Colors.onPrimary,
     marginTop: 4,
   },
   content: {
@@ -157,17 +158,17 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   myStatsCard: {
-    backgroundColor: '#f0f9ff',
+    backgroundColor: Colors.infoBackground,
     padding: 20,
     borderRadius: 16,
     marginBottom: 24,
     borderWidth: 1,
-    borderColor: '#bae6fd',
+    borderColor: Colors.info,
   },
   myStatsTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#0369a1',
+    color: Colors.info,
     marginBottom: 16,
     textAlign: 'center',
   },
@@ -181,11 +182,11 @@ const styles = StyleSheet.create({
   myStatValue: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#0a7ea4',
+    color: Colors.primary,
   },
   myStatLabel: {
     fontSize: 12,
-    color: '#666',
+    color: Colors.textMuted,
     marginTop: 4,
   },
   section: {
@@ -194,7 +195,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 20,
     fontWeight: '600',
-    color: '#111',
+    color: Colors.text,
     marginBottom: 16,
   },
   leaderboardList: {
@@ -204,16 +205,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
   },
   leaderboardItemMe: {
-    backgroundColor: '#e0f2fe',
+    backgroundColor: Colors.infoBackground,
     borderWidth: 2,
-    borderColor: '#0a7ea4',
+    borderColor: Colors.primary,
   },
   leaderboardItemTop: {
-    backgroundColor: '#fef3c7',
+    backgroundColor: Colors.warningBackground,
   },
   leaderboardRank: {
     fontSize: 24,
@@ -225,20 +226,20 @@ const styles = StyleSheet.create({
   leaderboardName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
+    color: Colors.text,
   },
   leaderboardStats: {
     fontSize: 13,
-    color: '#666',
+    color: Colors.textMuted,
     marginTop: 2,
   },
   leaderboardPoints: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#0a7ea4',
+    color: Colors.primary,
   },
   statsCard: {
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.surface,
     padding: 20,
     borderRadius: 16,
     marginBottom: 24,
@@ -246,7 +247,7 @@ const styles = StyleSheet.create({
   statsTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
+    color: Colors.text,
     marginBottom: 16,
     textAlign: 'center',
   },
@@ -260,26 +261,26 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#111',
+    color: Colors.text,
   },
   statLabel: {
     fontSize: 12,
-    color: '#666',
+    color: Colors.textMuted,
     marginTop: 4,
   },
   footer: {
     padding: 20,
     borderTopWidth: 1,
-    borderTopColor: '#eee',
+    borderTopColor: Colors.border,
   },
   button: {
-    backgroundColor: '#0a7ea4',
+    backgroundColor: Colors.primary,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
   },
   buttonText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },

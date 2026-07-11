@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useAuthStore } from '@/stores/auth.store';
+import { Colors } from '@/constants/theme';
 
 export default function ProfileScreen() {
   const user = useAuthStore((s) => s.user);
@@ -38,39 +39,39 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: Colors.background,
   },
   header: {
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingTop: 80,
     paddingBottom: 24,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: Colors.border,
   },
   avatar: {
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#0a7ea4',
+    backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
   },
   avatarText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 32,
     fontWeight: 'bold',
   },
   name: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#111',
+    color: Colors.text,
   },
   email: {
     fontSize: 14,
-    color: '#888',
+    color: Colors.textMuted,
     marginTop: 4,
   },
   content: {
@@ -78,7 +79,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     padding: 20,
     borderRadius: 12,
     alignItems: 'center',
@@ -91,29 +92,29 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#111',
+    color: Colors.text,
     marginBottom: 8,
   },
   cardText: {
     fontSize: 14,
-    color: '#888',
+    color: Colors.textMuted,
     textAlign: 'center',
   },
   footer: {
     padding: 20,
     borderTopWidth: 1,
-    borderTopColor: '#eee',
+    borderTopColor: Colors.border,
   },
   logoutButton: {
-    backgroundColor: '#fee2e2',
+    backgroundColor: Colors.dangerBackground,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#fecaca',
+    borderColor: Colors.danger,
   },
   logoutButtonText: {
-    color: '#ef4444',
+    color: Colors.danger,
     fontSize: 16,
     fontWeight: '600',
   },

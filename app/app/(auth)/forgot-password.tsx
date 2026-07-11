@@ -4,6 +4,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { forgotPasswordSchema, type ForgotPasswordFormData } from '@/schemas/auth';
 import { useForgotPassword } from '@/hooks/use-auth';
+import { Colors } from '@/constants/theme';
 import { getErrorMessage } from '@/lib';
 
 export default function ForgotPasswordScreen() {
@@ -54,7 +55,7 @@ export default function ForgotPasswordScreen() {
                 <TextInput
                   style={[styles.input, errors.email && styles.inputError]}
                   placeholder="tu@email.com"
-                  placeholderTextColor="#999"
+                  placeholderTextColor={Colors.textMuted}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoComplete="email"
@@ -79,7 +80,7 @@ export default function ForgotPasswordScreen() {
             disabled={forgotPasswordMutation.isPending}
           >
             {forgotPasswordMutation.isPending ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color={Colors.onPrimary} />
             ) : (
               <Text style={styles.buttonText}>Enviar link</Text>
             )}
@@ -98,7 +99,7 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     padding: 24,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.background,
   },
   header: {
     marginTop: 60,
@@ -107,11 +108,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: '#111',
+    color: Colors.text,
   },
   subtitle: {
     fontSize: 16,
-    color: '#666',
+    color: Colors.textMuted,
     marginTop: 8,
     lineHeight: 22,
   },
@@ -124,34 +125,34 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: Colors.text,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: Colors.border,
     borderRadius: 8,
     padding: 16,
     fontSize: 16,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.surface,
   },
   inputError: {
-    borderColor: '#ef4444',
+    borderColor: Colors.danger,
   },
   error: {
     fontSize: 12,
-    color: '#ef4444',
+    color: Colors.danger,
     marginTop: 4,
   },
   apiError: {
     fontSize: 14,
-    color: '#ef4444',
+    color: Colors.danger,
     textAlign: 'center',
     padding: 12,
-    backgroundColor: '#fee',
+    backgroundColor: Colors.dangerBackground,
     borderRadius: 8,
   },
   button: {
-    backgroundColor: '#0a7ea4',
+    backgroundColor: Colors.primary,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
@@ -161,7 +162,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   buttonText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -170,7 +171,7 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   linkText: {
-    color: '#0a7ea4',
+    color: Colors.primary,
     fontSize: 14,
     fontWeight: '600',
   },

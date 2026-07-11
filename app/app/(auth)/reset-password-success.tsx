@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { Colors } from '@/constants/theme';
 
 export default function ResetPasswordSuccessScreen() {
   return (
@@ -25,7 +26,7 @@ export default function ResetPasswordSuccessScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     padding: 24,
   },
@@ -36,39 +37,39 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#d1fae5',
+    backgroundColor: Colors.successBackground,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 24,
   },
   iconText: {
     fontSize: 40,
-    color: '#10b981',
+    color: Colors.success,
     fontWeight: 'bold',
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#111',
+    color: Colors.text,
     marginBottom: 16,
     textAlign: 'center',
   },
   description: {
     fontSize: 16,
-    color: '#666',
+    color: Colors.textMuted,
     textAlign: 'center',
     marginBottom: 32,
     lineHeight: 22,
   },
   button: {
-    backgroundColor: '#0a7ea4',
+    backgroundColor: Colors.primary,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
     width: '100%',
   },
   buttonText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },

@@ -4,6 +4,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createQuestionSchema, type CreateQuestionFormData } from '@/schemas/quiz';
 import { AnswerOption } from '@/types';
+import { Colors } from '@/constants/theme';
 
 interface QuestionFormProps {
   onAdd: (question: CreateQuestionFormData) => void;
@@ -64,7 +65,7 @@ export function QuestionForm({ onAdd, onUpdate, initialData }: QuestionFormProps
             <TextInput
               style={[styles.input, errors.question && styles.inputError]}
               placeholder="Escribe la pregunta"
-              placeholderTextColor="#999"
+              placeholderTextColor={Colors.textMuted}
               onBlur={onBlur}
               onChangeText={onChange}
               value={value}
@@ -84,7 +85,7 @@ export function QuestionForm({ onAdd, onUpdate, initialData }: QuestionFormProps
             <TextInput
               style={[styles.input, errors.optionA && styles.inputError]}
               placeholder="Opción A"
-              placeholderTextColor="#999"
+              placeholderTextColor={Colors.textMuted}
               onBlur={onBlur}
               onChangeText={onChange}
               value={value}
@@ -103,7 +104,7 @@ export function QuestionForm({ onAdd, onUpdate, initialData }: QuestionFormProps
             <TextInput
               style={[styles.input, errors.optionB && styles.inputError]}
               placeholder="Opción B"
-              placeholderTextColor="#999"
+              placeholderTextColor={Colors.textMuted}
               onBlur={onBlur}
               onChangeText={onChange}
               value={value}
@@ -122,7 +123,7 @@ export function QuestionForm({ onAdd, onUpdate, initialData }: QuestionFormProps
             <TextInput
               style={[styles.input, errors.optionC && styles.inputError]}
               placeholder="Opción C"
-              placeholderTextColor="#999"
+              placeholderTextColor={Colors.textMuted}
               onBlur={onBlur}
               onChangeText={onChange}
               value={value}
@@ -141,7 +142,7 @@ export function QuestionForm({ onAdd, onUpdate, initialData }: QuestionFormProps
             <TextInput
               style={[styles.input, errors.optionD && styles.inputError]}
               placeholder="Opción D"
-              placeholderTextColor="#999"
+              placeholderTextColor={Colors.textMuted}
               onBlur={onBlur}
               onChangeText={onChange}
               value={value}
@@ -200,22 +201,22 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: Colors.text,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: Colors.border,
     borderRadius: 8,
     padding: 16,
     fontSize: 16,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.surface,
   },
   inputError: {
-    borderColor: '#ef4444',
+    borderColor: Colors.danger,
   },
   error: {
     fontSize: 12,
-    color: '#ef4444',
+    color: Colors.danger,
     marginTop: 4,
   },
   answerContainer: {
@@ -227,35 +228,35 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: Colors.border,
     alignItems: 'center',
   },
   answerButtonActive: {
-    backgroundColor: '#10b981',
-    borderColor: '#10b981',
+    backgroundColor: Colors.success,
+    borderColor: Colors.success,
   },
   answerButtonText: {
     fontSize: 16,
-    color: '#666',
+    color: Colors.textMuted,
     fontWeight: '600',
   },
   answerButtonTextActive: {
-    color: '#fff',
+    color: Colors.onPrimary,
   },
   button: {
-    backgroundColor: '#f3f4f6',
+    backgroundColor: Colors.surface,
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: Colors.border,
   },
   buttonEditing: {
-    backgroundColor: '#fef3c7',
-    borderColor: '#f59e0b',
+    backgroundColor: Colors.warningBackground,
+    borderColor: Colors.warning,
   },
   buttonText: {
-    color: '#0a7ea4',
+    color: Colors.primary,
     fontSize: 16,
     fontWeight: '600',
   },
