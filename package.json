@@ -11,6 +11,9 @@
     "app:android": "pnpm --filter app android",
     "app:ios": "pnpm --filter app ios",
     "app:lint": "pnpm --filter app lint",
+    "app:test": "pnpm --filter app test",
+    "app:test:watch": "pnpm --filter app test:watch",
+    "app:test:coverage": "pnpm --filter app test:coverage",
     "dev": "pnpm api:dev"
   }
 }
