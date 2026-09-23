@@ -67,6 +67,11 @@ class EnvironmentVariables {
   @IsOptional()
   REDIS_PORT: number;
 
+  // AI
+  @IsString()
+  @IsOptional()
+  DEEPSEEK_API_KEY: string;
+
   // Google OAuth (Optional)
   @IsString()
   @IsOptional()

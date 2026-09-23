@@ -18,6 +18,7 @@ import { QuizModule } from './quiz/quiz.module';
 import { QuestionModule } from './question/question.module';
 import { GameModule } from './game/game.module';
 import { AnswerModule } from './answer/answer.module';
+import { AiModule } from './ai/ai.module';
 
 @Module({
   imports: [
@@ -68,6 +69,7 @@ import { AnswerModule } from './answer/answer.module';
     QuestionModule,
     GameModule,
     AnswerModule,
+    AiModule,
   ],
   controllers: [],
   providers: [
