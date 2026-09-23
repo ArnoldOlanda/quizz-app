@@ -29,6 +29,10 @@ export const Colors = {
   primaryPressed: '#3A8FBE',
   onPrimary: '#FFFFFF',
 
+  accent: '#8B5CF6',
+  accentPressed: '#7C4DEF',
+  onAccent: '#FFFFFF',
+
   tabActive: '#4DA3D9',
   tabInactive: '#888888',
   tabBarBorder: '#555555',
