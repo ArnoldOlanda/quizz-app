@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import {
   Alert,
   Pressable,
@@ -16,19 +16,23 @@ import { useMutation } from '@tanstack/react-query';
 import { useAuthStore } from '@/stores/auth.store';
 import { useRoomStore } from '@/stores/room.store';
 import { useSocket } from '@/hooks/use-socket';
+import { useQuizzes } from '@/hooks/use-quiz';
 import { roomService } from '@/services/room.service';
 import { getErrorMessage } from '@/lib';
 import { Colors } from '@/constants/theme';
 import { ActionCard } from '@/components/ui/action-card';
 import { StatChip } from '@/components/ui/stat-chip';
+import { QuizPickerModal } from '@/components/ui/quiz-picker-modal';
 
 export default function HomeScreen() {
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
-  const { setRoom, setIsHost, clearRoom } = useRoomStore();
+  const { setRoom, setIsHost, clearRoom, setRoomWithQuiz } = useRoomStore();
   const { emit } = useSocket();
+  const { data: quizzes } = useQuizzes();
 
   const [code, setCode] = useState('');
+  const [pickerVisible, setPickerVisible] = useState(false);
 
   const initial = user?.name?.charAt(0).toUpperCase() ?? '?';
 
@@ -57,8 +61,51 @@ export default function HomeScreen() {
     },
   });
 
+  const createRoomMutation = useMutation({
+    mutationFn: async (quizId: string) => {
+      if (!user?.id) {
+        throw new Error('No hay un usuario autenticado');
+      }
+      // Single atomic POST: backend now creates Room + Game in one shot
+      // when quizId is provided; response includes the games relation so we
+      // can read the freshly created gameId for the lobby.
+      const room = await roomService.create({ hostId: user.id, quizId });
+      const gameId = room.games?.[0]?.id;
+      if (!gameId) {
+        throw new Error('No se pudo iniciar el juego para este quiz');
+      }
+      const quiz = quizzes?.find((q) => q.id === quizId);
+      if (!quiz) {
+        throw new Error('Quiz no encontrado en la biblioteca');
+      }
+      await emit('join-room', {
+        roomId: room.id,
+        userId: user.id,
+        playerId: user.id,
+      });
+      return { room, gameId, quiz };
+    },
+    onSuccess: ({ room, gameId, quiz }) => {
+      setRoomWithQuiz(room, gameId, {
+        id: quiz.id,
+        name: quiz.name,
+        difficulty: quiz.difficulty,
+        totalQuestions: quiz.questions?.length ?? 0,
+      });
+      setIsHost(true);
+      router.replace('/(app)/room/lobby');
+    },
+    onError: (error) => {
+      Alert.alert('Error', getErrorMessage(error));
+    },
+  });
+
   const handleCodeChange = (text: string) => {
     setCode(text.toUpperCase().slice(0, 8));
+  };
+
+  const handlePickQuiz = (quizId: string) => {
+    createRoomMutation.mutate(quizId);
   };
 
   const canJoin = code.length === 8 && !joinMutation.isPending;
@@ -143,35 +190,24 @@ export default function HomeScreen() {
         <ActionCard
           icon="add-circle"
           title="Crear sala"
-          subtitle="Invitá a tus amigos"
           color={Colors.accent}
-          onPress={() => router.push('/(app)/room/create')}
+          onPress={() => setPickerVisible(true)}
+          style={styles.actionCardFlex}
+        />
+        <ActionCard
+          icon="book"
+          title="Mis quizzes"
+          color={Colors.success}
+          onPress={() => router.push('/(app)/(tabs)/quizzes')}
+          style={styles.actionCardFlex}
         />
       </View>
 
-      <Link href="/(app)/(tabs)/quizzes" asChild>
-        <Pressable style={styles.libraryCard}>
-          <View style={styles.libraryIconWrap}>
-            <Ionicons name="book" size={20} color={Colors.onPrimary} />
-          </View>
-          <View style={styles.libraryText}>
-            <Text style={styles.libraryTitle}>Mis quizzes</Text>
-            <Text style={styles.librarySubtitle}>Editá y administrá tu biblioteca</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={20} color={Colors.textMuted} />
-        </Pressable>
-      </Link>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Salas activas</Text>
-        <View style={styles.emptyCard}>
-          <View style={styles.emptyIconWrap}>
-            <Ionicons name="search" size={28} color={Colors.primary} />
-          </View>
-          <Text style={styles.emptyText}>No hay salas activas</Text>
-          <Text style={styles.emptySubtext}>Creá una o unite con un código.</Text>
-        </View>
-      </View>
+      <QuizPickerModal
+        visible={pickerVisible}
+        onClose={() => setPickerVisible(false)}
+        onSelect={handlePickQuiz}
+      />
     </ScrollView>
   );
 }
@@ -310,82 +346,12 @@ const styles = StyleSheet.create({
   },
 
   actions: {
+    flexDirection: 'row',
     paddingHorizontal: 16,
     marginTop: 14,
-  },
-
-  libraryCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginHorizontal: 16,
-    marginTop: 12,
-    padding: 14,
-    borderRadius: 14,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
     gap: 12,
   },
-  libraryIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: Colors.success,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  libraryText: {
+  actionCardFlex: {
     flex: 1,
-  },
-  libraryTitle: {
-    color: Colors.text,
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  librarySubtitle: {
-    color: Colors.textMuted,
-    fontSize: 12,
-    marginTop: 2,
-  },
-
-  section: {
-    padding: 16,
-  },
-  sectionTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: Colors.textMuted,
-    marginBottom: 10,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-  },
-  emptyCard: {
-    backgroundColor: Colors.surface,
-    paddingVertical: 28,
-    paddingHorizontal: 20,
-    borderRadius: 16,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  emptyIconWrap: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: Colors.surfaceMuted,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 10,
-  },
-  emptyText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: Colors.text,
-  },
-  emptySubtext: {
-    fontSize: 13,
-    color: Colors.textMuted,
-    marginTop: 4,
-    textAlign: 'center',
   },
 });

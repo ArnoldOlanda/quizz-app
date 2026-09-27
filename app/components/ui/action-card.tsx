@@ -1,5 +1,5 @@
-import type { ComponentProps } from 'react';
-import { Pressable, View, Text, StyleSheet } from 'react-native';
+import type { ComponentProps, ReactNode } from 'react';
+import { Pressable, View, Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Colors } from '@/constants/theme';
@@ -13,6 +13,7 @@ interface ActionCardProps {
   color: string;
   textColor?: string;
   onPress: () => void;
+  style?: StyleProp<ViewStyle>;
 }
 
 export function ActionCard({
@@ -22,7 +23,8 @@ export function ActionCard({
   color,
   textColor,
   onPress,
-}: ActionCardProps) {
+  style,
+}: ActionCardProps): ReactNode {
   const fg = textColor ?? Colors.onPrimary;
 
   return (
@@ -33,6 +35,7 @@ export function ActionCard({
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: color },
+        style,
         pressed && styles.cardPressed,
       ]}
     >

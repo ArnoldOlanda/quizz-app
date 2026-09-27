@@ -25,6 +25,12 @@ interface RoomState {
   removePlayer: (playerId: string) => void;
   setPlayers: (players: RoomPlayer[]) => void;
   updateStatus: (status: RoomStatus) => void;
+  /**
+   * Atomic setter used by the host create-room flow: room + gameId +
+   * selectedQuiz must stay in sync so the lobby can render correctly on
+   * the first frame after navigation.
+   */
+  setRoomWithQuiz: (room: Room, gameId: string, quiz: SelectedQuiz) => void;
   clearRoom: () => void;
 }
 
@@ -90,6 +96,8 @@ export const useRoomStore = create<RoomState>((set) => ({
         },
       };
     }),
+
+  setRoomWithQuiz: (room, gameId, quiz) => set({ room, gameId, selectedQuiz: quiz }),
 
   clearRoom: () =>
     set({

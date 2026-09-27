@@ -16,6 +16,7 @@ export interface Room {
   status: RoomStatus;
   host: { id: string; name: string; email: string } | null;
   players: RoomPlayer[];
+  games?: Game[];
   createdAt: string;
   updatedAt: string;
 }
@@ -56,6 +57,7 @@ export interface LeaderboardEntry {
 
 export interface CreateRoomRequest {
   hostId?: string;
+  quizId?: string;
 }
 
 export interface JoinRoomRequest {

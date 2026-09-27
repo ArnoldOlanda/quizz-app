@@ -57,14 +57,6 @@ export class RoomService {
       status: RoomStatus.WAITING,
     });
 
-    // Crear juego si se proporciona un quizId
-    if(createRoomDto.quizId){
-      await this.gameService.create({
-        roomId: room.id,
-        quizId: createRoomDto.quizId,
-      });
-    }
-
     // Asignar host si se proporciona
     if (createRoomDto.hostId) {
       const host = await this.userRepository.findOne({
@@ -80,11 +72,20 @@ export class RoomService {
       room.host = host;
     }
 
+    // Guardar la sala primero para obtener su id generado
     const savedRoom = await this.roomRepository.save(room);
-    
+
+    // Crear juego si se proporciona un quizId (necesita el id real de la sala)
+    if (createRoomDto.quizId) {
+      await this.gameService.create({
+        roomId: savedRoom.id,
+        quizId: createRoomDto.quizId,
+      });
+    }
+
     return this.roomRepository.findOneOrFail({
       where: { id: savedRoom.id },
-      relations: ['host', 'players'],
+      relations: ['host', 'players', 'games'],
     });
   }
 

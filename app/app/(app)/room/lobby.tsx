@@ -9,6 +9,19 @@ import { useGameStore } from '@/stores/game.store';
 import { Difficulty, type GameStartedEvent } from '@/types';
 import { Colors } from '@/constants/theme';
 
+/*
+ * Trade-off: the host used to pick the quiz here (it lived on /room/select-quiz
+ * and emitted the `select-quiz` socket event). After the host flow refactor, the
+ * quiz is locked-in at create-time so this screen receives it pre-selected.
+ *
+ * Re-opening quiz selection post-creation needs backend support (the current
+ * `select-quiz` gateway handler creates a fresh Game on each invocation, which
+ * would leave a stray orphan). For this iteration the host must close the room
+ * and create a new one to pick a different quiz. The "Controles del host"
+ * section is intentionally absent; the `quiz-selected` socket handler is kept
+ * defensively in case the backend ever broadcasts a mid-flight swap.
+ */
+
 const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   [Difficulty.EASY]: 'Fácil',
   [Difficulty.MEDIUM]: 'Media',
@@ -90,10 +103,6 @@ export default function LobbyScreen() {
   }
 
   const players = room.players ?? [];
-
-  const handleSelectQuiz = () => {
-    router.push('/(app)/room/select-quiz');
-  };
 
   const handleStartGame = async () => {
     if (!room) return;
@@ -178,15 +187,6 @@ export default function LobbyScreen() {
             ))}
           </View>
         </View>
-
-        {isHost && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Controles del host</Text>
-            <Pressable style={styles.actionButton} onPress={handleSelectQuiz}>
-              <Text style={styles.actionButtonText}>Seleccionar quiz</Text>
-            </Pressable>
-          </View>
-        )}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Quiz seleccionado</Text>
@@ -331,19 +331,6 @@ const styles = StyleSheet.create({
   hostBadge: {
     fontSize: 12,
     color: Colors.success,
-    fontWeight: '600',
-  },
-  actionButton: {
-    backgroundColor: Colors.surface,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  actionButtonText: {
-    color: Colors.primary,
-    fontSize: 16,
     fontWeight: '600',
   },
   quizCard: {
