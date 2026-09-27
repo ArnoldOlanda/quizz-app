@@ -16,6 +16,7 @@ export default function AppLayout() {
       <Stack.Screen name="quiz/edit/[id]" />
       <Stack.Screen name="room/lobby" />
       <Stack.Screen name="game/play" />
+      <Stack.Screen name="game/practice/[quizId]" />
       <Stack.Screen name="game/results" />
     </Stack>
   );

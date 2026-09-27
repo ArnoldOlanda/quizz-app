@@ -45,9 +45,13 @@ export class QuestionService {
   }
 
   /**
-   * Find all questions (excluding soft-deleted)
+   * Find all questions (excluding soft-deleted).
+   * If quizId is provided, returns only questions for that quiz.
    */
-  async findAll(): Promise<Question[]> {
+  async findAll(quizId?: string): Promise<Question[]> {
+    if (quizId) {
+      return this.findByQuiz(quizId);
+    }
     return this.questionRepository.find({
       relations: ['quiz'],
       order: { createdAt: 'DESC' },

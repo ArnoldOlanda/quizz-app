@@ -33,6 +33,9 @@ export default function HomeScreen() {
 
   const [code, setCode] = useState('');
   const [pickerVisible, setPickerVisible] = useState(false);
+  const [pickerPurpose, setPickerPurpose] = useState<'create' | 'solo' | null>(
+    null,
+  );
 
   const initial = user?.name?.charAt(0).toUpperCase() ?? '?';
 
@@ -105,7 +108,22 @@ export default function HomeScreen() {
   };
 
   const handlePickQuiz = (quizId: string) => {
-    createRoomMutation.mutate(quizId);
+    if (pickerPurpose === 'solo') {
+      router.push(`/(app)/game/practice/${quizId}`);
+    } else {
+      createRoomMutation.mutate(quizId);
+    }
+    setPickerPurpose(null);
+  };
+
+  const handleOpenCreatePicker = () => {
+    setPickerPurpose('create');
+    setPickerVisible(true);
+  };
+
+  const handleOpenSoloPicker = () => {
+    setPickerPurpose('solo');
+    setPickerVisible(true);
   };
 
   const canJoin = code.length === 8 && !joinMutation.isPending;
@@ -186,12 +204,22 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
+      <View style={styles.soloSection}>
+        <ActionCard
+          icon="school"
+          title="Practicar solo"
+          subtitle="Jugá sin esperar a otros"
+          color={Colors.primary}
+          onPress={handleOpenSoloPicker}
+        />
+      </View>
+
       <View style={styles.actions}>
         <ActionCard
           icon="add-circle"
           title="Crear sala"
           color={Colors.accent}
-          onPress={() => setPickerVisible(true)}
+          onPress={handleOpenCreatePicker}
           style={styles.actionCardFlex}
         />
         <ActionCard
@@ -345,10 +373,14 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
+  soloSection: {
+    paddingHorizontal: 16,
+    marginTop: 14,
+  },
   actions: {
     flexDirection: 'row',
     paddingHorizontal: 16,
-    marginTop: 14,
+    marginTop: 12,
     gap: 12,
   },
   actionCardFlex: {
