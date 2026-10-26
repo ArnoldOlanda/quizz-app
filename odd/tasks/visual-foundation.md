@@ -1,0 +1,46 @@
+# Visual foundation — Mesa de ronda
+
+Objective: establish the phase-one visual foundation for the approved “Mesa de ronda” direction before migrating feature screens.
+Branch: `feat/visual-foundation` · Delivery strategy: `ask-on-risk` · Test runner: `pnpm --filter app test -- --runInBand`, `pnpm --filter app lint`, and `pnpm --filter app exec tsc --noEmit`.
+
+## Specs
+
+S1. “quiero un refactor visual de la app y una mejora del layout para que no parezca una ui generica generada con IA, revisa el proyecto y dame un propuesta”. Check: the accepted phase establishes an authored visual system instead of preserving the generic color, card, badge, and icon treatment as the default.
+
+S2. “listo vamos, con ODD vamos con la primera fase”. Check: phase one delivers the approved foundation—design tokens, typography, safe-area handling, navigation theme, and reusable UI primitives—without changing quiz, room, game, auth, API, or socket behavior.
+
+S3. “a pero antes de ello comiteemos lo del modulo de AI, para no acumular trabajo”. Check: the AI module remains in its existing independent commit and is not folded into this feature’s commits.
+
+S4. “perdon yo me confundi, ya hice el commit”. Check: no duplicate AI commit is created; this feature starts from the current branch tip after commit `b2b8a99`.
+
+A1 — Assumption: “la primera fase” means the proposal’s **Fundación visual** step, not the later Home/Partida vertical slice. Screen-by-screen migration remains a later phase.
+
+A2 — Assumption: existing routes, navigation destinations, backend contracts, socket events, authentication behavior, and data shapes remain unchanged in phase one.
+
+A3 — Assumption: phase one keeps the app dark-only; light mode is outside this phase.
+
+## Tasks
+
+T1 [in_progress] S1, S2, A1, A3 — inline — capture product truth in `app/PRODUCT.md` and the approved “Mesa de ronda” direction contract in the phase-one surface brief; commit: pending.
+
+T2 [pending] S1, S2, A1, A2, A3 — delegated — add semantic design tokens, the approved typeface, safe-area integration, and a custom navigation theme while preserving current screen behavior; commit: pending.
+
+T3 [pending] S1, S2, A1, A2, A3 — delegated — add reusable UI primitives with focused tests, without migrating feature screens in this phase; commit: pending.
+
+T4 [pending] S1, S2, S3, S4 — inline — run focused tests, app lint, TypeScript checking, and visual structural verification; isolate the pre-existing API end-of-line-only worktree changes; record the shipped foundation in `app/DESIGN.md`; record work-unit commits: pending.
+
+## Log
+
+L1 — 2026-10-26: “quiero un refactor visual de la app y una mejora del layout para que no parezca una ui generica generada con IA, revisa el proyecto y dame un propuesta”.
+
+L2 — 2026-10-26: “listo vamos, con ODD vamos con la primera fase”.
+
+L3 — 2026-10-26: “a pero antes de ello comiteemos lo del modulo de AI, para no acumular trabajo”.
+
+L4 — 2026-10-26: “perdon yo me confundi, ya hice el commit”.
+
+L5 — 2026-10-26: Verified the AI integration is already committed as `b2b8a99` (`feat: implement AI provider integration with DeepSeek and MiniMax`). No AI commit will be created here.
+
+L6 — 2026-10-26: The worktree contains 130 pre-existing modified API files whose diffs disappear with `--ignore-space-at-eol`; they are end-of-line-only changes, are not part of this feature, and will not be staged or committed.
+
+L7 — 2026-10-26: Plan correction after loading the Impeccable product/visual-work contracts: `PRODUCT.md` and the phase-one direction brief are created before implementation; `DESIGN.md` is written at finish from the shipped foundation rather than describing an unbuilt system.
