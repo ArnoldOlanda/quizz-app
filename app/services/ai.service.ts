@@ -1,6 +1,6 @@
 import { api } from '@/lib';
 import type { CreateQuestionFormData } from '@/schemas/quiz';
-import { Difficulty } from '@/types';
+import { ApiResponse, Difficulty } from '@/types';
 
 export interface GenerateQuestionsRequest {
   topic: string;
@@ -9,8 +9,13 @@ export interface GenerateQuestionsRequest {
 }
 
 export const aiService = {
-  async generateQuestions(data: GenerateQuestionsRequest): Promise<CreateQuestionFormData[]> {
-    const response = await api.post<CreateQuestionFormData[]>('/ai/generate-questions', data);
-    return response.data;
+  async generateQuestions(
+    data: GenerateQuestionsRequest,
+  ): Promise<CreateQuestionFormData[]> {
+    const response = await api.post<ApiResponse<CreateQuestionFormData[]>>(
+      '/ai/generate-questions',
+      data,
+    );
+    return response.data.data;
   },
 };

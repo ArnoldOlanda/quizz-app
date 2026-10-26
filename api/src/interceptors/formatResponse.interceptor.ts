@@ -5,7 +5,7 @@ import { map, Observable } from 'rxjs';
 export class FormatResponseInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     return next.handle().pipe(
-      map(data => ({
+      map((data) => ({
         status: 'success',
         timestamp: new Date().toLocaleString(),
         data,

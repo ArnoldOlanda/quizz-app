@@ -232,7 +232,10 @@ const styles = StyleSheet.create({
     width: 40,
   },
   content: {
-    flex: 1,
+    // `height: '100%'` is required: with `flex: 1` the scrollable does not
+    // resolve against the animated sheet height and the list cannot be
+    // scrolled (gorhom/react-native-bottom-sheet#2559).
+    height: '100%',
   },
   header: {
     flexDirection: 'row',

@@ -2,6 +2,7 @@ import { plainToInstance } from 'class-transformer';
 import {
   IsString,
   IsNumber,
+  IsIn,
   IsOptional,
   validateSync,
   IsUrl,
@@ -9,81 +10,122 @@ import {
 
 class EnvironmentVariables {
   @IsNumber()
-  PORT: number;
+  PORT!: number;
 
   // Database
   @IsString()
-  DB_HOST: string;
+  DB_HOST!: string;
 
   @IsNumber()
-  DB_PORT: number;
+  DB_PORT!: number;
 
   @IsString()
-  DB_USER: string;
+  DB_USER!: string;
 
   @IsString()
-  DB_PASSWORD: string;
+  DB_PASSWORD!: string;
 
   @IsString()
-  DB_NAME: string;
+  DB_NAME!: string;
 
   // JWT
   @IsString()
-  JWT_SECRET: string;
+  JWT_SECRET!: string;
 
   @IsString()
-  REFRESH_TOKEN_SECRET: string;
+  REFRESH_TOKEN_SECRET!: string;
 
   // Frontend
   @IsUrl({ require_tld: false })
-  FRONTEND_URL: string;
+  FRONTEND_URL!: string;
 
   // Email
   @IsString()
-  MAIL_HOST: string;
+  MAIL_HOST!: string;
 
   @IsNumber()
-  MAIL_PORT: number;
+  MAIL_PORT!: number;
 
   @IsString()
-  MAIL_USER: string;
+  MAIL_USER!: string;
 
   @IsString()
-  MAIL_PASS: string;
+  MAIL_PASS!: string;
 
   // Rate Limiting
   @IsNumber()
-  THROTTLE_TTL: number;
+  THROTTLE_TTL!: number;
 
   @IsNumber()
-  THROTTLE_LIMIT: number;
+  THROTTLE_LIMIT!: number;
 
   // Redis
   @IsString()
   @IsOptional()
-  REDIS_HOST: string;
+  REDIS_HOST!: string;
 
   @IsNumber()
   @IsOptional()
-  REDIS_PORT: number;
+  REDIS_PORT!: number;
 
   // AI
   @IsString()
+  @IsIn(['deepseek', 'minimax'])
   @IsOptional()
-  DEEPSEEK_API_KEY: string;
+  AI_PROVIDER?: string;
+
+  @IsString()
+  @IsOptional()
+  DEEPSEEK_API_KEY?: string;
+
+  @IsString()
+  @IsOptional()
+  DEEPSEEK_MODEL?: string;
+
+  @IsString()
+  @IsOptional()
+  DEEPSEEK_BASE_URL?: string;
+
+  @IsString()
+  @IsOptional()
+  MINIMAX_API_KEY?: string;
+
+  @IsString()
+  @IsOptional()
+  MINIMAX_MODEL?: string;
+
+  @IsString()
+  @IsOptional()
+  MINIMAX_BASE_URL?: string;
+
+  @IsString()
+  @IsOptional()
+  MINIMAX_REASONING_EFFORT?: string;
+
+  @IsNumber()
+  @IsOptional()
+  AI_MAX_TOKENS?: number;
+
+  @IsNumber()
+  @IsOptional()
+  AI_TEMPERATURE?: number;
+
+  @IsNumber()
+  @IsOptional()
+  AI_TIMEOUT_MS?: number;
 
   // Google OAuth (Optional)
   @IsString()
   @IsOptional()
-  GOOGLE_CLIENT_ID: string;
+  GOOGLE_CLIENT_ID!: string;
 
   @IsString()
   @IsOptional()
-  GOOGLE_CLIENT_SECRET: string;
+  GOOGLE_CLIENT_SECRET!: string;
 
   @IsUrl({ require_tld: false })
   @IsOptional()
-  GOOGLE_CALLBACK_URL: string;
+  GOOGLE_CALLBACK_URL!: string;
 }
 
 export function validate(config: Record<string, unknown>) {

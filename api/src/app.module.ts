@@ -72,7 +72,7 @@ import { AiModule } from './ai/ai.module';
     AiModule,
   ],
   controllers: [],
-  providers: [
+providers: [
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard

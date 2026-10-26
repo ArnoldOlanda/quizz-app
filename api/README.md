@@ -257,6 +257,28 @@ REDIS_PORT=6379
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
 GOOGLE_CALLBACK_URL=http://localhost:3000/api/v1/auth/google/callback
+
+# AI - generación de preguntas
+# Proveedor activo: deepseek | minimax
+AI_PROVIDER=deepseek
+
+# DeepSeek - API directa (https://api.deepseek.com). Key de pago directo.
+DEEPSEEK_API_KEY=your_deepseek_api_key_here
+DEEPSEEK_MODEL=deepseek-flash
+
+# MiniMax - API compatible con OpenAI (https://api.minimax.io/v1).
+# Usar la Subscription Key del Token Plan (no es la API key de pay-as-you-go).
+# Plataforma china: https://api.minimax.cn/v1
+MINIMAX_API_KEY=your_minimax_subscription_key_here
+MINIMAX_MODEL=MiniMax-M3.1-Flash
+MINIMAX_BASE_URL=https://api.minimax.io/v1
+# low | medium | high | xhigh | max (solo se aplica a los modelos MiniMax-M3*)
+MINIMAX_REASONING_EFFORT=low
+
+# Ajustes comunes de generación
+AI_MAX_TOKENS=4096
+AI_TEMPERATURE=0.8
+AI_TIMEOUT_MS=90000
 ```
 
 ## 📝 Comandos Disponibles
