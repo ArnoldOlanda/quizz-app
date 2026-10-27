@@ -1,7 +1,7 @@
 # Visual foundation — Mesa de ronda
 
 Objective: establish the phase-one visual foundation for the approved “Mesa de ronda” direction before migrating feature screens.
-Branch: `feat/visual-foundation` · Delivery strategy: `ask-on-risk` · Test runner: `pnpm --filter app test -- --runInBand`, `pnpm --filter app lint`, and `pnpm --filter app exec tsc --noEmit`.
+Branch: `feat/visual-foundation` · Delivery strategy: `chain_strategy=feature-branch-chain` · Test runner: Windows `cmd.exe` from `E:\dev\quiz-app` using `pnpm --filter app test -- --runInBand`, `pnpm --filter app lint`, and `pnpm --filter app exec tsc --noEmit`.
 
 ## Specs
 
@@ -21,9 +21,9 @@ A3 — Assumption: phase one keeps the app dark-only; light mode is outside this
 
 ## Tasks
 
-T1 [in_progress] S1, S2, A1, A3 — inline — capture product truth in `app/PRODUCT.md` and the approved “Mesa de ronda” direction contract in the phase-one surface brief; commit: pending.
+T1 [done] S1, S2, A1, A3 — inline — captured product truth in `app/PRODUCT.md` and the approved “Mesa de ronda” direction contract in the phase-one surface brief; commit: `3a493ce`.
 
-T2 [pending] S1, S2, A1, A2, A3 — delegated — add semantic design tokens, the approved typeface, safe-area integration, and a custom navigation theme while preserving current screen behavior; commit: pending.
+T2 [in_progress] S1, S2, A1, A2, A3 — delegated — add semantic design tokens, the approved typeface, safe-area integration, and a custom navigation theme while preserving current screen behavior; commits: tokens `3baf63c`, shell pending.
 
 T3 [pending] S1, S2, A1, A2, A3 — delegated — add reusable UI primitives with focused tests, without migrating feature screens in this phase; commit: pending.
 
@@ -44,3 +44,13 @@ L5 — 2026-10-26: Verified the AI integration is already committed as `b2b8a99`
 L6 — 2026-10-26: The worktree contains 130 pre-existing modified API files whose diffs disappear with `--ignore-space-at-eol`; they are end-of-line-only changes, are not part of this feature, and will not be staged or committed.
 
 L7 — 2026-10-26: Plan correction after loading the Impeccable product/visual-work contracts: `PRODUCT.md` and the phase-one direction brief are created before implementation; `DESIGN.md` is written at finish from the shipped foundation rather than describing an unbuilt system.
+
+L8 — 2026-10-26: T1 completed in commit `3a493ce`. Readback verified the product schema, all six direction-contract blocks, and `seed: none (unavailable)`. `git diff --cached --check` found and the author removed one Markdown trailing-whitespace line before commit.
+
+L9 — 2026-10-26: The first commit attempt exposed missing repository-local Git identity. The identity was restored locally from the existing HEAD author (`ArnoldOlanda <olanda188@gmail.com>`); no global Git configuration was changed.
+
+L10 — 2026-10-26: The delegated T2 worker was cancelled by an aborted tool call after leaving its implementation in the worktree. The user confirmed that `node_modules` was generated for Windows. A Linux invocation timed out, while Windows `cmd.exe` successfully listed the Jest suite and the focused T2 tests passed (2 suites, 32 tests). Remaining T2 verification must run through the Windows toolchain; Linux `node_modules` is not a valid test runtime for this repository.
+
+L11 — 2026-10-26: Delivery strategy selected: “Rama de feature encadenada (recomendada)” (`chain_strategy=feature-branch-chain`). The feature branch remains the tracker; work stays split into reviewable commits and later delivery can chain without accumulating unrelated context.
+
+L12 — 2026-10-26: The bounded independent verifier passed T2 with no blockers. It confirmed the legacy palette is byte-identical, the font assets are local, the navigation theme is structurally complete, and the lockfile was not rewritten. Its advisories were applied: the root manifest now pins `pnpm@10.33.0`, and the native splash now matches the true-black canvas. The first T2 work-unit commit is `3baf63c`; its 545 authored lines exceeded the advisory slice because the token contract and its regression coverage must stay together. The selected feature-branch chain governs the remaining slice boundary.

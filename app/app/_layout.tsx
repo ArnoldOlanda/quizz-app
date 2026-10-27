@@ -1,23 +1,37 @@
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import { DarkTheme, ThemeProvider } from '@react-navigation/native';
+import { ThemeProvider } from '@react-navigation/native';
 import { QueryClientProvider } from '@tanstack/react-query';
+import {
+  SpaceGrotesk_400Regular,
+  SpaceGrotesk_500Medium,
+  SpaceGrotesk_600SemiBold,
+} from '@expo-google-fonts/space-grotesk';
 import { Slot } from 'expo-router';
+import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
 import { queryClient, tokenStorage } from '@/lib';
 import { useAuthStore } from '@/stores/auth.store';
-import { Colors } from '@/constants/theme';
+import { colors, fontFamilies } from '@/constants/design-system';
+import { navigationTheme } from '@/theme/navigation';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const isLoading = useAuthStore((s) => s.isLoading);
   const hydrate = useAuthStore((s) => s.hydrate);
+
+  const [fontsLoaded, fontError] = useFonts({
+    [fontFamilies.regular]: SpaceGrotesk_400Regular,
+    [fontFamilies.medium]: SpaceGrotesk_500Medium,
+    [fontFamilies.semibold]: SpaceGrotesk_600SemiBold,
+  });
 
   useEffect(() => {
     async function loadInitialAuth() {
@@ -32,27 +46,38 @@ export default function RootLayout() {
   }, [hydrate]);
 
   useEffect(() => {
-    if (!isLoading) {
+    // The splash screen waits for the bundled typeface so the first frame is
+    // already set in it. A failed font load must never keep the app hidden.
+    if (!isLoading && (fontsLoaded || fontError)) {
       SplashScreen.hideAsync();
     }
-  }, [isLoading]);
+  }, [isLoading, fontsLoaded, fontError]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <QueryClientProvider client={queryClient}>
-        <ThemeProvider value={DarkTheme}>
-          <BottomSheetModalProvider>
-            {isLoading ? (
-              <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.background }}>
-                <ActivityIndicator size="large" color={Colors.text} />
-              </View>
-            ) : (
-              <Slot />
-            )}
-            <StatusBar style="light" />
-          </BottomSheetModalProvider>
-        </ThemeProvider>
-      </QueryClientProvider>
+      <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
+          <ThemeProvider value={navigationTheme}>
+            <BottomSheetModalProvider>
+              {isLoading ? (
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    backgroundColor: colors.canvas,
+                  }}
+                >
+                  <ActivityIndicator size="large" color={colors.text} />
+                </View>
+              ) : (
+                <Slot />
+              )}
+              <StatusBar style="light" />
+            </BottomSheetModalProvider>
+          </ThemeProvider>
+        </QueryClientProvider>
+      </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }
