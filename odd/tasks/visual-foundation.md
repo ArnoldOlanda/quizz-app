@@ -27,7 +27,7 @@ T2 [done] S1, S2, A1, A2, A3 — delegated — added semantic design tokens, the
 
 T3 [done] S1, S2, A1, A2, A3 — delegated — added reusable UI primitives with focused tests, without migrating feature screens in this phase; route: two parallel units with disjoint edit surfaces; commits: `a19ddbd` (generic controls), `76c91e5` (difficulty tag, answer option), `be8b1dc` (RondaRail, quiz row); evidence: focused 5 suites/37 tests and 4 suites/44 tests, seam check 26 suites/233 tests.
 
-T4 [done] S1, S2, S3, S4 — inline — ran focused tests, app lint, TypeScript checking, and visual structural verification; kept the pre-existing API end-of-line-only worktree changes unstaged; recorded the shipped foundation in `app/DESIGN.md`, `app/.impeccable/design.json`, and `app/.impeccable/config.json`; commit: pending.
+T4 [done] S1, S2, S3, S4 — inline — ran focused tests, app lint, TypeScript checking, and visual structural verification; kept the pre-existing API end-of-line-only worktree changes unstaged; recorded the shipped foundation in `app/DESIGN.md`, `app/.impeccable/design.json`, and `app/.impeccable/config.json`; commit: `bc74e87`.
 
 ## Log
 
@@ -71,6 +71,10 @@ L19 — 2026-10-26: Visual structural verification of the mounted shell. The Exp
 
 L20 — 2026-10-26: The mechanical detector reported two advisories for the frozen legacy palette literals in the token module. The narrowest suppression was applied — `design-system-color` scoped to `**/design-system.ts` for `#444444` and `#555555` — and the legacy palette is now documented in `app/DESIGN.md` as a compatibility surface rather than a system token. The detector reports zero findings over the phase.
 
+L21 — 2026-10-26: Phase one closed. All four tasks are done, every check is green, and the branch carries eight work-unit commits. The next phase is the Home + Partida vertical slice, which mounts the shipped primitives and migrates the first feature screens. That phase needs its own feature document rather than reopening this one.
+
+L22 — 2026-10-29: Tracker reconciliation after the phase close. The repository copy of this document had been left at `L20` with T4's commit reference and slice 4 still pending, while the Engram mirror already carried the close. The on-disk tracker now records the closing commit `bc74e87` and the completed slice 4; no product, spec, or task content changed.
+
 ## Slice boundaries
 
 | Slice | Commits | Scope |
@@ -78,4 +82,4 @@ L20 — 2026-10-26: The mechanical detector reported two advisories for the froz
 | 1 | `3a493ce` | Direction, product truth, and the ODD tracker. |
 | 2 | `3baf63c`, `6308953` | Visual foundation: tokens, typography, safe area, navigation theme, splash, package manager pin. |
 | 3 | `a19ddbd`, `76c91e5`, `be8b1dc` | Reusable UI primitives: generic controls, status and answer primitives, round rail and library row. |
-| 4 | pending | Verification, `DESIGN.md`, and the feature close. |
+| 4 | `bc74e87` | Verification, `DESIGN.md`, sidecar, detector config, and the feature close. |
