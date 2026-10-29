@@ -1,0 +1,133 @@
+import { useState, type ReactNode } from 'react';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type StyleProp,
+  type TextInputProps,
+  type ViewStyle,
+} from 'react-native';
+
+import {
+  colors,
+  fontFamilies,
+  fontSizes,
+  fontWeights,
+  radii,
+  spacing,
+} from '@/constants/design-system';
+
+/**
+ * Labelled text field for the "Mesa de ronda" direction.
+ *
+ * The label stays visible above the field — it never floats into the input —
+ * and the error message sits right under the field while being announced with
+ * it. Focus and error are told apart by border color, not by a decoration.
+ *
+ * Direction contract: app/.impeccable/surfaces/app-app-layout-tsx.md
+ */
+
+export interface TextFieldProps extends TextInputProps {
+  /** Visible label shown above the field. */
+  label: string;
+  /** Error message. Replaces the helper text while present. */
+  error?: string;
+  /** Supporting copy shown while the field is valid. */
+  helperText?: string;
+  /** Style of the field wrapper. */
+  containerStyle?: StyleProp<ViewStyle>;
+  testID?: string;
+}
+
+export function TextField({
+  label,
+  error,
+  helperText,
+  containerStyle,
+  style,
+  onFocus,
+  onBlur,
+  accessibilityLabel,
+  accessibilityHint,
+  testID,
+  ...inputProps
+}: TextFieldProps): ReactNode {
+  const [focused, setFocused] = useState(false);
+
+  const hasError = Boolean(error);
+  const borderColor = hasError
+    ? colors.danger
+    : focused
+      ? colors.borderStrong
+      : colors.border;
+
+  const hint = [accessibilityHint, error].filter(Boolean).join('. ');
+
+  return (
+    <View style={[styles.container, containerStyle]}>
+      <Text style={styles.label}>{label}</Text>
+
+      <TextInput
+        {...inputProps}
+        testID={testID}
+        accessibilityLabel={accessibilityLabel ?? label}
+        accessibilityHint={hint.length > 0 ? hint : undefined}
+        placeholderTextColor={colors.textSubtle}
+        onFocus={(event) => {
+          setFocused(true);
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setFocused(false);
+          onBlur?.(event);
+        }}
+        style={[styles.input, { borderColor }, style]}
+      />
+
+      {hasError ? (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {error}
+        </Text>
+      ) : helperText ? (
+        <Text style={styles.helper}>{helperText}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    gap: spacing.sm,
+  },
+  label: {
+    color: colors.textMuted,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.label,
+  },
+  input: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: radii.sm,
+    backgroundColor: colors.surface,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    color: colors.text,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.body,
+  },
+  error: {
+    color: colors.danger,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.caption,
+  },
+  helper: {
+    color: colors.textSubtle,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.caption,
+  },
+});
