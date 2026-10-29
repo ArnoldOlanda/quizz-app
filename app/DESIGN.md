@@ -1,0 +1,330 @@
+---
+name: Mesa de ronda
+description: Live game desk for the quiz app — true-black surfaces, one amber accent, Space Grotesk.
+colors:
+  mesa-canvas: "#000000"
+  mesa-surface: "#0B0B0C"
+  mesa-surface-raised: "#151518"
+  mesa-border: "#232329"
+  mesa-border-strong: "#3B3B45"
+  mesa-text: "#F4F4F6"
+  mesa-text-muted: "#A6A6B0"
+  mesa-text-subtle: "#858591"
+  mesa-accent: "#F5A524"
+  mesa-accent-surface: "#231803"
+  mesa-primary: "#FFFFFF"
+  mesa-on-primary: "#0A0A0A"
+  mesa-success: "#3FC08A"
+  mesa-success-surface: "#0C2419"
+  mesa-danger: "#F2555A"
+  mesa-danger-surface: "#2A1013"
+  mesa-warning: "#D9C64E"
+  mesa-warning-surface: "#262008"
+typography:
+  display:
+    fontFamily: "Space Grotesk"
+    fontSize: "32px"
+    fontWeight: "600"
+  title:
+    fontFamily: "Space Grotesk"
+    fontSize: "24px"
+    fontWeight: "600"
+  heading:
+    fontFamily: "Space Grotesk"
+    fontSize: "20px"
+    fontWeight: "600"
+  body:
+    fontFamily: "Space Grotesk"
+    fontSize: "16px"
+    fontWeight: "400"
+  label:
+    fontFamily: "Space Grotesk"
+    fontSize: "14px"
+    fontWeight: "500"
+  caption:
+    fontFamily: "Space Grotesk"
+    fontSize: "12px"
+    fontWeight: "400"
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "24px"
+  xxl: "32px"
+  xxxl: "48px"
+components:
+  button-primary:
+    backgroundColor: "{colors.mesa-primary}"
+    textColor: "{colors.mesa-on-primary}"
+    rounded: "{rounded.sm}"
+    padding: "12px 16px"
+    height: "48px"
+  button-secondary:
+    backgroundColor: "{colors.mesa-surface-raised}"
+    textColor: "{colors.mesa-text}"
+    rounded: "{rounded.sm}"
+    padding: "12px 16px"
+    height: "48px"
+  button-ghost:
+    backgroundColor: "transparent"
+    textColor: "{colors.mesa-text-muted}"
+    rounded: "{rounded.sm}"
+    padding: "12px 16px"
+    height: "48px"
+  button-danger:
+    backgroundColor: "{colors.mesa-danger-surface}"
+    textColor: "{colors.mesa-danger}"
+    rounded: "{rounded.sm}"
+    padding: "12px 16px"
+    height: "48px"
+  input-field:
+    backgroundColor: "{colors.mesa-surface}"
+    textColor: "{colors.mesa-text}"
+    rounded: "{rounded.sm}"
+    padding: "8px 12px"
+    height: "48px"
+  surface-default:
+    backgroundColor: "{colors.mesa-surface}"
+    rounded: "{rounded.md}"
+    padding: "16px"
+  surface-raised:
+    backgroundColor: "{colors.mesa-surface-raised}"
+    rounded: "{rounded.md}"
+    padding: "16px"
+  difficulty-tag:
+    backgroundColor: "{colors.mesa-success-surface}"
+    textColor: "{colors.mesa-success}"
+    rounded: "{rounded.sm}"
+    padding: "4px 8px"
+  answer-option-idle:
+    backgroundColor: "{colors.mesa-surface}"
+    textColor: "{colors.mesa-text}"
+    rounded: "{rounded.md}"
+    padding: "12px"
+    height: "44px"
+  answer-option-correct:
+    backgroundColor: "{colors.mesa-success-surface}"
+    textColor: "{colors.mesa-success}"
+    rounded: "{rounded.md}"
+    padding: "12px"
+    height: "44px"
+  answer-option-incorrect:
+    backgroundColor: "{colors.mesa-danger-surface}"
+    textColor: "{colors.mesa-danger}"
+    rounded: "{rounded.md}"
+    padding: "12px"
+    height: "44px"
+  screen-header:
+    backgroundColor: "{colors.mesa-canvas}"
+    textColor: "{colors.mesa-text}"
+    padding: "0 16px 12px"
+  tab-bar:
+    backgroundColor: "{colors.mesa-surface}"
+    textColor: "{colors.mesa-accent}"
+    height: "56px"
+---
+
+# Design System: Mesa de ronda
+
+## Overview
+
+**Creative North Star: "The Live Game Desk"**
+
+Mesa de ronda treats the app as the surface of a live competition rather than a dashboard of cards. A quiz session has a physical quality: a room code that gets read aloud, a round that advances, a clock that runs down, a leaderboard that settles. The system is built around those three facts — the round, the code, the scoreboard — and everything else stays out of the way.
+
+The ground is true black and depth comes only from lightness. That is not a stylistic flourish: a player looking at a phone in a dim room, mid-round, under a timer, needs the question and the remaining time to be the only things that glow. A colored header slab, a grid of tinted cards, or a floating gradient would all compete with the thing the player is actually reading.
+
+Restraint is the discipline that makes this work. One saturated amber accent exists in the entire product and it is spent on the live round: the current progress in `RondaRail`, the selected answer, the active tab. Status colors appear only when there is an outcome to report, and every status carries a written sign so the meaning survives without color.
+
+**Key Characteristics:**
+
+- True-black ground; depth by lightness, never by a resting shadow.
+- One amber accent, reserved for live-round state.
+- A single geometric grotesk (Space Grotesk) with compact numerals.
+- Three radii only: 8, 12 and 16 px.
+- Meaning never depends on color alone — every state is written out.
+
+## Colors
+
+A neutral near-black palette carries every surface, with a single warm amber reserved for the live round and three semantic hues for outcomes.
+
+### Primary
+
+- **Round Amber** (`#F5A524`): the current progress of a round, the selected answer, the active tab. It is the only saturated brand color, so its appearance always means "this is live now".
+
+### Secondary
+
+- **Round Amber, pressed** (`#C9821A`): the pressed state of an amber control.
+- **Amber Zone** (`#231803`): a quiet amber-tinted surface for grouping live state without emitting light.
+
+### Tertiary
+
+- **Table White** (`#FFFFFF`): the primary control fill. Buttons invert to white-on-black so the main action is unmistakable without adding a second hue.
+- **Table White, pressed** (`#DEDEE3`).
+
+### Neutral
+
+- **Desk Black** (`#000000`): the canvas. Every screen sits on it.
+- **Desk Surface** (`#0B0B0C`): cards, inputs, sheet backgrounds, and the tab bar.
+- **Desk Surface Raised** (`#151518`): a second elevation step for panels that sit on a surface.
+- **Hairline** (`#232329`): separators and resting control edges.
+- **Focused Edge** (`#3B3B45`): focused or selected control outlines.
+- **Chalk** (`#F4F4F6`): primary text.
+- **Chalk Muted** (`#A6A6B0`): secondary text and default icons.
+- **Chalk Subtle** (`#858591`): metadata and hints. Still above 4.5:1 on every surface it uses.
+- **Ink** (`#0A0A0A`): text placed on an inverted white or amber surface.
+
+### Status
+
+- **Correct Green** (`#3FC08A`) on **Green Zone** (`#0C2419`).
+- **Wrong Red** (`#F2555A`) on **Red Zone** (`#2A1013`).
+- **Caution Yellow** (`#D9C64E`) on **Yellow Zone** (`#262008`). Held at least 8° of hue away from the amber so the accent stays unique.
+
+### Named Rules
+
+**The One Voice Rule.** The amber accent appears on the live round and nowhere else. If a screen shows the accent three times, the third one is decoration — remove it.
+
+**The Neutral Ground Rule.** Every neutral role stays under 0.25 saturation. Color that is not a status never appears on a surface.
+
+**The Written Sign Rule.** Green and red always ship with a word — "Correcta", "Incorrecta", "Últimos". A color that carries meaning alone is a colorblind failure and a grayscale failure.
+
+### Legacy compatibility palette
+
+`app/constants/design-system.ts` also exports `legacyColors`: the frozen pre-refactor palette (`#444444` ground, `#4DA3D9` blue, `#8B5CF6` violet, and the rest). It is a temporary compatibility surface for the screens that have not been migrated yet, not part of this design system. It carries no role in new work and is deleted when the last screen migrates. The detector ignores its literals for that reason.
+
+## Typography
+
+**Display Font:** Space Grotesk (bundled locally, weights 400 / 500 / 600)
+**Body Font:** Space Grotesk
+**Label/Mono Font:** Space Grotesk
+
+**Character:** A geometric grotesk with squared terminals and compact numerals. It reads like a scoreboard rather than a brochure: neutral, legible at speed, and it holds its shape at small sizes when a timer is running.
+
+### Hierarchy
+
+- **Display** (600, 32px): the largest figure on a screen. Reserved for the round result and the primary number of a scoreboard.
+- **Title** (600, 24px): screen titles and the one dominant message on a surface.
+- **Heading** (600, 20px): a section or block title.
+- **Body** (400, 16px): questions, option text, and paragraph copy. Keep measures under 75 characters.
+- **Label** (500, 14px): field labels, button labels, and row metadata that must stay readable.
+- **Caption** (400, 12px): helper text, counts, and secondary metadata. Never below 12px.
+
+### Named Rules
+
+**The Six-Step Rule.** Six sizes exist: 12, 14, 16, 20, 24 and 32 px. Anything outside that scale is a new decision, not a small one.
+
+**The Sentence-Case Rule.** No uppercase transforms and no letter spacing on labels. Difficulty reads "Fácil", never "FÁCIL" — tracked capitals are a costume, not a hierarchy.
+
+**The Weight Ceiling.** 600 is the heaviest weight. There is no bold. Hierarchy comes from size and color, not from weight alone.
+
+## Layout
+
+One spacing scale on a 4px base: 4, 8, 12, 16, 24, 32, 48 px. Everything is a multiple of four, so rhythm is consistent across screens without a token lookup.
+
+Screen margins are 16px on a phone. Sections are separated by more space than the gaps inside them — the gap between two blocks is always clearly larger than the gap between two elements of the same block.
+
+Safe areas are read from the platform insets, never hardcoded. The top inset belongs to the header and the bottom inset to the footer; a fixed padding value is a bug on any device with a notch or a home indicator.
+
+Density is medium: list rows sit at 44px minimum, two-line rows at 56–72px, and a list starts within the top 60% of the screen so the first content is visible without scrolling.
+
+## Elevation & Depth
+
+This system has **no shadows at rest**. Depth is a lightness step and nothing else: the canvas is `#000000`, a surface is `#0B0B0C`, and a raised panel is `#151518`. A card on the black ground is distinguishable because it is a different value of black, not because it floats above it.
+
+Borders are hairlines at `#232329`, used for separators and resting control edges rather than to outline every card. A surface separated by a tone step does not also need a border.
+
+## Shapes
+
+Corner language is deliberately narrow: three radii only — 8 px for controls and tags, 12 px for surfaces and options, 16 px for larger containers. Pick one and stop; a fourth radius is a decision nobody made.
+
+Full pills are not part of the vocabulary. Difficulty is a small square-cornered tile, not a lozenge, and no radius is ever fully rounded.
+
+The letter marker on an answer option is a 32px square outline with a neutral fill. It is geometry, not an icon bubble.
+
+## Components
+
+### Buttons
+
+- **Shape:** gently curved edges (8px radius), 44px small and 48px medium.
+- **Primary:** white fill (`#FFFFFF`) with ink text (`#0A0A0A`). The only inverted control in the product.
+- **Secondary:** raised surface (`#151518`) with a hairline edge and chalk text.
+- **Ghost:** no fill, muted text, for tertiary actions.
+- **Danger:** the red zone surface with a red hairline edge and red text, for destructive actions only.
+- **Press:** a restrained scale to 0.97. **Focus and disabled** are explicit states, and loading exposes a busy accessibility state while blocking presses.
+- Icons are 16–18px, one set, never inside a colored square.
+
+### Cards / Containers
+
+- **Corner Style:** 12px radius, 16px for larger containers.
+- **Background:** surface or raised surface. Never a shadow.
+- **Border:** none by default; a hairline only when a separator is needed.
+- **Internal Padding:** 16px.
+
+### Inputs / Fields
+
+- **Style:** 48px minimum height, 8px radius, surface fill, 1px hairline border, 12px horizontal padding.
+- **Label:** always visible above the field at 14px. It never floats into the input.
+- **Focus:** the border steps up to the focused edge color. No glow.
+- **Error:** the border turns danger red and a visible message with an alert role appears directly beneath the field.
+
+### Chips / Tags
+
+- **Style:** square-cornered (8px radius), pale status surface, matching status ink, sentence case, 12px text.
+- Difficulty owns the only three status tones: easy is green, medium is yellow, hard is red.
+
+### Answer options
+
+- **Style:** 12px radius, 1px border, 44px minimum height, 12px padding.
+- **Idle:** surface fill, hairline border, chalk text. All four options look identical.
+- **Selected:** raised surface with an amber border — the accent marking the player's own live choice.
+- **Correct / Incorrect:** green and red zones with a hairline edge, plus the written sign "Correcta" or "Incorrecta".
+- The letter marker is a 32px square outline with a neutral fill in every state.
+
+### RondaRail
+
+- The signature control for the live round and solo practice: the round position, the remaining time, and the progress of the current question read as one continuous rail.
+- **Track:** 4px tall, hairline background, amber fill for the current progress.
+- **Time:** a `m:ss` readout with the limit beside it. Under a quarter of the limit it switches to the red zone and prefixes "Últimos", so the pressure is readable without relying on the color.
+- **Zero-total** rounds read "Sin preguntas" with an empty track; a zero limit reads "Sin límite".
+
+### Screen header
+
+- A compact title at 24px on the canvas, with an optional subtitle and one trailing action.
+- The top safe-area inset is reserved from the platform, never a fixed value.
+- No hero slab, no eyebrow, no gradient, no oversized greeting.
+
+### Empty state
+
+- A title, supporting copy, and one clear next action.
+- No icon bubble. A generic glyph in a colored square says nothing about the round, the library, or the room.
+
+### Navigation
+
+- A bottom tab bar on the surface color with a hairline top edge; the active tab carries the amber accent and the inactive one muted chalk.
+- Icons are outline, one set, 16px, never in a colored container.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** spend the amber accent on live-round state only.
+- **Do** separate surfaces with a lightness step before reaching for a border.
+- **Do** write the outcome out — "Correcta", "Incorrecta", "Últimos 0:04 de 0:20".
+- **Do** read safe areas from the platform insets.
+- **Do** keep interactive targets at 44px or taller.
+- **Do** let one element dominate each screen and make the rest quieter.
+
+### Don't:
+
+- **Don't** build a screen out of identical icon-plus-title cards. Nested cards are always wrong.
+- **Don't** use emoji as iconography, or a generic glyph in a tinted square.
+- **Don't** put a colored hero slab at the top of a screen.
+- **Don't** use gradients, glass, blur, or resting shadows.
+- **Don't** color options before there is an outcome to report.
+- **Don't** show invented progress. A real zero prints as zero.
+- **Don't** add a fourth radius or a seventh type size.

@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-26T22:30:00.000Z",
+  "title": "Design System: Mesa de ronda",
+  "extensions": {
+    "colorMeta": {
+      "mesa-canvas": {
+        "role": "neutral",
+        "displayName": "Desk Black",
+        "canonical": "#000000",
+        "tonalRamp": ["#000000", "#0B0B0C", "#151518", "#232329", "#3B3B45", "#6B6B75", "#9A9AA4", "#E4E4EA"]
+      },
+      "mesa-surface": {
+        "role": "neutral",
+        "displayName": "Desk Surface",
+        "canonical": "#0B0B0C",
+        "tonalRamp": ["#0B0B0C", "#151518", "#232329", "#3B3B45", "#5A5A64", "#83838D", "#B4B4BE", "#EFEFF3"]
+      },
+      "mesa-surface-raised": {
+        "role": "neutral",
+        "displayName": "Desk Surface Raised",
+        "canonical": "#151518",
+        "tonalRamp": ["#151518", "#232329", "#3B3B45", "#5A5A64", "#83838D", "#B4B4BE", "#EFEFF3", "#FFFFFF"]
+      },
+      "mesa-accent": {
+        "role": "primary",
+        "displayName": "Round Amber",
+        "canonical": "#F5A524",
+        "tonalRamp": ["#231803", "#4A2F05", "#7A4E08", "#A96C0D", "#D48A13", "#F5A524", "#FFC15C", "#FFDC9B"]
+      },
+      "mesa-primary": {
+        "role": "neutral",
+        "displayName": "Table White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": ["#0A0A0A", "#3B3B45", "#6B6B75", "#9A9AA4", "#C9C9D0", "#E4E4EA", "#F4F4F6", "#FFFFFF"]
+      },
+      "mesa-success": {
+        "role": "primary",
+        "displayName": "Correct Green",
+        "canonical": "#3FC08A",
+        "tonalRamp": ["#0C2419", "#124C31", "#1A7449", "#249C61", "#2FB177", "#3FC08A", "#6FD8AC", "#A6EBCB"]
+      },
+      "mesa-danger": {
+        "role": "primary",
+        "displayName": "Wrong Red",
+        "canonical": "#F2555A",
+        "tonalRamp": ["#2A1013", "#591C21", "#882830", "#B7353D", "#DC434A", "#F2555A", "#F8898C", "#FBBFC1"]
+      },
+      "mesa-warning": {
+        "role": "primary",
+        "displayName": "Caution Yellow",
+        "canonical": "#D9C64E",
+        "tonalRamp": ["#262008", "#4E420E", "#776416", "#A08A20", "#C0A82E", "#D9C64E", "#E7DA85", "#F2EBBE"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The largest figure on a screen — the round result or the primary scoreboard number." },
+      "title": { "displayName": "Title", "purpose": "Screen titles and the one dominant message on a surface." },
+      "heading": { "displayName": "Heading", "purpose": "Section and block titles." },
+      "body": { "displayName": "Body", "purpose": "Questions, option text, and paragraph copy. Keep measures under 75 characters." },
+      "label": { "displayName": "Label", "purpose": "Field labels, button labels, and row metadata that must stay readable." },
+      "caption": { "displayName": "Caption", "purpose": "Helper text, counts, and secondary metadata. Never below 12px." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "press-scale", "value": "transform: scale(0.97)", "purpose": "Press feedback on every pressable control; a restrained response that confirms the interface heard the user." },
+      { "name": "press-opacity", "value": "opacity: 0.92", "purpose": "Secondary press feedback for flat rows and answer options." }
+    ],
+    "breakpoints": [
+      { "name": "phone", "value": "390px" },
+      { "name": "tablet", "value": "768px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single inverted control: white on black, for the one action a screen wants.",
+      "html": "<button class=\"ds-btn-primary\">Iniciar partida</button>",
+      "css": ".ds-btn-primary { background: #FFFFFF; color: #0A0A0A; border: none; border-radius: 8px; height: 48px; padding: 12px 16px; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 16px; font-weight: 600; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background 160ms ease; } .ds-btn-primary:hover { background: #F4F4F6; } .ds-btn-primary:active { transform: scale(0.97); } .ds-btn-primary:focus-visible { outline: 2px solid #F5A524; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Raised near-black surface with a hairline edge, for a real but quieter action.",
+      "html": "<button class=\"ds-btn-secondary\">Practicar solo</button>",
+      "css": ".ds-btn-secondary { background: #151518; color: #F4F4F6; border: 1px solid #232329; border-radius: 8px; height: 48px; padding: 12px 16px; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 16px; font-weight: 600; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms ease; } .ds-btn-secondary:hover { border-color: #3B3B45; } .ds-btn-secondary:active { transform: scale(0.97); } .ds-btn-secondary:focus-visible { outline: 2px solid #F5A524; outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive action only, on the red zone surface with a red hairline edge.",
+      "html": "<button class=\"ds-btn-danger\">Cerrar sala</button>",
+      "css": ".ds-btn-danger { background: #2A1013; color: #F2555A; border: 1px solid #F2555A; border-radius: 8px; height: 48px; padding: 12px 16px; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 16px; font-weight: 600; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn-danger:active { transform: scale(0.97); } .ds-btn-danger:focus-visible { outline: 2px solid #F5A524; outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Labelled field with the label always visible above it.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Email</span><input class=\"ds-field-input\" type=\"email\" placeholder=\"tu@email.com\" /></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 8px; } .ds-field-label { color: #A6A6B0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 14px; font-weight: 500; } .ds-field-input { background: #0B0B0C; color: #F4F4F6; border: 1px solid #232329; border-radius: 8px; height: 48px; padding: 8px 12px; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 16px; transition: border-color 160ms ease; } .ds-field-input::placeholder { color: #858591; } .ds-field-input:focus { border-color: #3B3B45; outline: none; }"
+    },
+    {
+      "name": "Difficulty Tag",
+      "kind": "chip",
+      "refersTo": "difficulty-tag",
+      "description": "A square-cornered status tile, never a pill, in sentence case.",
+      "html": "<span class=\"ds-tag\">Media</span>",
+      "css": ".ds-tag { display: inline-block; background: #262008; color: #D9C64E; border-radius: 8px; padding: 4px 8px; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 12px; font-weight: 400; align-self: flex-start; }"
+    },
+    {
+      "name": "Answer Option",
+      "kind": "custom",
+      "refersTo": "answer-option-idle",
+      "description": "One neutral option of a round or practice question, with a square letter marker.",
+      "html": "<button class=\"ds-option\"><span class=\"ds-option-marker\">A</span><span class=\"ds-option-text\">Montevideo</span></button>",
+      "css": ".ds-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 12px; background: #0B0B0C; border: 1px solid #232329; border-radius: 12px; font-family: 'Space Grotesk', system-ui, sans-serif; text-align: left; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms ease; } .ds-option:active { transform: scale(0.99); opacity: 0.92; } .ds-option:focus-visible { outline: 2px solid #F5A524; outline-offset: 2px; } .ds-option-marker { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid #232329; border-radius: 8px; background: #0B0B0C; color: #A6A6B0; font-size: 14px; font-weight: 600; } .ds-option-text { color: #F4F4F6; font-size: 16px; font-weight: 400; }"
+    },
+    {
+      "name": "RondaRail",
+      "kind": "custom",
+      "refersTo": "screen-header",
+      "description": "The signature control: round position, remaining time, and progress on one continuous rail.",
+      "html": "<div class=\"ds-rail\"><div class=\"ds-rail-head\"><span class=\"ds-rail-position\">Pregunta 3 de 10</span><span class=\"ds-rail-time\">0:18 de 0:30</span></div><div class=\"ds-rail-track\"><div class=\"ds-rail-fill\"></div></div></div>",
+      "css": ".ds-rail { display: flex; flex-direction: column; gap: 8px; width: 100%; } .ds-rail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-family: 'Space Grotesk', system-ui, sans-serif; } .ds-rail-position { color: #A6A6B0; font-size: 14px; font-weight: 500; } .ds-rail-time { color: #F4F4F6; font-size: 14px; font-weight: 500; } .ds-rail-track { height: 4px; border-radius: 2px; background: #232329; overflow: hidden; } .ds-rail-fill { height: 100%; width: 30%; background: #F5A524; border-radius: 2px; }"
+    },
+    {
+      "name": "Quiz Row",
+      "kind": "custom",
+      "refersTo": "screen-header",
+      "description": "A flat separator row for the quiz library, never a nested card.",
+      "html": "<div class=\"ds-quiz-row\"><div class=\"ds-quiz-main\"><div class=\"ds-quiz-title\"><span class=\"ds-quiz-name\">Geografía mundial</span><span class=\"ds-tag\">Media</span></div><span class=\"ds-quiz-meta\">Ciencias sociales · 12 preguntas</span></div><button class=\"ds-quiz-more\" aria-label=\"Más opciones de Geografía mundial\">⋯</button></div>",
+      "css": ".ds-quiz-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #232329; font-family: 'Space Grotesk', system-ui, sans-serif; } .ds-quiz-main { flex: 1; display: flex; flex-direction: column; gap: 4px; min-height: 44px; } .ds-quiz-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .ds-quiz-name { color: #F4F4F6; font-size: 16px; font-weight: 600; } .ds-quiz-meta { color: #858591; font-size: 12px; font-weight: 400; } .ds-quiz-more { width: 44px; height: 44px; background: none; border: none; color: #A6A6B0; font-size: 20px; cursor: pointer; } .ds-quiz-more:focus-visible { outline: 2px solid #F5A524; outline-offset: 2px; }"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "Bottom navigation on the surface color; the active destination carries the amber accent.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab ds-tab-active\" href=\"#\">Home</a><a class=\"ds-tab\" href=\"#\">Quizzes</a><a class=\"ds-tab\" href=\"#\">Perfil</a></nav>",
+      "css": ".ds-tabs { display: flex; justify-content: space-around; align-items: center; height: 56px; background: #0B0B0C; border-top: 1px solid #232329; font-family: 'Space Grotesk', system-ui, sans-serif; } .ds-tab { color: #A6A6B0; font-size: 12px; font-weight: 500; text-decoration: none; } .ds-tab-active { color: #F5A524; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Live Game Desk",
+    "overview": "Mesa de ronda treats the app as the surface of a live competition rather than a dashboard of cards. A quiz session has a physical quality: a room code that gets read aloud, a round that advances, a clock that runs down, a leaderboard that settles. The system is built around those three facts — the round, the code, the scoreboard — and everything else stays out of the way.\n\nThe ground is true black and depth comes only from lightness. That is not a stylistic flourish: a player looking at a phone in a dim room, mid-round, under a timer, needs the question and the remaining time to be the only things that glow. A colored header slab, a grid of tinted cards, or a floating gradient would all compete with the thing the player is actually reading.\n\nRestraint is the discipline that makes this work. One saturated amber accent exists in the entire product and it is spent on the live round: the current progress in RondaRail, the selected answer, the active tab. Status colors appear only when there is an outcome to report, and every status carries a written sign so the meaning survives without color.",
+    "keyCharacteristics": [
+      "True-black ground; depth by lightness, never by a resting shadow.",
+      "One amber accent, reserved for live-round state.",
+      "A single geometric grotesk (Space Grotesk) with compact numerals.",
+      "Three radii only: 8, 12 and 16 px.",
+      "Meaning never depends on color alone — every state is written out."
+    ],
+    "rules": [
+      { "name": "The One Voice Rule", "body": "The amber accent appears on the live round and nowhere else. If a screen shows the accent three times, the third one is decoration — remove it.", "section": "colors" },
+      { "name": "The Neutral Ground Rule", "body": "Every neutral role stays under 0.25 saturation. Color that is not a status never appears on a surface.", "section": "colors" },
+      { "name": "The Written Sign Rule", "body": "Green and red always ship with a word — \"Correcta\", \"Incorrecta\", \"Últimos\". A color that carries meaning alone is a colorblind failure and a grayscale failure.", "section": "colors" },
+      { "name": "The Six-Step Rule", "body": "Six sizes exist: 12, 14, 16, 20, 24 and 32 px. Anything outside that scale is a new decision, not a small one.", "section": "typography" },
+      { "name": "The Sentence-Case Rule", "body": "No uppercase transforms and no letter spacing on labels. Difficulty reads \"Fácil\", never \"FÁCIL\" — tracked capitals are a costume, not a hierarchy.", "section": "typography" },
+      { "name": "The Weight Ceiling", "body": "600 is the heaviest weight. There is no bold. Hierarchy comes from size and color, not from weight alone.", "section": "typography" }
+    ],
+    "dos": [
+      "Do spend the amber accent on live-round state only.",
+      "Do separate surfaces with a lightness step before reaching for a border.",
+      "Do write the outcome out — \"Correcta\", \"Incorrecta\", \"Últimos 0:04 de 0:20\".",
+      "Do read safe areas from the platform insets.",
+      "Do keep interactive targets at 44px or taller.",
+      "Do let one element dominate each screen and make the rest quieter."
+    ],
+    "donts": [
+      "Don't build a screen out of identical icon-plus-title cards. Nested cards are always wrong.",
+      "Don't use emoji as iconography, or a generic glyph in a tinted square.",
+      "Don't put a colored hero slab at the top of a screen.",
+      "Don't use gradients, glass, blur, or resting shadows.",
+      "Don't color options before there is an outcome to report.",
+      "Don't show invented progress. A real zero prints as zero.",
+      "Don't add a fourth radius or a seventh type size."
+    ]
+  }
+}

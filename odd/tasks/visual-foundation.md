@@ -25,9 +25,9 @@ T1 [done] S1, S2, A1, A3 — inline — captured product truth in `app/PRODUCT.m
 
 T2 [done] S1, S2, A1, A2, A3 — delegated — added semantic design tokens, the approved typeface, safe-area integration, and a custom navigation theme while preserving current screen behavior; commits: tokens `3baf63c`, shell `6308953`; evidence: focused 2 suites/32 tests, full 17 suites/152 tests, lint exit 0, independent verifier pass.
 
-T3 [in_progress] S1, S2, A1, A2, A3 — delegated — add reusable UI primitives with focused tests, without migrating feature screens in this phase; route: two parallel units with disjoint edit surfaces (generic controls and product-specific primitives); commits: pending.
+T3 [done] S1, S2, A1, A2, A3 — delegated — added reusable UI primitives with focused tests, without migrating feature screens in this phase; route: two parallel units with disjoint edit surfaces; commits: `a19ddbd` (generic controls), `76c91e5` (difficulty tag, answer option), `be8b1dc` (RondaRail, quiz row); evidence: focused 5 suites/37 tests and 4 suites/44 tests, seam check 26 suites/233 tests.
 
-T4 [pending] S1, S2, S3, S4 — inline — run focused tests, app lint, TypeScript checking, and visual structural verification; isolate the pre-existing API end-of-line-only worktree changes; record the shipped foundation in `app/DESIGN.md`; record work-unit commits: pending.
+T4 [done] S1, S2, S3, S4 — inline — ran focused tests, app lint, TypeScript checking, and visual structural verification; kept the pre-existing API end-of-line-only worktree changes unstaged; recorded the shipped foundation in `app/DESIGN.md`, `app/.impeccable/design.json`, and `app/.impeccable/config.json`; commit: pending.
 
 ## Log
 
@@ -61,11 +61,21 @@ L14 — 2026-10-26: T3 was split into two disjoint delegated work units so they 
 
 L15 — 2026-10-26: The first parallel launch of both T3 units failed immediately with an assistant error and left no files behind; the worktree was verified clean for T3 surfaces before relaunching the same two units in background mode.
 
+L16 — 2026-10-26: Both T3 units completed. Generic controls: 5 primitives and 37 tests, RED observed as 5 failed suites with `Cannot find module`, then GREEN. Product primitives: 4 primitives and 44 tests, same RED-to-GREEN path. Both units recorded a preservation check by mutating their own implementation and observing the targeted failure. Unit A excluded Unit B's test paths from its own suite run while Unit B was still writing, so neither unit produced a false red from a half-written file.
+
+L17 — 2026-10-26: Parent seam check on the merged T3 work: Jest 26 suites and 233 tests passed, lint exited 0 with only the two pre-existing warnings, and TypeScript reported exactly the same 20 pre-existing errors in untouched test files with zero errors in the new primitives. The "Jest did not exit" notice is pre-existing baseline and reproduces without the new suites.
+
+L18 — 2026-10-26: T3 was committed as three work units — `a19ddbd` generic controls (1125 lines), `76c91e5` difficulty tag and answer option (694 lines), `be8b1dc` RondaRail and quiz row (665 lines). Each unit exceeds the advisory slice because its behavior and its regression coverage must ship together; the work was not shrunk by dropping tests or comments. The selected feature-branch chain carries the accumulated branch.
+
+L19 — 2026-10-26: Visual structural verification of the mounted shell. The Expo web dev server needed Node 22 from the Windows fnm installation, because the Metro bundler requires `os.availableParallelism` and the default Windows PATH carries Node 18.8.0. Measured in the browser at 390×844: tab bar background `#0B0B0C`, top hairline `#232329`, active tab icon and label `#F5A524`, and Space Grotesk applied across the app. The feature screens still render the legacy palette, which is the intended phase-one state.
+
+L20 — 2026-10-26: The mechanical detector reported two advisories for the frozen legacy palette literals in the token module. The narrowest suppression was applied — `design-system-color` scoped to `**/design-system.ts` for `#444444` and `#555555` — and the legacy palette is now documented in `app/DESIGN.md` as a compatibility surface rather than a system token. The detector reports zero findings over the phase.
+
 ## Slice boundaries
 
 | Slice | Commits | Scope |
 | --- | --- | --- |
 | 1 | `3a493ce` | Direction, product truth, and the ODD tracker. |
 | 2 | `3baf63c`, `6308953` | Visual foundation: tokens, typography, safe area, navigation theme, splash, package manager pin. |
-| 3 | pending | Reusable UI primitives: generic controls and product-specific primitives. |
+| 3 | `a19ddbd`, `76c91e5`, `be8b1dc` | Reusable UI primitives: generic controls, status and answer primitives, round rail and library row. |
 | 4 | pending | Verification, `DESIGN.md`, and the feature close. |
