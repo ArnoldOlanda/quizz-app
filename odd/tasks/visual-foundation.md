@@ -23,9 +23,9 @@ A3 — Assumption: phase one keeps the app dark-only; light mode is outside this
 
 T1 [done] S1, S2, A1, A3 — inline — captured product truth in `app/PRODUCT.md` and the approved “Mesa de ronda” direction contract in the phase-one surface brief; commit: `3a493ce`.
 
-T2 [in_progress] S1, S2, A1, A2, A3 — delegated — add semantic design tokens, the approved typeface, safe-area integration, and a custom navigation theme while preserving current screen behavior; commits: tokens `3baf63c`, shell pending.
+T2 [done] S1, S2, A1, A2, A3 — delegated — added semantic design tokens, the approved typeface, safe-area integration, and a custom navigation theme while preserving current screen behavior; commits: tokens `3baf63c`, shell `6308953`; evidence: focused 2 suites/32 tests, full 17 suites/152 tests, lint exit 0, independent verifier pass.
 
-T3 [pending] S1, S2, A1, A2, A3 — delegated — add reusable UI primitives with focused tests, without migrating feature screens in this phase; commit: pending.
+T3 [in_progress] S1, S2, A1, A2, A3 — delegated — add reusable UI primitives with focused tests, without migrating feature screens in this phase; route: two parallel units with disjoint edit surfaces (generic controls and product-specific primitives); commits: pending.
 
 T4 [pending] S1, S2, S3, S4 — inline — run focused tests, app lint, TypeScript checking, and visual structural verification; isolate the pre-existing API end-of-line-only worktree changes; record the shipped foundation in `app/DESIGN.md`; record work-unit commits: pending.
 
@@ -54,3 +54,18 @@ L10 — 2026-10-26: The delegated T2 worker was cancelled by an aborted tool cal
 L11 — 2026-10-26: Delivery strategy selected: “Rama de feature encadenada (recomendada)” (`chain_strategy=feature-branch-chain`). The feature branch remains the tracker; work stays split into reviewable commits and later delivery can chain without accumulating unrelated context.
 
 L12 — 2026-10-26: The bounded independent verifier passed T2 with no blockers. It confirmed the legacy palette is byte-identical, the font assets are local, the navigation theme is structurally complete, and the lockfile was not rewritten. Its advisories were applied: the root manifest now pins `pnpm@10.33.0`, and the native splash now matches the true-black canvas. The first T2 work-unit commit is `3baf63c`; its 545 authored lines exceeded the advisory slice because the token contract and its regression coverage must stay together. The selected feature-branch chain governs the remaining slice boundary.
+
+L13 — 2026-10-26: T2 completed in commits `3baf63c` and `6308953`. Writer self-verification: focused Jest 2 suites/32 tests, full Jest 17 suites/152 tests, lint exit 0 with two pre-existing warnings, and TypeScript limited to the same 20 pre-existing errors in untouched tests. Independent verification passed with no blockers. Native assessment for the shell unit returned `nativeRisk: unassessable` because the package-local native review binary was unavailable; the required independent verifier satisfied the high-risk item 5 plan.
+
+L14 — 2026-10-26: T3 was split into two disjoint delegated work units so they can run in parallel: generic controls (button, text field, surface, empty state, screen header) and product-specific primitives (difficulty tag, answer option, RondaRail, quiz row). Neither unit migrates an existing feature screen. The visible `todo` keeps one umbrella T3 task in progress to preserve the single-in-progress projection.
+
+L15 — 2026-10-26: The first parallel launch of both T3 units failed immediately with an assistant error and left no files behind; the worktree was verified clean for T3 surfaces before relaunching the same two units in background mode.
+
+## Slice boundaries
+
+| Slice | Commits | Scope |
+| --- | --- | --- |
+| 1 | `3a493ce` | Direction, product truth, and the ODD tracker. |
+| 2 | `3baf63c`, `6308953` | Visual foundation: tokens, typography, safe area, navigation theme, splash, package manager pin. |
+| 3 | pending | Reusable UI primitives: generic controls and product-specific primitives. |
+| 4 | pending | Verification, `DESIGN.md`, and the feature close. |
