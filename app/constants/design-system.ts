@@ -113,6 +113,17 @@ export const fontSizes = {
 } as const;
 
 /**
+ * Tracking values for the few places that need them.
+ *
+ * Letter spacing is never a style flourish: it exists for the room code,
+ * whose characters are read aloud from a distance, and never for labels.
+ */
+export const letterSpacings = {
+  /** Room code readout. */
+  code: 4,
+} as const;
+
+/**
  * Font family tokens for the bundled Space Grotesk faces. The family names
  * match the keys registered with Expo Font in the app root layout.
  */
