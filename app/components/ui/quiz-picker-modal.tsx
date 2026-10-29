@@ -17,20 +17,18 @@ import {
 } from '@gorhom/bottom-sheet';
 
 import { useQuizzes } from '@/hooks/use-quiz';
-import { Difficulty, type Quiz } from '@/types';
-import { Colors } from '@/constants/theme';
+import {
+  colors,
+  fontFamilies,
+  fontSizes,
+  fontWeights,
+  radii,
+  spacing,
+} from '@/constants/design-system';
 
-const DIFFICULTY_LABELS: Record<Difficulty, string> = {
-  [Difficulty.EASY]: 'Fácil',
-  [Difficulty.MEDIUM]: 'Media',
-  [Difficulty.HARD]: 'Difícil',
-};
-
-const DIFFICULTY_COLORS: Record<Difficulty, string> = {
-  [Difficulty.EASY]: Colors.success,
-  [Difficulty.MEDIUM]: Colors.warning,
-  [Difficulty.HARD]: Colors.danger,
-};
+import { AppButton } from './app-button';
+import { EmptyState } from './empty-state';
+import { QuizRow } from './quiz-row';
 
 export interface QuizPickerModalProps {
   visible: boolean;
@@ -40,6 +38,16 @@ export interface QuizPickerModalProps {
   subtitle?: string;
 }
 
+/**
+ * Bottom sheet that picks a quiz for a session.
+ *
+ * The sheet uses the semantic tokens: a near-black surface with a hairline
+ * top edge, a compact header, and the shared library row for each quiz. The
+ * empty state states what is missing and offers the one next action, without
+ * an icon bubble.
+ *
+ * Direction contract: app/.impeccable/surfaces/app-app-layout-tsx.md
+ */
 export function QuizPickerModal({
   visible,
   onClose,
@@ -98,7 +106,7 @@ export function QuizPickerModal({
       backdropComponent={renderBackdrop}
       backgroundStyle={styles.sheetBackground}
       handleIndicatorStyle={styles.handleIndicator}
-      topInset={20}
+      topInset={spacing.xl}
     >
       <BottomSheetView style={styles.content}>
         <View style={styles.header}>
@@ -116,36 +124,26 @@ export function QuizPickerModal({
               pressed && styles.closeButtonPressed,
             ]}
           >
-            <Ionicons name="close" size={22} color={Colors.text} />
+            <Ionicons name="close" size={20} color={colors.textMuted} />
           </Pressable>
         </View>
 
         {isLoading ? (
           <View style={styles.center}>
-            <ActivityIndicator size="large" color={Colors.primary} />
+            <ActivityIndicator size="large" color={colors.textMuted} />
           </View>
         ) : !hasQuizzes ? (
-          <View style={styles.empty}>
-            <View style={styles.emptyIconWrap}>
-              <Ionicons name="book-outline" size={28} color={Colors.primary} />
-            </View>
-            <Text style={styles.emptyText}>No tenés quizzes todavía</Text>
-            <Text style={styles.emptySubtext}>
-              Creá tu primer quiz para empezar a jugar.
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Crear quiz"
-              onPress={handleCreateQuiz}
-              style={({ pressed }) => [
-                styles.emptyCta,
-                pressed && styles.emptyCtaPressed,
-              ]}
-            >
-              <Ionicons name="add" size={18} color={Colors.onPrimary} />
-              <Text style={styles.emptyCtaText}>Crear quiz</Text>
-            </Pressable>
-          </View>
+          <EmptyState
+            title="No tenés quizzes todavía"
+            description="Creá tu primer quiz para empezar a jugar."
+            action={
+              <AppButton
+                label="Crear quiz"
+                icon="add"
+                onPress={handleCreateQuiz}
+              />
+            }
+          />
         ) : (
           <BottomSheetFlatList
             data={quizzes}
@@ -153,10 +151,7 @@ export function QuizPickerModal({
             contentContainerStyle={styles.list}
             keyboardShouldPersistTaps="handled"
             renderItem={({ item }) => (
-              <QuizPickerCard
-                quiz={item}
-                onPress={() => handleSelect(item.id)}
-              />
+              <QuizRow quiz={item} onPress={() => handleSelect(item.id)} />
             )}
           />
         )}
@@ -165,70 +160,14 @@ export function QuizPickerModal({
   );
 }
 
-interface QuizPickerCardProps {
-  quiz: Quiz;
-  onPress: () => void;
-}
-
-function QuizPickerCard({ quiz, onPress }: QuizPickerCardProps) {
-  const chipColor = DIFFICULTY_COLORS[quiz.difficulty];
-  const questionCount = quiz.questions?.length ?? 0;
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Elegir quiz ${quiz.name}`}
-      onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
-    >
-      <View style={styles.cardHeader}>
-        <View style={[styles.difficultyChip, { backgroundColor: chipColor }]}>
-          <Text style={styles.difficultyChipText}>
-            {DIFFICULTY_LABELS[quiz.difficulty]}
-          </Text>
-        </View>
-      </View>
-
-      <Text style={styles.cardName} numberOfLines={2}>
-        {quiz.name}
-      </Text>
-
-      <View style={styles.cardMeta}>
-        <View style={styles.metaItem}>
-          <Ionicons
-            name="help-circle-outline"
-            size={14}
-            color={Colors.textMuted}
-          />
-          <Text style={styles.metaText}>
-            {questionCount} {questionCount === 1 ? 'pregunta' : 'preguntas'}
-          </Text>
-        </View>
-        {quiz.category ? (
-          <View style={styles.metaItem}>
-            <Ionicons
-              name="pricetag-outline"
-              size={14}
-              color={Colors.textMuted}
-            />
-            <Text style={styles.metaText} numberOfLines={1}>
-              {quiz.category.name}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   sheetBackground: {
-    backgroundColor: Colors.surface,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radii.lg,
+    borderTopRightRadius: radii.lg,
   },
   handleIndicator: {
-    backgroundColor: Colors.borderStrong,
+    backgroundColor: colors.borderStrong,
     width: 40,
   },
   content: {
@@ -241,33 +180,36 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 4,
-    paddingBottom: 14,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: colors.border,
   },
   headerText: {
     flex: 1,
-    paddingRight: 12,
+    paddingRight: spacing.md,
   },
   title: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: Colors.text,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.heading,
+    color: colors.text,
   },
   subtitle: {
-    fontSize: 13,
-    color: Colors.textMuted,
-    marginTop: 4,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.caption,
+    color: colors.textMuted,
+    marginTop: spacing.xs,
   },
   closeButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 44,
+    height: 44,
+    borderRadius: radii.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceRaised,
   },
   closeButtonPressed: {
     opacity: 0.7,
@@ -276,110 +218,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 40,
+    paddingVertical: spacing.xxl,
   },
   list: {
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 24,
-    gap: 12,
-  },
-  empty: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-    paddingBottom: 24,
-    gap: 6,
-  },
-  emptyIconWrap: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: Colors.surfaceMuted,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 10,
-  },
-  emptyText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.text,
-    textAlign: 'center',
-  },
-  emptySubtext: {
-    fontSize: 13,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    marginTop: 2,
-  },
-  emptyCta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.primary,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 999,
-    marginTop: 18,
-  },
-  emptyCtaPressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.98 }],
-  },
-  emptyCtaText: {
-    color: Colors.onPrimary,
-    fontWeight: '700',
-    fontSize: 14,
-  },
-  card: {
-    backgroundColor: Colors.background,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    padding: 14,
-  },
-  cardPressed: {
-    opacity: 0.75,
-    transform: [{ scale: 0.99 }],
-    borderColor: Colors.primary,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
-  difficultyChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  difficultyChipText: {
-    color: Colors.onPrimary,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-  },
-  cardName: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: Colors.text,
-    marginBottom: 10,
-  },
-  cardMeta: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 14,
-  },
-  metaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  metaText: {
-    fontSize: 13,
-    color: Colors.textMuted,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xl,
   },
 });
