@@ -1,13 +1,27 @@
 import { useEffect } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView, Alert } from 'react-native';
-import { router } from 'expo-router';
+import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useIsFocused } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSocket } from '@/hooks/use-socket';
 import { useAuthStore } from '@/stores/auth.store';
 import { useRoomStore } from '@/stores/room.store';
 import { useGameStore } from '@/stores/game.store';
-import { Difficulty, type GameStartedEvent } from '@/types';
-import { Colors } from '@/constants/theme';
+import type { GameStartedEvent } from '@/types';
+import {
+  colors,
+  fontFamilies,
+  fontSizes,
+  fontWeights,
+  letterSpacings,
+  radii,
+  spacing,
+} from '@/constants/design-system';
+import { AppButton } from '@/components/ui/app-button';
+import { DifficultyTag } from '@/components/ui/difficulty-tag';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { Surface } from '@/components/ui/surface';
 
 /*
  * Trade-off: the host used to pick the quiz here (it lived on /room/select-quiz
@@ -22,19 +36,9 @@ import { Colors } from '@/constants/theme';
  * defensively in case the backend ever broadcasts a mid-flight swap.
  */
 
-const DIFFICULTY_LABELS: Record<Difficulty, string> = {
-  [Difficulty.EASY]: 'Fácil',
-  [Difficulty.MEDIUM]: 'Media',
-  [Difficulty.HARD]: 'Difícil',
-};
-
-const DIFFICULTY_COLORS: Record<Difficulty, string> = {
-  [Difficulty.EASY]: Colors.success,
-  [Difficulty.MEDIUM]: Colors.warning,
-  [Difficulty.HARD]: Colors.danger,
-};
-
 export default function LobbyScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
   const user = useAuthStore((s) => s.user);
   const room = useRoomStore((s) => s.room);
   const isHost = useRoomStore((s) => s.isHost);
@@ -90,13 +94,13 @@ export default function LobbyScreen() {
       unsubGameStarted();
       unsubRoomClosed();
     };
-  }, [room, on, setGameId, setTotalQuestions]);
+  }, [room, on, setGameId, setTotalQuestions, router]);
 
   useEffect(() => {
     if (!room && isFocused) {
       router.replace('/(app)');
     }
-  }, [isFocused, room]);
+  }, [isFocused, room, router]);
 
   if (!room) {
     return null;
@@ -151,97 +155,117 @@ export default function LobbyScreen() {
     );
   };
 
-  return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Lobby</Text>
-        <View style={styles.codeBadge}>
-          <Text style={styles.codeLabel}>Código</Text>
-          <Text style={styles.code}>{room.roomCode}</Text>
-        </View>
-      </View>
+  const subtitle = selectedQuiz
+    ? selectedQuiz.name
+    : isHost
+      ? 'Esperá a que se sumen jugadores'
+      : 'Esperando a que el host arranque';
 
-      <ScrollView style={styles.content}>
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
-            Jugadores ({players.length})
+  return (
+    <View style={styles.root}>
+      <ScreenHeader testID="lobby-header" title="Sala" subtitle={subtitle} />
+
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <Surface tone="accent" testID="room-code" style={styles.codeBlock}>
+          <Text style={styles.codeLabel}>Código de sala</Text>
+          <Text
+            accessibilityLabel={`Código de sala ${room.roomCode}`}
+            style={styles.code}
+          >
+            {room.roomCode}
           </Text>
-          <View style={styles.playersList}>
-            {players.map((player) => (
-              <View key={player.id} style={styles.playerItem}>
+        </Surface>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionLabel}>Jugadores ({players.length})</Text>
+
+          <Surface style={styles.block}>
+            {players.map((player, index) => (
+              <View
+                key={player.id}
+                testID={`player-row-${player.id}`}
+                style={[
+                  styles.playerRow,
+                  index < players.length - 1 ? styles.playerRowDivider : null,
+                ]}
+              >
                 <View style={styles.playerAvatar}>
                   <Text style={styles.playerAvatarText}>
                     {player.name.charAt(0).toUpperCase()}
                   </Text>
                 </View>
+
                 <View style={styles.playerInfo}>
                   <Text style={styles.playerName}>
                     {player.name}
                     {player.id === user?.id && ' (vos)'}
                   </Text>
-                  {room.host?.id === player.id && (
-                    <Text style={styles.hostBadge}>Host</Text>
-                  )}
                 </View>
+
+                {room.host?.id === player.id ? (
+                  <View style={styles.hostTag}>
+                    <Text style={styles.hostTagText}>Host</Text>
+                  </View>
+                ) : null}
               </View>
             ))}
-          </View>
+          </Surface>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Quiz seleccionado</Text>
+          <Text style={styles.sectionLabel}>Quiz seleccionado</Text>
+
           {selectedQuiz ? (
-            <View style={styles.quizCard}>
-              <View style={styles.quizCardHeader}>
+            <Surface testID="selected-quiz" style={styles.block}>
+              <View style={styles.quizHeader}>
                 <Text style={styles.quizName}>{selectedQuiz.name}</Text>
-                <View
-                  style={[
-                    styles.quizDifficultyBadge,
-                    { backgroundColor: DIFFICULTY_COLORS[selectedQuiz.difficulty] },
-                  ]}
-                >
-                  <Text style={styles.quizDifficultyText}>
-                    {DIFFICULTY_LABELS[selectedQuiz.difficulty]}
-                  </Text>
-                </View>
+                <DifficultyTag difficulty={selectedQuiz.difficulty} />
               </View>
               <Text style={styles.quizMeta}>
                 {selectedQuiz.totalQuestions} preguntas
               </Text>
-            </View>
+            </Surface>
           ) : (
-            <View style={styles.quizEmptyCard}>
-              <Text style={styles.quizEmptyText}>
-                {isHost
+            <EmptyState
+              style={styles.emptyState}
+              title={
+                isHost
                   ? 'Todavía no seleccionaste un quiz.'
-                  : 'Esperando a que el host seleccione un quiz.'}
-              </Text>
-            </View>
+                  : 'Esperando a que el host seleccione un quiz.'
+              }
+            />
           )}
         </View>
       </ScrollView>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
         {isHost ? (
           <>
-            <Pressable style={styles.dangerButton} onPress={handleCloseRoom}>
-              <Text style={styles.dangerButtonText}>Cerrar sala</Text>
-            </Pressable>
-            <Pressable
-              style={[
-                styles.button,
-                (!gameId || players.length < 2) && styles.buttonDisabled,
-              ]}
+            <AppButton
+              label="Iniciar partida"
               onPress={handleStartGame}
+              variant="primary"
+              fullWidth
               disabled={!gameId || players.length < 2}
-            >
-              <Text style={styles.buttonText}>Iniciar partida</Text>
-            </Pressable>
+            />
+            <AppButton
+              label="Cerrar sala"
+              onPress={handleCloseRoom}
+              variant="secondary"
+              fullWidth
+            />
           </>
         ) : (
-          <Pressable style={styles.button} onPress={handleLeaveRoom}>
-            <Text style={styles.buttonText}>Salir de la sala</Text>
-          </Pressable>
+          <AppButton
+            label="Salir"
+            onPress={handleLeaveRoom}
+            variant="ghost"
+            fullWidth
+          />
         )}
       </View>
     </View>
@@ -249,169 +273,125 @@ export default function LobbyScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.canvas,
   },
-  header: {
-    padding: 20,
-    paddingTop: 60,
-    backgroundColor: Colors.primary,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: Colors.onPrimary,
-  },
-  codeBadge: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  codeLabel: {
-    fontSize: 10,
-    color: 'rgba(255,255,255,0.8)',
-    textTransform: 'uppercase',
-  },
-  code: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: Colors.onPrimary,
-    letterSpacing: 2,
+  scroll: {
+    flex: 1,
   },
   content: {
-    flex: 1,
-    padding: 20,
+    paddingBottom: spacing.xxl,
+  },
+  codeBlock: {
+    marginHorizontal: spacing.lg,
+    marginTop: spacing.lg,
+    gap: spacing.xs,
+  },
+  codeLabel: {
+    color: colors.textMuted,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.label,
+  },
+  code: {
+    color: colors.text,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.display,
+    letterSpacing: letterSpacings.code,
   },
   section: {
-    marginBottom: 24,
+    marginTop: spacing.xl,
+    gap: spacing.md,
   },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: Colors.text,
-    marginBottom: 12,
+  sectionLabel: {
+    marginHorizontal: spacing.lg,
+    color: colors.textMuted,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.label,
   },
-  playersList: {
-    gap: 8,
+  block: {
+    marginHorizontal: spacing.lg,
   },
-  playerItem: {
+  emptyState: {
+    marginHorizontal: spacing.lg,
+    paddingHorizontal: 0,
+  },
+  playerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 12,
-    backgroundColor: Colors.surface,
-    borderRadius: 8,
+    gap: spacing.md,
+    minHeight: 56,
+    paddingVertical: spacing.sm,
+  },
+  playerRowDivider: {
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
   playerAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Colors.primary,
+    width: 36,
+    height: 36,
+    borderRadius: radii.sm,
+    backgroundColor: colors.surfaceRaised,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
   },
   playerAvatarText: {
-    color: Colors.onPrimary,
-    fontSize: 18,
-    fontWeight: 'bold',
+    color: colors.textMuted,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.label,
   },
   playerInfo: {
     flex: 1,
   },
   playerName: {
-    fontSize: 16,
-    color: Colors.text,
+    color: colors.text,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.body,
   },
-  hostBadge: {
-    fontSize: 12,
-    color: Colors.success,
-    fontWeight: '600',
-  },
-  quizCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: 12,
-    padding: 16,
+  hostTag: {
+    borderRadius: radii.sm,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
   },
-  quizCardHeader: {
+  hostTagText: {
+    color: colors.textMuted,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.caption,
+  },
+  quizHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'space-between',
+    gap: spacing.md,
   },
   quizName: {
     flex: 1,
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.text,
-  },
-  quizDifficultyBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  quizDifficultyText: {
-    color: Colors.onPrimary,
-    fontSize: 12,
-    fontWeight: '600',
+    color: colors.text,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.body,
   },
   quizMeta: {
-    marginTop: 8,
-    fontSize: 13,
-    color: Colors.textMuted,
-  },
-  quizEmptyCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  quizEmptyText: {
-    fontSize: 14,
-    color: Colors.textMuted,
+    marginTop: spacing.sm,
+    color: colors.textSubtle,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.caption,
   },
   footer: {
-    padding: 20,
-    flexDirection: 'row',
-    gap: 12,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    gap: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
-  },
-  button: {
-    flex: 1,
-    backgroundColor: Colors.primary,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  buttonDisabled: {
-    opacity: 0.5,
-  },
-  buttonText: {
-    color: Colors.onPrimary,
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  dangerButton: {
-    flex: 1,
-    backgroundColor: Colors.dangerBackground,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.danger,
-  },
-  dangerButtonText: {
-    color: Colors.danger,
-    fontSize: 16,
-    fontWeight: '600',
+    borderTopColor: colors.border,
+    backgroundColor: colors.canvas,
   },
 });
