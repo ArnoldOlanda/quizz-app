@@ -32,7 +32,7 @@ A1 — Assumption: Home keeps its four entry points — join with a code, create
 
 A2 — Assumption: the user chose the option that pulls the lobby and the results into this phase, ahead of the phase-one proposal order. The screen order inside the phase is therefore Home → lobby → live round → results, and the phase-one order still holds for everything else.
 
-A3 — Assumption: the eight-character validation failure for the room code is reported inline under the field through the `TextField` error slot, which already renders with an alert role. Server and network failures keep the existing `Alert.alert` behavior, so no error path is lost.
+A3 — Assumption: the eight-character validation failure for the room code is reported inline under the field through the `TextField` error slot, which already renders with an alert role, and it follows an attempt: the "Unirse" action is enabled as soon as the code is not empty, pressing it with fewer than eight characters shows the inline message without calling the service, and the helper counter carries the progress meanwhile. Server and network failures keep the existing `Alert.alert` behavior, so no error path is lost.
 
 A4 — Assumption: the Home screen title stays "Home", the label the tab bar already shows. No product name or wordmark is invented, because the product contract keeps both open.
 
@@ -42,13 +42,15 @@ A6 — Assumption: `ActionCard` and `StatChip` are shipped phase-one components 
 
 ## Tasks
 
-T1 [done] S1, S2, S3 — inline — created this feature document, its Engram mirror, and the visible task list before the first source write; commit: pending.
+T1 [done] S1, S2, S3 — inline — created this feature document, its Engram mirror, and the visible task list before the first source write; commit: `9cfc99e`.
 
-T2 [pending] S4, S6 — inline — migrated `app/components/ui/quiz-picker-modal.tsx` to the semantic tokens so the shared modal no longer renders the legacy palette; commit: pending.
+T2 [done] S4, S6 — inline — migrated `app/components/ui/quiz-picker-modal.tsx` to the semantic tokens so the shared modal no longer renders the legacy palette; the local difficulty chip became the shared `DifficultyTag`, the local quiz card became the shared `QuizRow`, the icon-bubble empty state became the shared `EmptyState`, and the uppercase pill CTA became the shared `AppButton`; commit: `50e935b`; evidence: TypeScript reports exactly the 20 pre-existing errors in untouched test files and app lint exits 0 with only the two pre-existing warnings.
 
-T3 [pending] S1, S2, S3, S4, S6, S7, S8, S9, A1, A3, A4, A5 — delegated — migrated Home to the Mesa de ronda system: no hero slab, the statistics row removed, the room code entered through the labelled `TextField`, the primary "Unirse" action through `AppButton`, and the secondary actions through `AppButton` instead of a card grid; added focused tests; commit: pending.
+T3 [done] S1, S2, S3, S4, S6, S7, S8, S9, A1, A3, A4, A5 — delegated — migrated Home to the Mesa de ronda system: no hero slab, the statistics row removed, the room code entered through the labelled `TextField`, the primary "Unirse" action through `AppButton`, and the secondary actions through `AppButton` instead of a card grid; added focused tests; commits: token `a6e12c6` (letter spacing), screen and tests `5e8b72f`; evidence: RED 9 failing tests against the previous implementation, GREEN 16 tests in 1 suite, TypeScript with exactly the 20 pre-existing errors and zero in the new files, app lint exit 0 with the two pre-existing warnings.
 
-T4 [pending] S1, S2, S4, S6, S7, S9, A5 — delegated — migrated the room lobby: no hero slab, the room code shown as the dominant readout, the player list and the selected quiz through `Surface` and `DifficultyTag`, the waiting state through `EmptyState`, and the host actions through `AppButton`; added focused tests; commit: pending.
+T3b [done] S4, S6 — inline — deleted the now-unused `ActionCard` and `StatChip` components, which no other screen consumed and which the documented design system never described; commit: `386beb1`.
+
+T4 [done] S1, S2, S4, S6, S7, S9, A5 — delegated — migrated the room lobby: no hero slab, the room code shown as the dominant readout, the player list and the selected quiz through `Surface` and `DifficultyTag`, the waiting state through `EmptyState`, and the host actions through `AppButton`; added focused tests; commit: `140211c`; evidence: 16 tests in 1 suite green, TypeScript with exactly the 20 pre-existing errors and zero in the new files, app lint exit 0 with the two pre-existing warnings. The unit was written by the delegated writer and verified and finished by the parent after the drive outage described in L10.
 
 T5 [pending] S1, S2, S4, S6, S7, S8, S9, A5 — delegated — migrated the live round: the custom timer bar replaced by `RondaRail`, the colored options replaced by `AnswerOption` with written state signs, the emoji feedback replaced by written outcomes, and the leaderboard rows restyled without medals; added focused tests; commit: pending.
 
@@ -60,10 +62,10 @@ T7 [pending] S1, S4, S5, S6 — inline — deleted the now-unused `ActionCard` a
 
 | Slice | Commits | Scope |
 | --- | --- | --- |
-| 1 | pending | Feature document, Engram mirror, task list. |
-| 2 | pending | Shared modal migrated to the semantic tokens. |
-| 3 | pending | Home migrated to Mesa de ronda. |
-| 4 | pending | Lobby migrated to Mesa de ronda. |
+| 1 | `9cfc99e` | Feature document, Engram mirror, task list. |
+| 2 | `50e935b` | Shared modal migrated to the semantic tokens. |
+| 3 | `a6e12c6`, `5e8b72f`, `386beb1` | Home migrated to Mesa de ronda; letter spacing token; dead legacy components removed. |
+| 4 | `140211c` | Lobby migrated to Mesa de ronda. |
 | 5 | pending | Live round migrated to Mesa de ronda. |
 | 6 | pending | Results migrated to Mesa de ronda. |
 | 7 | pending | Dead primitives removed, seam verification, `DESIGN.md` update, phase close. |
@@ -79,3 +81,15 @@ L3 — 2026-10-29: Home statistics decision. The user selected “Quitarla (reco
 L4 — 2026-10-29: Safe-area decision carried from the same session. The root `SafeAreaProvider` stays as phase one shipped it, even though `expo-router` already mounts one of its own; the four migrated screens read insets from it instead of a hardcoded top padding.
 
 L5 — 2026-10-29: The tracker of phase one was reconciled before this document was created: `odd/tasks/visual-foundation.md` had been left at `L20` with T4's commit reference and slice 4 pending, while the Engram mirror already carried the close. Commit `9430d88` fixed the repository copy.
+
+L6 — 2026-10-29: The Home worker reported a contradiction in its own instructions: the "Unirse" action was required to be disabled until the code had eight characters, while the eight-character message had to be reported inline. A disabled action cannot deliver a press, so the worker resolved it by showing the message live while typing, which alarms before any attempt and contradicts the helper counter. The parent corrected the rule: the action is enabled as soon as the code is not empty, the inline message follows the press, and the counter carries the progress before it. The writer updated the screen and its tests accordingly.
+
+L7 — 2026-10-29: The Home writer reused the `spacing.xs` token as a letter-spacing value, because the token module had no tracking scale. The parent added `letterSpacings` to `app/constants/design-system.ts`, with a single `code` value for the room code readout, and the writer switched to it.
+
+L8 — 2026-10-29: The runtime rejects parallel writers whose allowed edit surfaces sit under the same `app/app/(app)/` tree, even when the files are disjoint. The three remaining units therefore run one at a time instead of concurrently. The scope, the commit plan, and the review surface are unchanged.
+
+L9 — 2026-10-29: The user asked to pause for a review after the lobby unit is done, before the live round and the results units start. The remaining two units stay queued until the user approves the lobby.
+
+L10 — 2026-10-29: The WSL to Windows bridge failed mid-unit: every drvfs mount returned `Input/output error (os error 5)` and the interop binaries became unreachable, so the lobby writer was cancelled with its work half written. The repository itself was intact at `386beb1`; the partial work was limited to `app/app/(app)/room/lobby.tsx` and a new `app/app/(app)/room/__tests__/lobby.test.tsx`, both uncommitted. The drive was restored by remounting `drvfs`, and the unit was verified and finished by the parent instead of being relaunched.
+
+L11 — 2026-10-29: Parent review of the lobby unit found one design violation and no behaviour loss. The waiting state wrapped the shared `EmptyState` inside a `Surface`, which nests containers; the design system forbids nested cards, so the parent unwrapped it and kept the screen margins through the `EmptyState` style slot. The guest leave action was shortened from "Salir de la sala" to "Salir" by the writer; the meaning is unchanged and the label is unambiguous in the footer, so it was kept.
