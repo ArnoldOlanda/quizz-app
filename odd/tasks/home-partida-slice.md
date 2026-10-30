@@ -56,7 +56,7 @@ T5 [done] S1, S2, S4, S6, S7, S8, S9, A5 — delegated — migrated the live rou
 
 T6 [done] S1, S2, S4, S6, S7, S8, S9, A5 — delegated — migrated the final results: no crown emoji, the winner and the player's own result through the display type scale, the ranking rows through the shared leaderboard pattern, and the footer action through `AppButton`; added focused tests; commit: `0ea856b`; evidence: RED 8 failing tests against the previous implementation, GREEN 9 tests in 1 suite, the full app suite at 30 suites / 292 tests green, TypeScript with exactly the 20 pre-existing errors and zero in the touched files, app lint exit 0 with the two pre-existing warnings. The parent verified the unit and reviewed the diff.
 
-T7 [done] S1, S4, S5, S6 — inline — ran the seam checks (full Jest suite, app lint, TypeScript), performed the visual structural verification in the browser, updated `app/DESIGN.md` with the migrated-screen state, and closed the phase; commit: pending. The removal of the dead `ActionCard` and `StatChip` components already happened in T3b (`386beb1`), so this unit only closed the phase.
+T7 [done] S1, S4, S5, S6 — inline — ran the seam checks (full Jest suite, app lint, TypeScript), performed the visual structural verification in the browser, updated `app/DESIGN.md` with the migrated-screen state, and closed the phase; commit: `a53fc4d`. The removal of the dead `ActionCard` and `StatChip` components already happened in T3b (`386beb1`), so this unit only closed the phase.
 
 ## Slice boundaries
 
@@ -68,7 +68,7 @@ T7 [done] S1, S4, S5, S6 — inline — ran the seam checks (full Jest suite, ap
 | 4 | `140211c` | Lobby migrated to Mesa de ronda. |
 | 5 | `9e5ce99` | Live round migrated to Mesa de ronda. |
 | 6 | `0ea856b` | Results migrated to Mesa de ronda. |
-| 7 | pending | Seam verification, `DESIGN.md` update, phase close. |
+| 7 | `a53fc4d` | Seam verification, `DESIGN.md` update, phase close. |
 
 ## Log
 
