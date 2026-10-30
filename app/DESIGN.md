@@ -319,10 +319,13 @@ The migration runs screen by screen. A screen counts as migrated when it consume
 - **Live round** — `RondaRail` for the round position and the clock, `AnswerOption` for the four answers, written outcomes, a ranking with written positions.
 - **Final results** — the winner announced in writing at the display scale, the player's own figures, the ranking with written positions, the footer action through `AppButton`.
 - **Quiz picker modal** — the shared modal that opens from Home, with `DifficultyTag`, `QuizRow`, `EmptyState` and `AppButton`.
+- **Quizzes library** — the count of the library and the create action through `ScreenHeader` and `AppButton`, the difficulty filter as a written control that announces the active one, the quizzes as `QuizRow` rows separated by hairlines, the per-quiz actions in a raised `Surface` panel, and the two empty cases through `EmptyState`.
+- **Quiz detail** — a read-only view of the answer key: the quiz name through `ScreenHeader`, the difficulty through `DifficultyTag`, every question on a `Surface` and its four options through the read-only `AnswerOption`, which names the correct one with the sign "Correcta".
+- **Solo practice** — the position of the round through `RondaRail` with no time limit, the four answers through `AnswerOption`, the outcome written out with the correct answer named by its text, the figures of the round as value and label, the review naming both answers with their text, and the footer actions through `AppButton`.
 
 **Still on the frozen palette:**
 
-- Solo practice, the quizzes library, the quiz detail screen, the authoring flows (create, edit, question management) and the auth screens.
+- The authoring flows (create, edit, question management), the profile tab and the auth screens.
 
 These screens keep the legacy palette through `@/constants/theme` until their own phase migrates them. Nothing new is built on `legacyColors`, and it is deleted when the last screen migrates.
 
@@ -345,4 +348,5 @@ These screens keep the legacy palette through `@/constants/theme` until their ow
 - **Don't** use gradients, glass, blur, or resting shadows.
 - **Don't** color options before there is an outcome to report.
 - **Don't** show invented progress. A real zero prints as zero.
+- **Don't** offer a button that does nothing. A read-only view uses the read-only variant of the primitive.
 - **Don't** add a fourth radius or a seventh type size.
