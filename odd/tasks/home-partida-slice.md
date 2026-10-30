@@ -54,9 +54,9 @@ T4 [done] S1, S2, S4, S6, S7, S9, A5 — delegated — migrated the room lobby: 
 
 T5 [done] S1, S2, S4, S6, S7, S8, S9, A5 — delegated — migrated the live round: the custom timer bar replaced by `RondaRail`, the colored options replaced by `AnswerOption` with written state signs, the emoji feedback replaced by written outcomes, and the leaderboard rows restyled without medals; added focused tests; commit: `9e5ce99`; evidence: RED 13 failing tests against the previous implementation, GREEN 18 tests in 1 suite, TypeScript with exactly the 20 pre-existing errors and zero in the touched files, app lint exit 0 with the two pre-existing warnings. The parent verified the unit and reviewed the diff.
 
-T6 [pending] S1, S2, S4, S6, S7, S8, S9, A5 — delegated — migrated the final results: no crown emoji, the winner and the player's own result through the display type scale, the ranking rows through the shared leaderboard pattern, and the footer action through `AppButton`; added focused tests; commit: pending.
+T6 [done] S1, S2, S4, S6, S7, S8, S9, A5 — delegated — migrated the final results: no crown emoji, the winner and the player's own result through the display type scale, the ranking rows through the shared leaderboard pattern, and the footer action through `AppButton`; added focused tests; commit: `0ea856b`; evidence: RED 8 failing tests against the previous implementation, GREEN 9 tests in 1 suite, the full app suite at 30 suites / 292 tests green, TypeScript with exactly the 20 pre-existing errors and zero in the touched files, app lint exit 0 with the two pre-existing warnings. The parent verified the unit and reviewed the diff.
 
-T7 [pending] S1, S4, S5, S6 — inline — deleted the now-unused `ActionCard` and `StatChip` components, ran the seam checks (full Jest suite, app lint, TypeScript), performed the visual structural verification in the browser, updated `app/DESIGN.md` with the migrated-screen state, and closed the phase; commit: pending.
+T7 [done] S1, S4, S5, S6 — inline — ran the seam checks (full Jest suite, app lint, TypeScript), performed the visual structural verification in the browser, updated `app/DESIGN.md` with the migrated-screen state, and closed the phase; commit: pending. The removal of the dead `ActionCard` and `StatChip` components already happened in T3b (`386beb1`), so this unit only closed the phase.
 
 ## Slice boundaries
 
@@ -67,8 +67,8 @@ T7 [pending] S1, S4, S5, S6 — inline — deleted the now-unused `ActionCard` a
 | 3 | `a6e12c6`, `5e8b72f`, `386beb1` | Home migrated to Mesa de ronda; letter spacing token; dead legacy components removed. |
 | 4 | `140211c` | Lobby migrated to Mesa de ronda. |
 | 5 | `9e5ce99` | Live round migrated to Mesa de ronda. |
-| 6 | pending | Results migrated to Mesa de ronda. |
-| 7 | pending | Dead primitives removed, seam verification, `DESIGN.md` update, phase close. |
+| 6 | `0ea856b` | Results migrated to Mesa de ronda. |
+| 7 | pending | Seam verification, `DESIGN.md` update, phase close. |
 
 ## Log
 
@@ -97,3 +97,9 @@ L11 — 2026-10-29: Parent review of the lobby unit found one design violation a
 L12 — 2026-10-30: “continuemos desde lo ultimo de engram”. The user resumed the phase from the Engram state, which approves the lobby review that L9 made the gate for the live round and the results units.
 
 L13 — 2026-10-30: The live-round unit renders the option list during the `answer-feedback` phase, which the legacy screen did not render. The parent authorized it in the unit brief because the feedback copy already states the correct answer, so no information is exposed that was not already on screen, and it is the only way the written signs “Correcta” and “Incorrecta” of the shared `AnswerOption` become visible. The unit also wraps the round content in a `ScrollView` so four options and the question fit on a small screen; no route, event or data behaviour changed.
+
+L14 — 2026-10-30: The visual check ran in a real browser at 390×844 against a throwaway mock backend that served the endpoints and the socket events the four migrated screens need. The whole round was walked in the browser — Home, lobby, live round, results — and the question phase, the feedback phase and the results were captured. What it confirmed: the round rail reads the position and the clock in one line and writes "Últimos" when the time runs low; the four options are identical until there is an outcome, and the outcome arrives as the written signs "Correcta" and "Incorrecta"; the feedback reads "Incorrecto" and "La respuesta correcta era: A" with no symbol carrying the meaning; the results announce the winner in writing at the display scale and mark the player's own row with the accent zone. The mock backend and the temporary shim were deleted after the check; neither belongs to the repository.
+
+L15 — 2026-10-30: Finding, pre-existing and outside this phase: the app cannot authenticate on the web platform. `expo-secure-store` 56 ships an empty web implementation, so `tokenStorage.getItemAsync` throws and the root layout never becomes authenticated. The visual check therefore used a temporary localStorage shim behind a metro resolver alias, and the shim and the alias were removed right after the check. A web-compatible token storage is a candidate for a later phase.
+
+L16 — 2026-10-30: The seam checks for the phase hold: the full app suite is green at 30 suites and 292 tests, TypeScript reports exactly the 20 pre-existing errors in untouched test files, and app lint exits 0 with the two pre-existing warnings. The `Jest did not exit` notice is pre-existing and reproduces without the new suites.

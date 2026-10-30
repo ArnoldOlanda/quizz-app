@@ -308,6 +308,24 @@ The letter marker on an answer option is a 32px square outline with a neutral fi
 - A bottom tab bar on the surface color with a hairline top edge; the active tab carries the amber accent and the inactive one muted chalk.
 - Icons are outline, one set, 16px, never in a colored container.
 
+## Migrated screens
+
+The migration runs screen by screen. A screen counts as migrated when it consumes only the semantic tokens and the shared primitives, and when its layout no longer carries a hero slab, a per-option rainbow, a pill badge, an emoji, an icon inside a colored square, a gradient or a resting shadow.
+
+**On the system:**
+
+- **Home** — the room code through a labelled field, the primary action through `AppButton`, no invented statistics.
+- **Room lobby** — the room code as the dominant readout, the player list and the selected quiz through `Surface` and `DifficultyTag`, the host actions through `AppButton`.
+- **Live round** — `RondaRail` for the round position and the clock, `AnswerOption` for the four answers, written outcomes, a ranking with written positions.
+- **Final results** — the winner announced in writing at the display scale, the player's own figures, the ranking with written positions, the footer action through `AppButton`.
+- **Quiz picker modal** — the shared modal that opens from Home, with `DifficultyTag`, `QuizRow`, `EmptyState` and `AppButton`.
+
+**Still on the frozen palette:**
+
+- Solo practice, the quizzes library, the quiz detail screen, the authoring flows (create, edit, question management) and the auth screens.
+
+These screens keep the legacy palette through `@/constants/theme` until their own phase migrates them. Nothing new is built on `legacyColors`, and it is deleted when the last screen migrates.
+
 ## Do's and Don'ts
 
 ### Do:
