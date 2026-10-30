@@ -52,7 +52,7 @@ T3b [done] S4, S6 — inline — deleted the now-unused `ActionCard` and `StatCh
 
 T4 [done] S1, S2, S4, S6, S7, S9, A5 — delegated — migrated the room lobby: no hero slab, the room code shown as the dominant readout, the player list and the selected quiz through `Surface` and `DifficultyTag`, the waiting state through `EmptyState`, and the host actions through `AppButton`; added focused tests; commit: `140211c`; evidence: 16 tests in 1 suite green, TypeScript with exactly the 20 pre-existing errors and zero in the new files, app lint exit 0 with the two pre-existing warnings. The unit was written by the delegated writer and verified and finished by the parent after the drive outage described in L10.
 
-T5 [pending] S1, S2, S4, S6, S7, S8, S9, A5 — delegated — migrated the live round: the custom timer bar replaced by `RondaRail`, the colored options replaced by `AnswerOption` with written state signs, the emoji feedback replaced by written outcomes, and the leaderboard rows restyled without medals; added focused tests; commit: pending.
+T5 [done] S1, S2, S4, S6, S7, S8, S9, A5 — delegated — migrated the live round: the custom timer bar replaced by `RondaRail`, the colored options replaced by `AnswerOption` with written state signs, the emoji feedback replaced by written outcomes, and the leaderboard rows restyled without medals; added focused tests; commit: `9e5ce99`; evidence: RED 13 failing tests against the previous implementation, GREEN 18 tests in 1 suite, TypeScript with exactly the 20 pre-existing errors and zero in the touched files, app lint exit 0 with the two pre-existing warnings. The parent verified the unit and reviewed the diff.
 
 T6 [pending] S1, S2, S4, S6, S7, S8, S9, A5 — delegated — migrated the final results: no crown emoji, the winner and the player's own result through the display type scale, the ranking rows through the shared leaderboard pattern, and the footer action through `AppButton`; added focused tests; commit: pending.
 
@@ -66,7 +66,7 @@ T7 [pending] S1, S4, S5, S6 — inline — deleted the now-unused `ActionCard` a
 | 2 | `50e935b` | Shared modal migrated to the semantic tokens. |
 | 3 | `a6e12c6`, `5e8b72f`, `386beb1` | Home migrated to Mesa de ronda; letter spacing token; dead legacy components removed. |
 | 4 | `140211c` | Lobby migrated to Mesa de ronda. |
-| 5 | pending | Live round migrated to Mesa de ronda. |
+| 5 | `9e5ce99` | Live round migrated to Mesa de ronda. |
 | 6 | pending | Results migrated to Mesa de ronda. |
 | 7 | pending | Dead primitives removed, seam verification, `DESIGN.md` update, phase close. |
 
@@ -93,3 +93,7 @@ L9 — 2026-10-29: The user asked to pause for a review after the lobby unit is 
 L10 — 2026-10-29: The WSL to Windows bridge failed mid-unit: every drvfs mount returned `Input/output error (os error 5)` and the interop binaries became unreachable, so the lobby writer was cancelled with its work half written. The repository itself was intact at `386beb1`; the partial work was limited to `app/app/(app)/room/lobby.tsx` and a new `app/app/(app)/room/__tests__/lobby.test.tsx`, both uncommitted. The drive was restored by remounting `drvfs`, and the unit was verified and finished by the parent instead of being relaunched.
 
 L11 — 2026-10-29: Parent review of the lobby unit found one design violation and no behaviour loss. The waiting state wrapped the shared `EmptyState` inside a `Surface`, which nests containers; the design system forbids nested cards, so the parent unwrapped it and kept the screen margins through the `EmptyState` style slot. The guest leave action was shortened from "Salir de la sala" to "Salir" by the writer; the meaning is unchanged and the label is unambiguous in the footer, so it was kept.
+
+L12 — 2026-10-30: “continuemos desde lo ultimo de engram”. The user resumed the phase from the Engram state, which approves the lobby review that L9 made the gate for the live round and the results units.
+
+L13 — 2026-10-30: The live-round unit renders the option list during the `answer-feedback` phase, which the legacy screen did not render. The parent authorized it in the unit brief because the feedback copy already states the correct answer, so no information is exposed that was not already on screen, and it is the only way the written signs “Correcta” and “Incorrecta” of the shared `AnswerOption` become visible. The unit also wraps the round content in a `ScrollView` so four options and the question fit on a small screen; no route, event or data behaviour changed.
