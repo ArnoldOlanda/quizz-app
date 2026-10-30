@@ -1,16 +1,36 @@
-import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGameStore } from '@/stores/game.store';
 import { useRoomStore } from '@/stores/room.store';
 import { useAuthStore } from '@/stores/auth.store';
-import { Colors } from '@/constants/theme';
+import {
+  colors,
+  fontFamilies,
+  fontSizes,
+  fontWeights,
+  radii,
+  spacing,
+} from '@/constants/design-system';
+import { AppButton } from '@/components/ui/app-button';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { Surface } from '@/components/ui/surface';
 
+/*
+ * The final results of the "Mesa de ronda" direction.
+ *
+ * The round is over, so the screen stops shouting: the winner is written
+ * out, the player finds their own figures, the ranking settles with written
+ * positions, and the amber accent marks only the player's own row. No hero
+ * slab, no crown, no medals, no emoji.
+ */
 export default function ResultsScreen() {
   const user = useAuthStore((s) => s.user);
   const leaderboard = useGameStore((s) => s.leaderboard);
   const finalStats = useGameStore((s) => s.finalStats);
   const { clearRoom } = useRoomStore();
   const { reset } = useGameStore();
+  const insets = useSafeAreaInsets();
 
   const handleBackHome = () => {
     clearRoom();
@@ -26,262 +46,238 @@ export default function ResultsScreen() {
   const myRank = myEntry?.rank;
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>¡Partida terminada!</Text>
-        {winner && (
-          <View style={styles.winnerContainer}>
-            <Text style={styles.winnerCrown}>👑</Text>
-            <Text style={styles.winnerName}>{winner.playerName}</Text>
-            <Text style={styles.winnerPoints}>{winner.points} pts</Text>
-          </View>
-        )}
-      </View>
+    <View testID="results-root" style={styles.root}>
+      <ScreenHeader testID="results-header" title="¡Partida terminada!" />
 
-      <ScrollView style={styles.content}>
-        {myEntry && (
-          <View style={styles.myStatsCard}>
-            <Text style={styles.myStatsTitle}>Tu resultado</Text>
-            <View style={styles.myStatsGrid}>
-              <View style={styles.myStat}>
-                <Text style={styles.myStatValue}>#{myRank}</Text>
-                <Text style={styles.myStatLabel}>Posición</Text>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        {winner ? (
+          <Surface tone="raised" testID="results-winner" style={styles.winner}>
+            <Text style={styles.winnerLabel}>Ganó la ronda</Text>
+            <Text testID="results-winner-name" style={styles.winnerName}>
+              {winner.playerName}
+            </Text>
+            <Text style={styles.winnerPoints}>{winner.points} pts</Text>
+          </Surface>
+        ) : null}
+
+        {myEntry ? (
+          <Surface testID="results-my-result" style={styles.block}>
+            <Text style={styles.blockTitle}>Tu resultado</Text>
+
+            <View style={styles.figures}>
+              <View style={styles.figure}>
+                <Text style={styles.figureValue}>#{myRank}</Text>
+                <Text style={styles.figureLabel}>Posición</Text>
               </View>
-              <View style={styles.myStat}>
-                <Text style={styles.myStatValue}>{myEntry.points}</Text>
-                <Text style={styles.myStatLabel}>Puntos</Text>
+
+              <View style={styles.figure}>
+                <Text style={styles.figureValue}>{myEntry.points}</Text>
+                <Text style={styles.figureLabel}>Puntos</Text>
               </View>
-              <View style={styles.myStat}>
-                <Text style={styles.myStatValue}>{myEntry.correctAnswers}</Text>
-                <Text style={styles.myStatLabel}>Correctas</Text>
+
+              <View style={styles.figure}>
+                <Text style={styles.figureValue}>{myEntry.correctAnswers}</Text>
+                <Text style={styles.figureLabel}>Correctas</Text>
               </View>
             </View>
-          </View>
-        )}
+          </Surface>
+        ) : null}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Ranking final</Text>
-          <View style={styles.leaderboardList}>
+
+          <View style={styles.rows}>
             {sortedLeaderboard.map((entry, index) => (
               <View
                 key={entry.playerId}
+                testID={`results-row-${entry.playerId}`}
                 style={[
-                  styles.leaderboardItem,
-                  entry.playerId === user?.id && styles.leaderboardItemMe,
-                  index < 3 && styles.leaderboardItemTop,
+                  styles.row,
+                  entry.playerId === user?.id && styles.rowMe,
                 ]}
               >
-                <Text style={styles.leaderboardRank}>
-                  {entry.medal === 'gold' ? '🥇' : entry.medal === 'silver' ? '🥈' : entry.medal === 'bronze' ? '🥉' : `#${index + 1}`}
-                </Text>
-                <View style={styles.leaderboardInfo}>
-                  <Text style={styles.leaderboardName}>
+                <Text style={styles.rowRank}>{`#${index + 1}`}</Text>
+
+                <View style={styles.rowInfo}>
+                  <Text style={styles.rowName}>
                     {entry.playerName}
                     {entry.playerId === user?.id && ' (vos)'}
                   </Text>
-                  <Text style={styles.leaderboardStats}>
+                  <Text style={styles.rowStats}>
                     {entry.correctAnswers} correctas
                   </Text>
                 </View>
-                <Text style={styles.leaderboardPoints}>{entry.points}</Text>
+
+                <Text style={styles.rowPoints}>{entry.points}</Text>
               </View>
             ))}
           </View>
         </View>
 
-        {finalStats && (
-          <View style={styles.statsCard}>
-            <Text style={styles.statsTitle}>Estadísticas</Text>
-            <View style={styles.statsGrid}>
-              <View style={styles.statItem}>
-                <Text style={styles.statValue}>{finalStats.totalQuestions}</Text>
-                <Text style={styles.statLabel}>Preguntas</Text>
+        {finalStats ? (
+          <Surface testID="results-stats" style={styles.block}>
+            <Text style={styles.blockTitle}>Estadísticas</Text>
+
+            <View style={styles.figures}>
+              <View style={styles.figure}>
+                <Text style={styles.figureValue}>
+                  {finalStats.totalQuestions}
+                </Text>
+                <Text style={styles.figureLabel}>Preguntas</Text>
               </View>
-              <View style={styles.statItem}>
-                <Text style={styles.statValue}>{finalStats.averageScore}</Text>
-                <Text style={styles.statLabel}>Promedio</Text>
+
+              <View style={styles.figure}>
+                <Text style={styles.figureValue}>
+                  {finalStats.averageScore}
+                </Text>
+                <Text style={styles.figureLabel}>Promedio</Text>
               </View>
             </View>
-          </View>
-        )}
+          </Surface>
+        ) : null}
       </ScrollView>
 
-      <View style={styles.footer}>
-        <Pressable style={styles.button} onPress={handleBackHome}>
-          <Text style={styles.buttonText}>Volver al inicio</Text>
-        </Pressable>
+      <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
+        <AppButton
+          label="Volver al inicio"
+          onPress={handleBackHome}
+          variant="primary"
+          fullWidth
+        />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.canvas,
   },
-  header: {
-    padding: 20,
-    paddingTop: 60,
-    backgroundColor: Colors.primary,
-    alignItems: 'center',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: Colors.onPrimary,
-    marginBottom: 16,
-  },
-  winnerContainer: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    padding: 20,
-    borderRadius: 16,
-    width: '100%',
-  },
-  winnerCrown: {
-    fontSize: 48,
-    marginBottom: 8,
-  },
-  winnerName: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: Colors.onPrimary,
-  },
-  winnerPoints: {
-    fontSize: 18,
-    color: Colors.onPrimary,
-    marginTop: 4,
+  scroll: {
+    flex: 1,
   },
   content: {
-    flex: 1,
-    padding: 20,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: spacing.lg,
   },
-  myStatsCard: {
-    backgroundColor: Colors.infoBackground,
-    padding: 20,
-    borderRadius: 16,
-    marginBottom: 24,
-    borderWidth: 1,
-    borderColor: Colors.info,
-  },
-  myStatsTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.info,
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  myStatsGrid: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-  myStat: {
+  winner: {
+    gap: spacing.xs,
     alignItems: 'center',
   },
-  myStatValue: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: Colors.primary,
+  winnerLabel: {
+    color: colors.textMuted,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.label,
   },
-  myStatLabel: {
-    fontSize: 12,
-    color: Colors.textMuted,
-    marginTop: 4,
+  winnerName: {
+    color: colors.text,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.display,
+  },
+  winnerPoints: {
+    color: colors.textMuted,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.heading,
+  },
+  block: {
+    gap: spacing.md,
+  },
+  blockTitle: {
+    color: colors.text,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.heading,
+  },
+  figures: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  figure: {
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  figureValue: {
+    color: colors.text,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.title,
+  },
+  figureLabel: {
+    color: colors.textMuted,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.caption,
   },
   section: {
-    marginBottom: 24,
+    gap: spacing.md,
   },
   sectionTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: Colors.text,
-    marginBottom: 16,
+    color: colors.text,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.heading,
   },
-  leaderboardList: {
-    gap: 8,
+  rows: {
+    gap: spacing.sm,
   },
-  leaderboardItem: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
-    backgroundColor: Colors.surface,
-    borderRadius: 12,
+    gap: spacing.md,
+    minHeight: 56,
+    padding: spacing.lg,
+    borderRadius: radii.md,
+    backgroundColor: colors.surface,
   },
-  leaderboardItemMe: {
-    backgroundColor: Colors.infoBackground,
-    borderWidth: 2,
-    borderColor: Colors.primary,
+  rowMe: {
+    backgroundColor: colors.accentSurface,
+    borderWidth: 1,
+    borderColor: colors.accent,
   },
-  leaderboardItemTop: {
-    backgroundColor: Colors.warningBackground,
+  rowRank: {
+    width: 32,
+    color: colors.textMuted,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.body,
   },
-  leaderboardRank: {
-    fontSize: 24,
-    width: 40,
-  },
-  leaderboardInfo: {
+  rowInfo: {
     flex: 1,
   },
-  leaderboardName: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.text,
+  rowName: {
+    color: colors.text,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.body,
   },
-  leaderboardStats: {
-    fontSize: 13,
-    color: Colors.textMuted,
-    marginTop: 2,
+  rowStats: {
+    marginTop: spacing.xs,
+    color: colors.textMuted,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.caption,
   },
-  leaderboardPoints: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: Colors.primary,
-  },
-  statsCard: {
-    backgroundColor: Colors.surface,
-    padding: 20,
-    borderRadius: 16,
-    marginBottom: 24,
-  },
-  statsTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.text,
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  statsGrid: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-  statItem: {
-    alignItems: 'center',
-  },
-  statValue: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: Colors.text,
-  },
-  statLabel: {
-    fontSize: 12,
-    color: Colors.textMuted,
-    marginTop: 4,
+  rowPoints: {
+    color: colors.text,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.body,
   },
   footer: {
-    padding: 20,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
-  },
-  button: {
-    backgroundColor: Colors.primary,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  buttonText: {
-    color: Colors.onPrimary,
-    fontSize: 16,
-    fontWeight: '600',
+    borderTopColor: colors.border,
+    backgroundColor: colors.canvas,
   },
 });
