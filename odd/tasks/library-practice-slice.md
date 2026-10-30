@@ -52,7 +52,7 @@ T3 [done] S2, S3, S4, S6, S7, A5, A8 — inline — migrated the quiz detail scr
 
 T4 [done] S2, S3, S4, S5, S6, S7, A3, A4 — delegated — migrated the solo practice round: the rainbow options replaced by the shared `AnswerOption`, the position carried by `RondaRail` with no time limit, the written outcomes and the correct answer named with its text, the results through `ScreenHeader`, `DifficultyTag` and the shared figure pattern, the review list naming both answers with their text, and the footer actions through `AppButton`; added focused tests; commit: `9e0d2b8`; evidence: RED 10 failing tests against the legacy implementation, GREEN 15 tests in 1 suite, the full app suite at 33 suites / 337 tests, TypeScript with exactly the 20 pre-existing errors and zero in the touched files, app lint exit 0 with one pre-existing warning. The parent verified the unit and reviewed the diff.
 
-T5 [ ] S1, S3, S4, S8 — inline — ran the seam checks (full Jest suite, app lint, TypeScript), performed the visual verification in the browser, updated `app/DESIGN.md` with the migrated-screen state and closed the phase; commit: pending.
+T5 [done] S1, S3, S4, S8 — inline — ran the seam checks (full Jest suite, app lint, TypeScript), performed the visual verification in the browser, updated `app/DESIGN.md` with the migrated-screen state and closed the phase; commit: `654c2d7`; evidence: the full app suite at 33 suites / 337 tests, TypeScript with exactly the 20 pre-existing errors and zero in the touched files, app lint exit 0 with one pre-existing warning, and a browser walk of the three migrated screens at 390×844 against a throwaway mock backend.
 
 ## Slice boundaries
 
@@ -62,7 +62,7 @@ T5 [ ] S1, S3, S4, S8 — inline — ran the seam checks (full Jest suite, app l
 | 2 | `b8babcf` | Library tab migrated to Mesa de ronda. |
 | 3 | `f6db1a5` | Quiz detail screen migrated to Mesa de ronda; read-only `AnswerOption`. |
 | 4 | `9e0d2b8` | Solo practice round migrated to Mesa de ronda. |
-| 5 | pending | Seam verification, `DESIGN.md` update, phase close. |
+| 5 | `654c2d7` | Seam verification, `DESIGN.md` update, phase close. |
 
 ## Log
 
@@ -81,3 +81,9 @@ L6 — 2026-10-30: The quiz detail screen (T3) is a read-only view of the answer
 L7 — 2026-10-30: The solo practice unit (T4) was written by a delegated writer and verified by the parent. One behavior change was found and accepted, because the legacy code made it impossible to keep: the legacy effect set the phase to `loading` whenever the quiz had no questions, so the "No hay preguntas" empty state could never render and the player saw an endless spinner. The migrated screen renders that empty state, with the copy and the "Volver al inicio" action that already existed in the legacy file. Every other behavior is preserved: the four phases, the 1800 ms automatic advance, the "Siguiente" action, the exit action, the restart, the results figures and the data sources.
 
 L8 — 2026-10-30: In the practice review, both answers are now written with the option text and keep the letter next to them, for example "Tu respuesta: B — Berlin" and "Correcta: C — Roma". The legacy wrote only the bare letter, and only for the wrong answers. This is the one place where the visible copy of the practice screen grew, and it is the change S6 and A4 ask for: the meaning no longer depends on a letter the reader has to look up.
+
+L9 — 2026-10-30: The visual check walked the three migrated screens in a real browser at 390×844 against a throwaway mock backend, and the temporary web fallback for `expo-secure-store` that the check needed; both were deleted right after the check, and neither belongs to the repository. What it confirmed: the library leads with the compact title, the real count and the create action, the filters read as written text with the active one underlined, the quiz rows are separated by hairlines and the per-quiz actions sit in a raised panel without a shadow; the quiz detail announces the difficulty as a status tile and marks the correct option with the written sign "Correcta" and no symbol; the practice round reads the position and "Sin limite" in one line, keeps the four options identical until the answer, writes "Incorrecto" with "La respuesta correcta era: Seis", and closes with the figures of the round and the review naming both answers with their text.
+
+L10 — 2026-10-30: The seam checks for the phase hold: the full app suite is green at 33 suites and 337 tests, TypeScript reports exactly the 20 pre-existing errors in untouched test files, and app lint exits 0 with one pre-existing warning. The `Jest did not exit` notice is pre-existing.
+
+L11 — 2026-10-30: Phase three closed. All five tasks are done, every check is green, and the branch carries four work-unit commits for this phase on top of the phase-two close. The next phase is the authoring flows, the profile tab and the auth screens, which is also where `legacyColors` is deleted. That phase needs its own feature document rather than reopening this one.
