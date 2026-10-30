@@ -1,66 +1,98 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  View,
-  Text,
-  Pressable,
   ActivityIndicator,
-  StyleSheet,
   ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useQuiz, useQuestions } from '@/hooks/use-quiz';
-import { Difficulty, type Question } from '@/types';
-import { Colors } from '@/constants/theme';
+import { AnswerOption as AnswerOptionValue, Difficulty, type Question } from '@/types';
+import {
+  colors,
+  fontFamilies,
+  fontSizes,
+  fontWeights,
+  radii,
+  spacing,
+} from '@/constants/design-system';
+import {
+  AnswerOption,
+  type AnswerOptionState,
+} from '@/components/ui/answer-option';
+import { AppButton } from '@/components/ui/app-button';
+import { DifficultyTag } from '@/components/ui/difficulty-tag';
+import { EmptyState } from '@/components/ui/empty-state';
+import { RondaRail } from '@/components/ui/ronda-rail';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { Surface } from '@/components/ui/surface';
+
+/*
+ * The solo practice round of the "Mesa de ronda" direction.
+ *
+ * It reads like the live round: one rail carries the position of the round,
+ * the four answers stay identical until there is an outcome to report, and
+ * every state is written out. There is no timer here, so the rail says
+ * "Sin límite" and the amber accent only marks the round itself.
+ */
 
 const FEEDBACK_DELAY_MS = 1800;
 
-const DIFFICULTY_LABELS: Record<Difficulty, string> = {
-  [Difficulty.EASY]: 'Fácil',
-  [Difficulty.MEDIUM]: 'Media',
-  [Difficulty.HARD]: 'Difícil',
-};
-
-const DIFFICULTY_COLORS: Record<Difficulty, string> = {
-  [Difficulty.EASY]: Colors.success,
-  [Difficulty.MEDIUM]: Colors.warning,
-  [Difficulty.HARD]: Colors.danger,
-};
-
-const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
-const OPTION_COLORS = [Colors.danger, Colors.info, Colors.warning, Colors.success];
+const OPTION_LETTERS = [
+  AnswerOptionValue.A,
+  AnswerOptionValue.B,
+  AnswerOptionValue.C,
+  AnswerOptionValue.D,
+] as const;
 
 type Phase = 'loading' | 'playing' | 'feedback' | 'results';
 
 interface AnsweredQuestion {
   question: Question;
-  selectedOption: string | null;
+  selectedOption: AnswerOptionValue | null;
   isCorrect: boolean;
+}
+
+/** Text of an option, addressed by its letter. */
+function optionText(question: Question, letter: string): string {
+  switch (letter) {
+    case AnswerOptionValue.A:
+      return question.optionA;
+    case AnswerOptionValue.B:
+      return question.optionB;
+    case AnswerOptionValue.C:
+      return question.optionC;
+    case AnswerOptionValue.D:
+      return question.optionD;
+    default:
+      return '';
+  }
 }
 
 export default function PracticeScreen() {
   const { quizId } = useLocalSearchParams<{ quizId: string }>();
-  const router = useRouter();
 
   const { data: quiz, isLoading: isQuizLoading } = useQuiz(quizId);
   const { data: questions, isLoading: isQuestionsLoading } = useQuestions(quizId);
 
+  const insets = useSafeAreaInsets();
+
   const [phase, setPhase] = useState<Phase>('loading');
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [selectedOption, setSelectedOption] = useState<AnswerOptionValue | null>(
+    null
+  );
   const [answered, setAnswered] = useState<AnsweredQuestion[]>([]);
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!isQuizLoading && !isQuestionsLoading) {
-      if (questions && questions.length > 0) {
-        setPhase('playing');
-      } else {
-        setPhase('loading');
-      }
+      setPhase('playing');
     }
-  }, [isQuizLoading, isQuestionsLoading, questions]);
+  }, [isQuizLoading, isQuestionsLoading]);
 
   useEffect(() => {
     return () => {
@@ -72,7 +104,14 @@ export default function PracticeScreen() {
 
   const currentQuestion = questions?.[currentIndex];
 
-  const handleAnswer = (option: string) => {
+  const clearAdvanceTimer = () => {
+    if (advanceTimer.current) {
+      clearTimeout(advanceTimer.current);
+      advanceTimer.current = null;
+    }
+  };
+
+  const handleAnswer = (option: AnswerOptionValue) => {
     if (phase !== 'playing' || !currentQuestion) return;
 
     const isCorrect = option === currentQuestion.answer;
@@ -95,10 +134,7 @@ export default function PracticeScreen() {
   };
 
   const handleNext = () => {
-    if (advanceTimer.current) {
-      clearTimeout(advanceTimer.current);
-      advanceTimer.current = null;
-    }
+    clearAdvanceTimer();
     if (currentIndex + 1 < (questions?.length ?? 0)) {
       setCurrentIndex((i) => i + 1);
       setSelectedOption(null);
@@ -109,10 +145,7 @@ export default function PracticeScreen() {
   };
 
   const handleRestart = () => {
-    if (advanceTimer.current) {
-      clearTimeout(advanceTimer.current);
-      advanceTimer.current = null;
-    }
+    clearAdvanceTimer();
     setCurrentIndex(0);
     setSelectedOption(null);
     setAnswered([]);
@@ -120,16 +153,37 @@ export default function PracticeScreen() {
   };
 
   const handleBackHome = () => {
-    if (advanceTimer.current) {
-      clearTimeout(advanceTimer.current);
-    }
+    clearAdvanceTimer();
     router.replace('/(app)');
   };
 
-  if (isQuizLoading || isQuestionsLoading || phase === 'loading') {
+  /**
+   * The state of one option. The options stay identical until there is an
+   * outcome to report, and every outcome is written out by the primitive.
+   */
+  const getOptionState = (letter: AnswerOptionValue): AnswerOptionState => {
+    if (phase !== 'feedback' || !currentQuestion) {
+      return 'idle';
+    }
+
+    if (letter === currentQuestion.answer) {
+      return 'correct';
+    }
+
+    if (letter === selectedOption) {
+      return 'incorrect';
+    }
+
+    return 'disabled';
+  };
+
+  if (isQuizLoading || isQuestionsLoading || phase === 'loading' || !questions) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={Colors.primary} />
+      <View
+        testID="practice-loading"
+        style={[styles.center, { paddingTop: insets.top }]}
+      >
+        <ActivityIndicator size="large" color={colors.text} />
         <Text style={styles.loadingText}>Cargando quiz...</Text>
       </View>
     );
@@ -137,15 +191,21 @@ export default function PracticeScreen() {
 
   if (!questions || questions.length === 0) {
     return (
-      <View style={styles.center}>
-        <Ionicons name="alert-circle-outline" size={48} color={Colors.textMuted} />
-        <Text style={styles.emptyTitle}>No hay preguntas</Text>
-        <Text style={styles.emptyText}>
-          Este quiz no tiene preguntas todavía.
-        </Text>
-        <Pressable style={styles.backButton} onPress={handleBackHome}>
-          <Text style={styles.backButtonText}>Volver al inicio</Text>
-        </Pressable>
+      <View
+        testID="practice-empty"
+        style={[styles.center, { paddingTop: insets.top }]}
+      >
+        <EmptyState
+          title="No hay preguntas"
+          description="Este quiz no tiene preguntas todavía."
+          action={
+            <AppButton
+              label="Volver al inicio"
+              onPress={handleBackHome}
+              variant="secondary"
+            />
+          }
+        />
       </View>
     );
   }
@@ -162,128 +222,90 @@ export default function PracticeScreen() {
     );
   }
 
+  const correctLetter = currentQuestion
+    ? currentQuestion.answer
+    : AnswerOptionValue.A;
+  const correctText = currentQuestion ? optionText(currentQuestion, correctLetter) : '';
+  const isCorrectPick = selectedOption === correctLetter;
+
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.progressBadge}>
-          <Text style={styles.progressText}>
-            {currentIndex + 1} / {questions.length}
-          </Text>
+    <View testID="practice-root" style={styles.root}>
+      <View
+        testID="practice-top"
+        style={[styles.topBar, { paddingTop: insets.top + spacing.md }]}
+      >
+        <View style={styles.topBarInfo}>
+          <Text style={styles.modeLabel}>Modo práctica</Text>
+          <Text style={styles.quizName}>{quiz?.name ?? 'Quiz'}</Text>
         </View>
-        <View style={styles.progressBarTrack}>
-          <View
-            style={[
-              styles.progressBarFill,
-              {
-                width: `${((currentIndex + (phase === 'feedback' ? 1 : 0)) / questions.length) * 100}%`,
-              },
-            ]}
-          />
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Salir"
+
+        <AppButton
+          label="Salir"
           onPress={handleBackHome}
-          hitSlop={12}
-          style={styles.exitButton}
-        >
-          <Ionicons name="close" size={20} color={Colors.onPrimary} />
-        </Pressable>
+          variant="ghost"
+          size="small"
+        />
       </View>
 
-      {currentQuestion && (
+      <View style={styles.top}>
+        <RondaRail
+          currentQuestion={currentIndex + 1}
+          totalQuestions={questions.length}
+          remainingSeconds={0}
+          timeLimitSeconds={0}
+        />
+      </View>
+
+      {currentQuestion ? (
         <ScrollView
-          style={styles.content}
-          contentContainerStyle={styles.contentInner}
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.modeLabel}>Modo práctica</Text>
-          <Text style={styles.quizName}>{quiz?.name}</Text>
-
-          <View style={styles.questionCard}>
+          <Surface tone="raised" style={styles.question}>
             <Text style={styles.questionText}>{currentQuestion.question}</Text>
-          </View>
+          </Surface>
 
-          <View style={styles.optionsContainer}>
-            {(['optionA', 'optionB', 'optionC', 'optionD'] as const).map(
-              (key, index) => {
-                const optionLetter = OPTION_LABELS[index];
-                const optionText = currentQuestion[key];
-                const isSelected = selectedOption === optionLetter;
-                const isCorrectOption =
-                  currentQuestion.answer === optionLetter;
+          {phase === 'feedback' ? (
+            <Surface testID="practice-feedback" style={styles.feedback}>
+              <Text
+                style={[
+                  styles.feedbackTitle,
+                  isCorrectPick ? styles.feedbackCorrect : styles.feedbackIncorrect,
+                ]}
+              >
+                {isCorrectPick ? 'Correcto' : 'Incorrecto'}
+              </Text>
 
-                return (
-                  <Pressable
-                    key={optionLetter}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Opción ${optionLetter}: ${optionText}`}
-                    onPress={() => handleAnswer(optionLetter)}
-                    disabled={phase !== 'playing'}
-                    style={({ pressed }) => [
-                      styles.option,
-                      {
-                        backgroundColor:
-                          phase === 'feedback' && isCorrectOption
-                            ? Colors.successBackground
-                            : phase === 'feedback' && isSelected && !isCorrectOption
-                              ? Colors.dangerBackground
-                              : OPTION_COLORS[index] + '20',
-                        borderColor:
-                          phase === 'feedback' && isCorrectOption
-                            ? Colors.success
-                            : phase === 'feedback' && isSelected && !isCorrectOption
-                              ? Colors.danger
-                              : OPTION_COLORS[index],
-                      },
-                      pressed && phase === 'playing' && styles.optionPressed,
-                    ]}
-                  >
-                    <View
-                      style={[
-                        styles.optionLabel,
-                        { backgroundColor: OPTION_COLORS[index] },
-                      ]}
-                    >
-                      <Text style={styles.optionLabelText}>{optionLetter}</Text>
-                    </View>
-                    <Text style={styles.optionText}>{optionText}</Text>
-                    {phase === 'feedback' && isCorrectOption && (
-                      <Ionicons
-                        name="checkmark-circle"
-                        size={22}
-                        color={Colors.success}
-                      />
-                    )}
-                    {phase === 'feedback' && isSelected && !isCorrectOption && (
-                      <Ionicons
-                        name="close-circle"
-                        size={22}
-                        color={Colors.danger}
-                      />
-                    )}
-                  </Pressable>
-                );
-              },
-            )}
-          </View>
+              <Text style={styles.feedbackAnswer}>
+                {`La respuesta correcta era: ${correctText}`}
+              </Text>
+            </Surface>
+          ) : null}
 
-          {phase === 'feedback' && (
-            <Pressable
-              style={styles.skipButton}
-              onPress={handleNext}
-              accessibilityRole="button"
-              accessibilityLabel="Siguiente pregunta"
-            >
-              <Text style={styles.skipButtonText}>Siguiente</Text>
-              <Ionicons
-                name="arrow-forward"
-                size={16}
-                color={Colors.onPrimary}
+          <View style={styles.options}>
+            {OPTION_LETTERS.map((letter) => (
+              <AnswerOption
+                key={letter}
+                letter={letter}
+                text={optionText(currentQuestion, letter)}
+                state={getOptionState(letter)}
+                onPress={() => handleAnswer(letter)}
               />
-            </Pressable>
-          )}
+            ))}
+          </View>
+
+          {phase === 'feedback' ? (
+            <AppButton
+              testID="practice-next"
+              label="Siguiente"
+              onPress={handleNext}
+              variant="primary"
+              fullWidth
+            />
+          ) : null}
         </ScrollView>
-      )}
+      ) : null}
     </View>
   );
 }
@@ -303,426 +325,300 @@ function ResultsView({
   onRestart,
   onBackHome,
 }: ResultsViewProps) {
+  const insets = useSafeAreaInsets();
+
   const total = answered.length;
   const correct = answered.filter((a) => a.isCorrect).length;
   const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
 
   return (
-    <View style={styles.container}>
-      <View style={styles.resultsHeader}>
-        <Ionicons name="school" size={48} color={Colors.onPrimary} />
-        <Text style={styles.resultsTitle}>¡Práctica terminada!</Text>
-        <Text style={styles.resultsQuizName}>{quizName}</Text>
-        <View
-          style={[
-            styles.difficultyBadge,
-            { backgroundColor: DIFFICULTY_COLORS[difficulty] },
-          ]}
-        >
-          <Text style={styles.difficultyBadgeText}>
-            {DIFFICULTY_LABELS[difficulty]}
-          </Text>
-        </View>
-      </View>
+    <View testID="practice-root" style={styles.root}>
+      <ScreenHeader
+        testID="practice-results-header"
+        title="¡Práctica terminada!"
+        subtitle={quizName}
+        action={<DifficultyTag difficulty={difficulty} />}
+      />
 
       <ScrollView
-        style={styles.content}
-        contentContainerStyle={styles.resultsContent}
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
       >
-        <View style={styles.statsRow}>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>{correct}</Text>
-            <Text style={styles.statLabel}>Correctas</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>{total - correct}</Text>
-            <Text style={styles.statLabel}>Incorrectas</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>{accuracy}%</Text>
-            <Text style={styles.statLabel}>Precisión</Text>
-          </View>
-        </View>
+        <Surface testID="practice-figures" style={styles.figuresBlock}>
+          <View style={styles.figures}>
+            <View style={styles.figure}>
+              <Text style={styles.figureValue}>{correct}</Text>
+              <Text style={styles.figureLabel}>Correctas</Text>
+            </View>
 
-        <View style={styles.reviewSection}>
-          <Text style={styles.reviewTitle}>Repaso</Text>
-          {answered.map((entry, index) => {
-            const correctLetter = entry.question.answer;
-            return (
-              <View
-                key={`${entry.question.id}-${index}`}
-                style={[
-                  styles.reviewItem,
-                  {
-                    borderLeftColor: entry.isCorrect
-                      ? Colors.success
-                      : Colors.danger,
-                  },
-                ]}
-              >
-                <View style={styles.reviewHeader}>
-                  <Text style={styles.reviewIndex}>Pregunta {index + 1}</Text>
-                  <Ionicons
-                    name={entry.isCorrect ? 'checkmark-circle' : 'close-circle'}
-                    size={18}
-                    color={entry.isCorrect ? Colors.success : Colors.danger}
-                  />
-                </View>
-                <Text style={styles.reviewQuestion} numberOfLines={2}>
-                  {entry.question.question}
-                </Text>
-                {!entry.isCorrect && entry.selectedOption && (
-                  <Text style={styles.reviewWrong}>
-                    Tu respuesta: {entry.selectedOption}
+            <View style={styles.figure}>
+              <Text style={styles.figureValue}>{total - correct}</Text>
+              <Text style={styles.figureLabel}>Incorrectas</Text>
+            </View>
+
+            <View style={styles.figure}>
+              <Text style={styles.figureValue}>{`${accuracy}%`}</Text>
+              <Text style={styles.figureLabel}>Precisión</Text>
+            </View>
+          </View>
+        </Surface>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Repaso</Text>
+
+          <View style={styles.reviewRows}>
+            {answered.map((entry, index) => {
+              const correctOption = entry.question.answer;
+
+              return (
+                <View
+                  key={`${entry.question.id}-${index}`}
+                  testID={`practice-review-${index}`}
+                  style={styles.reviewRow}
+                >
+                  <View style={styles.reviewHeader}>
+                    <Text style={styles.reviewIndex}>{`Pregunta ${index + 1}`}</Text>
+
+                    <Text
+                      style={
+                        entry.isCorrect
+                          ? styles.reviewCorrect
+                          : styles.reviewIncorrect
+                      }
+                    >
+                      {entry.isCorrect ? 'Correcta' : 'Incorrecta'}
+                    </Text>
+                  </View>
+
+                  <Text style={styles.reviewQuestion}>
+                    {entry.question.question}
                   </Text>
-                )}
-                <Text style={styles.reviewRight}>
-                  Correcta: {correctLetter}
-                </Text>
-              </View>
-            );
-          })}
+
+                  {entry.selectedOption ? (
+                    <Text style={styles.reviewPick}>
+                      {`Tu respuesta: ${entry.selectedOption} — ${optionText(
+                        entry.question,
+                        entry.selectedOption
+                      )}`}
+                    </Text>
+                  ) : null}
+
+                  <Text style={styles.reviewAnswer}>
+                    {`Correcta: ${correctOption} — ${optionText(
+                      entry.question,
+                      correctOption
+                    )}`}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
         </View>
       </ScrollView>
 
-      <View style={styles.footer}>
-        <Pressable
-          style={styles.secondaryButton}
+      <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
+        <AppButton
+          label="Volver al inicio"
           onPress={onBackHome}
-          accessibilityRole="button"
-          accessibilityLabel="Volver al inicio"
-        >
-          <Text style={styles.secondaryButtonText}>Volver al inicio</Text>
-        </Pressable>
-        <Pressable
-          style={styles.primaryButton}
+          variant="secondary"
+          style={styles.footerButton}
+        />
+
+        <AppButton
+          label="Otra vez"
           onPress={onRestart}
-          accessibilityRole="button"
-          accessibilityLabel="Practicar de nuevo"
-        >
-          <Ionicons name="refresh" size={18} color={Colors.onPrimary} />
-          <Text style={styles.primaryButtonText}>Otra vez</Text>
-        </Pressable>
+          variant="primary"
+          style={styles.footerButton}
+        />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.canvas,
   },
   center: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 24,
-    backgroundColor: Colors.background,
+    paddingHorizontal: spacing.lg,
+    backgroundColor: colors.canvas,
   },
   loadingText: {
-    marginTop: 14,
-    fontSize: 15,
-    color: Colors.textMuted,
+    marginTop: spacing.md,
+    color: colors.textMuted,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.body,
   },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: Colors.text,
-    marginTop: 16,
-  },
-  emptyText: {
-    fontSize: 14,
-    color: Colors.textMuted,
-    marginTop: 6,
-    textAlign: 'center',
-  },
-  backButton: {
-    marginTop: 24,
-    backgroundColor: Colors.primary,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 999,
-  },
-  backButtonText: {
-    color: Colors.onPrimary,
-    fontWeight: '700',
-    fontSize: 14,
-  },
-
-  header: {
+  topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 60,
-    paddingBottom: 14,
-    backgroundColor: Colors.surfaceMuted,
+    justifyContent: 'space-between',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.md,
   },
-  progressBadge: {
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-  },
-  progressText: {
-    color: Colors.onPrimary,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  progressBarTrack: {
+  topBarInfo: {
     flex: 1,
-    height: 8,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    borderRadius: 4,
-    overflow: 'hidden',
-    marginHorizontal: 14,
-  },
-  progressBarFill: {
-    height: '100%',
-    backgroundColor: Colors.primary,
-    borderRadius: 4,
-  },
-  exitButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.18)',
-  },
-
-  content: {
-    flex: 1,
-  },
-  contentInner: {
-    padding: 20,
-    paddingBottom: 32,
+    gap: spacing.xs,
   },
   modeLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    color: Colors.textMuted,
-    marginBottom: 4,
+    color: colors.textSubtle,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.caption,
   },
   quizName: {
-    fontSize: 14,
-    color: Colors.textMuted,
-    marginBottom: 16,
+    color: colors.text,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.body,
   },
-  questionCard: {
-    backgroundColor: Colors.surface,
-    padding: 20,
-    borderRadius: 16,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: Colors.border,
+  top: {
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.md,
+  },
+  scroll: {
+    flex: 1,
+  },
+  content: {
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: spacing.lg,
+  },
+  question: {
+    paddingVertical: spacing.xl,
   },
   questionText: {
-    fontSize: 19,
-    fontWeight: '700',
-    color: Colors.text,
+    color: colors.text,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.heading,
     textAlign: 'center',
-    lineHeight: 26,
   },
-  optionsContainer: {
-    gap: 12,
+  options: {
+    gap: spacing.md,
   },
-  option: {
+  feedback: {
+    gap: spacing.sm,
+  },
+  feedbackTitle: {
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.title,
+  },
+  feedbackCorrect: {
+    color: colors.success,
+  },
+  feedbackIncorrect: {
+    color: colors.danger,
+  },
+  feedbackAnswer: {
+    color: colors.textMuted,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.body,
+  },
+  figuresBlock: {
+    paddingVertical: spacing.lg,
+  },
+  figures: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  figure: {
     alignItems: 'center',
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 2,
+    gap: spacing.xs,
   },
-  optionPressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.99 }],
+  figureValue: {
+    color: colors.text,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.title,
   },
-  optionLabel: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
+  figureLabel: {
+    color: colors.textMuted,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.caption,
   },
-  optionLabelText: {
-    color: Colors.onPrimary,
-    fontSize: 16,
-    fontWeight: '700',
+  section: {
+    gap: spacing.md,
   },
-  optionText: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: '600',
-    color: Colors.text,
+  sectionTitle: {
+    color: colors.text,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.heading,
   },
-  skipButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    marginTop: 16,
-    paddingVertical: 12,
-    paddingHorizontal: 18,
-    backgroundColor: Colors.primary,
-    borderRadius: 999,
-    alignSelf: 'center',
+  reviewRows: {
+    gap: spacing.sm,
   },
-  skipButtonText: {
-    color: Colors.onPrimary,
-    fontWeight: '700',
-    fontSize: 14,
-  },
-
-  resultsHeader: {
-    paddingTop: 60,
-    paddingBottom: 28,
-    paddingHorizontal: 20,
-    backgroundColor: Colors.primary,
-    alignItems: 'center',
-  },
-  resultsTitle: {
-    fontSize: 26,
-    fontWeight: '700',
-    color: Colors.onPrimary,
-    marginTop: 12,
-  },
-  resultsQuizName: {
-    fontSize: 14,
-    color: Colors.onPrimary,
-    opacity: 0.85,
-    marginTop: 4,
-    marginBottom: 12,
-  },
-  difficultyBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 999,
-    marginTop: 4,
-  },
-  difficultyBadgeText: {
-    color: Colors.onPrimary,
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-  },
-
-  resultsContent: {
-    padding: 20,
-    paddingBottom: 32,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 24,
-  },
-  statCard: {
-    flex: 1,
-    backgroundColor: Colors.surface,
-    paddingVertical: 16,
-    borderRadius: 14,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  statValue: {
-    fontSize: 26,
-    fontWeight: '700',
-    color: Colors.text,
-  },
-  statLabel: {
-    fontSize: 12,
-    color: Colors.textMuted,
-    marginTop: 4,
-  },
-  reviewSection: {
-    marginBottom: 8,
-  },
-  reviewTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    color: Colors.textMuted,
-    marginBottom: 12,
-  },
-  reviewItem: {
-    backgroundColor: Colors.surface,
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 10,
-    borderLeftWidth: 4,
-    borderWidth: 1,
-    borderColor: Colors.border,
+  reviewRow: {
+    gap: spacing.xs,
+    minHeight: 56,
+    padding: spacing.lg,
+    borderRadius: radii.md,
+    backgroundColor: colors.surface,
   },
   reviewHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 6,
+    gap: spacing.md,
   },
   reviewIndex: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-    color: Colors.textMuted,
+    color: colors.textSubtle,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.caption,
+  },
+  reviewCorrect: {
+    color: colors.success,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.caption,
+  },
+  reviewIncorrect: {
+    color: colors.danger,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.caption,
   },
   reviewQuestion: {
-    fontSize: 14,
-    color: Colors.text,
-    marginBottom: 6,
+    color: colors.text,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.body,
   },
-  reviewWrong: {
-    fontSize: 13,
-    color: Colors.danger,
-    marginTop: 2,
+  reviewPick: {
+    color: colors.accent,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.label,
   },
-  reviewRight: {
-    fontSize: 13,
-    color: Colors.success,
-    marginTop: 2,
-    fontWeight: '600',
+  reviewAnswer: {
+    color: colors.textMuted,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.label,
   },
-
   footer: {
     flexDirection: 'row',
-    padding: 20,
-    gap: 12,
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
+    backgroundColor: colors.canvas,
   },
-  secondaryButton: {
+  footerButton: {
     flex: 1,
-    backgroundColor: Colors.surface,
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  secondaryButtonText: {
-    color: Colors.text,
-    fontWeight: '700',
-    fontSize: 14,
-  },
-  primaryButton: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    backgroundColor: Colors.primary,
-    paddingVertical: 14,
-    borderRadius: 12,
-  },
-  primaryButtonText: {
-    color: Colors.onPrimary,
-    fontWeight: '700',
-    fontSize: 14,
   },
 });
