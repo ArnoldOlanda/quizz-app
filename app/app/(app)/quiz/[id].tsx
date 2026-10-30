@@ -1,27 +1,51 @@
 import { useLocalSearchParams } from 'expo-router';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+
 import { useQuiz } from '@/hooks/use-quiz';
-import { Difficulty, AnswerOption, type Question } from '@/types';
-import { Colors } from '@/constants/theme';
-
-const DIFFICULTY_LABELS: Record<Difficulty, string> = {
-  [Difficulty.EASY]: 'Fácil',
-  [Difficulty.MEDIUM]: 'Media',
-  [Difficulty.HARD]: 'Difícil',
-};
-
-const DIFFICULTY_COLORS: Record<Difficulty, string> = {
-  [Difficulty.EASY]: Colors.success,
-  [Difficulty.MEDIUM]: Colors.warning,
-  [Difficulty.HARD]: Colors.danger,
-};
+import { AnswerOption as AnswerOptionValue, type Question } from '@/types';
+import {
+  colors,
+  fontFamilies,
+  fontSizes,
+  fontWeights,
+  spacing,
+} from '@/constants/design-system';
+import { AnswerOption } from '@/components/ui/answer-option';
+import { DifficultyTag } from '@/components/ui/difficulty-tag';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { Surface } from '@/components/ui/surface';
 
 const ANSWER_OPTIONS = [
-  { key: AnswerOption.A, label: 'A' },
-  { key: AnswerOption.B, label: 'B' },
-  { key: AnswerOption.C, label: 'C' },
-  { key: AnswerOption.D, label: 'D' },
+  { key: AnswerOptionValue.A, label: 'A' },
+  { key: AnswerOptionValue.B, label: 'B' },
+  { key: AnswerOptionValue.C, label: 'C' },
+  { key: AnswerOptionValue.D, label: 'D' },
 ];
+
+/**
+ * Quiz detail of the "Mesa de ronda" direction.
+ *
+ * The screen is a read-only view of the answer key: the quiz name leads,
+ * the difficulty is a quiet status, and every question shows its four
+ * options with the correct one named in writing. No card grid, no colored
+ * squares, no shadow and no symbol carrying the meaning on its own.
+ *
+ * Direction contract: app/.impeccable/surfaces/app-app-layout-tsx.md
+ */
+
+function optionText(question: Question, option: AnswerOptionValue): string {
+  switch (option) {
+    case AnswerOptionValue.A:
+      return question.optionA;
+    case AnswerOptionValue.B:
+      return question.optionB;
+    case AnswerOptionValue.C:
+      return question.optionC;
+    case AnswerOptionValue.D:
+      return question.optionD;
+  }
+}
 
 export default function QuizDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -30,7 +54,7 @@ export default function QuizDetailScreen() {
   if (isLoading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color={colors.textMuted} />
       </View>
     );
   }
@@ -43,66 +67,55 @@ export default function QuizDetailScreen() {
     );
   }
 
+  const questions = quiz.questions ?? [];
+
   return (
-    <ScrollView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.name}>{quiz.name}</Text>
-        <View style={[styles.badge, { backgroundColor: DIFFICULTY_COLORS[quiz.difficulty] }]}>
-          <Text style={styles.badgeText}>{DIFFICULTY_LABELS[quiz.difficulty]}</Text>
+    <View style={styles.container}>
+      <ScreenHeader testID="quiz-detail-header" title={quiz.name} />
+
+      <ScrollView
+        style={styles.content}
+        contentContainerStyle={styles.contentInner}
+      >
+        <View style={styles.meta}>
+          <DifficultyTag difficulty={quiz.difficulty} />
+
+          {quiz.category ? (
+            <Text style={styles.category}>{quiz.category.name}</Text>
+          ) : null}
         </View>
-        {quiz.category && (
-          <Text style={styles.category}>{quiz.category.name}</Text>
-        )}
-      </View>
 
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>
-          Preguntas ({quiz.questions?.length ?? 0})
-        </Text>
+        <Text style={styles.sectionTitle}>Preguntas ({questions.length})</Text>
 
-        {(!quiz.questions || quiz.questions.length === 0) ? (
-          <Text style={styles.emptyText}>Este quiz no tiene preguntas</Text>
+        {questions.length === 0 ? (
+          <EmptyState
+            title="Este quiz no tiene preguntas"
+            style={styles.empty}
+          />
         ) : (
-          quiz.questions.map((q, index) => (
-            <QuestionCard key={q.id} question={q} index={index + 1} />
+          questions.map((question, index) => (
+            <View key={question.id} style={styles.questionBlock}>
+              <Surface tone="raised" style={styles.question}>
+                <Text style={styles.questionText}>
+                  {index + 1}. {question.question}
+                </Text>
+              </Surface>
+
+              <View style={styles.options}>
+                {ANSWER_OPTIONS.map(({ key, label }) => (
+                  <AnswerOption
+                    key={key}
+                    letter={label}
+                    text={optionText(question, key)}
+                    state={question.answer === key ? 'correct' : 'idle'}
+                    readOnly
+                  />
+                ))}
+              </View>
+            </View>
           ))
         )}
-      </View>
-    </ScrollView>
-  );
-}
-
-function QuestionCard({ question, index }: { question: Question; index: number }) {
-  const getOptionText = (option: AnswerOption) => {
-    switch (option) {
-      case AnswerOption.A: return question.optionA;
-      case AnswerOption.B: return question.optionB;
-      case AnswerOption.C: return question.optionC;
-      case AnswerOption.D: return question.optionD;
-    }
-  };
-
-  return (
-    <View style={styles.questionCard}>
-      <Text style={styles.questionText}>
-        {index}. {question.question}
-      </Text>
-      
-      <View style={styles.options}>
-        {ANSWER_OPTIONS.map(({ key, label }) => (
-          <View
-            key={key}
-            style={[
-              styles.option,
-              question.answer === key && styles.correctOption,
-            ]}
-          >
-            <Text style={styles.optionLabel}>{label}</Text>
-            <Text style={styles.optionText}>{getOptionText(key)}</Text>
-            {question.answer === key && <Text style={styles.correctMark}>✓</Text>}
-          </View>
-        ))}
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -110,111 +123,62 @@ function QuestionCard({ question, index }: { question: Question; index: number }
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.canvas,
   },
   center: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: colors.canvas,
   },
   error: {
-    fontSize: 16,
-    color: Colors.danger,
+    color: colors.danger,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.body,
   },
-  header: {
-    backgroundColor: Colors.surface,
-    padding: 20,
-    paddingTop: 60,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+  content: {
+    flex: 1,
   },
-  name: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: Colors.text,
-    marginBottom: 8,
+  contentInner: {
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: spacing.md,
   },
-  badge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-  },
-  badgeText: {
-    color: Colors.onPrimary,
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  category: {
-    fontSize: 14,
-    color: Colors.textMuted,
-    marginTop: 8,
-  },
-  section: {
-    padding: 20,
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: Colors.text,
-    marginBottom: 16,
-  },
-  emptyText: {
-    fontSize: 16,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    paddingVertical: 40,
-  },
-  questionCard: {
-    backgroundColor: Colors.surface,
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 2,
-  },
-  questionText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.text,
-    marginBottom: 12,
-  },
-  options: {
-    gap: 8,
-  },
-  option: {
+  meta: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 12,
-    backgroundColor: Colors.surface,
-    borderRadius: 8,
+    gap: spacing.sm,
   },
-  correctOption: {
-    backgroundColor: Colors.successBackground,
+  category: {
+    color: colors.textMuted,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.label,
   },
-  optionLabel: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: Colors.surfaceMuted,
-    textAlign: 'center',
-    lineHeight: 24,
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.textMuted,
-    marginRight: 12,
+  sectionTitle: {
+    color: colors.text,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.title,
+    marginTop: spacing.sm,
   },
-  optionText: {
-    flex: 1,
-    fontSize: 14,
-    color: Colors.text,
+  empty: {
+    marginTop: spacing.xl,
   },
-  correctMark: {
-    fontSize: 18,
-    color: Colors.success,
-    fontWeight: 'bold',
+  questionBlock: {
+    gap: spacing.sm,
+  },
+  question: {
+    padding: spacing.md,
+  },
+  questionText: {
+    color: colors.text,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.body,
+  },
+  options: {
+    gap: spacing.sm,
   },
 });

@@ -167,6 +167,50 @@ describe('AnswerOption', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
+  it('renders a read only option without offering a button', () => {
+    const { getByLabelText, queryByRole } = render(
+      <AnswerOption letter="A" text="París" onPress={() => {}} readOnly />
+    );
+
+    expect(queryByRole('button')).toBeNull();
+    expect(getByLabelText('Opción A: París')).toBeTruthy();
+  });
+
+  it('announces the written outcome of a read only option', () => {
+    const { getByLabelText, getByText } = render(
+      <AnswerOption
+        letter="C"
+        text="Roma"
+        onPress={() => {}}
+        state="correct"
+        readOnly
+      />
+    );
+
+    expect(getByText('Correcta')).toBeTruthy();
+    expect(getByLabelText('Opción C: Roma. Correcta')).toBeTruthy();
+  });
+
+  it('keeps a read only option in the same visual language', () => {
+    const { getByLabelText } = render(
+      <AnswerOption
+        letter="C"
+        text="Roma"
+        onPress={() => {}}
+        state="correct"
+        readOnly
+      />
+    );
+
+    const optionStyle =
+      StyleSheet.flatten(
+        getByLabelText('Opción C: Roma. Correcta').props.style
+      ) ?? {};
+
+    expect(optionStyle.backgroundColor).toBe(colors.successSurface);
+    expect(optionStyle.borderColor).toBe(colors.success);
+  });
+
   it('calls onPress when the option is pressed', () => {
     const onPress = jest.fn();
     const { getByRole } = render(

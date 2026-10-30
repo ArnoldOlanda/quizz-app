@@ -99,9 +99,16 @@ export interface AnswerOptionProps {
   /** Text of the option. */
   text: string;
   /** Called when the option is pressed. Ignored while disabled. */
-  onPress: () => void;
+  onPress?: () => void;
   /** Visual and semantic state of the option. Defaults to `idle`. */
   state?: AnswerOptionState;
+  /**
+   * Renders the option as static content instead of a button.
+   *
+   * A read-only screen, such as the quiz detail, reuses the option language
+   * without advertising an action the player cannot take.
+   */
+  readOnly?: boolean;
 }
 
 /**
@@ -116,6 +123,7 @@ export function AnswerOption({
   text,
   onPress,
   state = 'idle',
+  readOnly = false,
 }: AnswerOptionProps) {
   const [pressed, setPressed] = useState(false);
   const tone = TONES[state];
@@ -126,12 +134,40 @@ export function AnswerOption({
     ? `Opción ${letter}: ${text}. ${suffix}`
     : `Opción ${letter}: ${text}`;
 
+  if (readOnly) {
+    return (
+      <View
+        accessible
+        accessibilityRole="text"
+        accessibilityLabel={accessibleName}
+        style={[
+          styles.option,
+          { backgroundColor: tone.background, borderColor: tone.border },
+        ]}
+      >
+        <View style={[styles.marker, { borderColor: tone.markerBorder }]}>
+          <Text style={[styles.markerText, { color: tone.markerInk }]}>
+            {letter}
+          </Text>
+        </View>
+
+        <Text style={[styles.text, { color: tone.ink }]}>{text}</Text>
+
+        {tone.outcome ? (
+          <Text style={[styles.outcome, { color: tone.markerInk }]}>
+            {tone.outcome}
+          </Text>
+        ) : null}
+      </View>
+    );
+  }
+
   const handlePress = () => {
     if (isDisabled) {
       return;
     }
 
-    onPress();
+    onPress?.();
   };
 
   return (
