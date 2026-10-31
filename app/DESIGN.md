@@ -322,10 +322,14 @@ The migration runs screen by screen. A screen counts as migrated when it consume
 - **Quizzes library** — the count of the library and the create action through `ScreenHeader` and `AppButton`, the difficulty filter as a written control that announces the active one, the quizzes as `QuizRow` rows separated by hairlines, the per-quiz actions in a raised `Surface` panel, and the two empty cases through `EmptyState`.
 - **Quiz detail** — a read-only view of the answer key: the quiz name through `ScreenHeader`, the difficulty through `DifficultyTag`, every question on a `Surface` and its four options through the read-only `AnswerOption`, which names the correct one with the sign "Correcta".
 - **Solo practice** — the position of the round through `RondaRail` with no time limit, the four answers through `AnswerOption`, the outcome written out with the correct answer named by its text, the figures of the round as value and label, the review naming both answers with their text, and the footer actions through `AppButton`.
+- **Question form** — the five fields through `TextField`, with the label above the field and the validation message under it, the correct answer chosen through four quiet letter controls that announce the selection, the choice written out as “Correcta: B”, and the submit through `AppButton`.
+- **AI generation modal** — the sheet painted with the token surface, the topic through `TextField`, the count stepper and the difficulty selector as named controls, the generate action as one `AppButton` with a single icon, and the generated questions marking the correct option with the written sign “Correcta”.
+- **Create and edit** — the two authoring steps behind a compact `ScreenHeader`, the quiz name through `TextField`, the difficulty through the shared `DifficultySelector`, the added and loaded questions as rows on a `Surface` separated by hairlines with the edited row marked in writing, the AI action without emoji, and the save actions through `AppButton`.
+- **Profile** — the identity in the header with the initial in a square-cornered tile, the upcoming features on a `Surface`, and the sign-out through `AppButton` in its danger variant.
 
 **Still on the frozen palette:**
 
-- The authoring flows (create, edit, question management), the profile tab and the auth screens.
+- The auth screens.
 
 These screens keep the legacy palette through `@/constants/theme` until their own phase migrates them. Nothing new is built on `legacyColors`, and it is deleted when the last screen migrates.
 

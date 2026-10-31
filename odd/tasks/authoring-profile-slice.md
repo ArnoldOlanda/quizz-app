@@ -48,28 +48,29 @@ A8 — Assumption: phase four continues the branch `feat/visual-foundation`, as 
 
 ## Tasks
 
-T1 [pending] S1, S2 — inline — create this feature document, its Engram mirror and the visible task list before the first source write.
+T1 [done] S1, S2 — inline — created this feature document, its Engram mirror and the visible task list before the first source write; commit: `33a4747`.
 
 T2 [done] S3, S4, S6, S9, A1, A3 — delegated — migrated the shared question form: the five fields through the shared `TextField` with their zod messages intact, the correct-answer selector as four quiet written letter controls that announce the selection with `accessibilityState.selected` and mark it with the focused edge instead of the legacy green fill, the selection written out as “Correcta: X”, and the submit through `AppButton` in its `primary` and `secondary` variants; added a focused test; commit: `cf4452d`; evidence: RED 13 failing tests against the legacy implementation, GREEN 13 tests in 1 suite, a legacy-versus-migrated differential run that produced identical observable results, TypeScript with zero errors in the touched files and app lint with no warning in them.
 
 T3 [done] S3, S4, S5, S6, S7, A5 — delegated — migrated the AI generation modal: the sheet painted with the token surface and a 16px radius, the topic field through `TextField`, the count stepper with accessible names, the difficulty selector as the quiet written control, the generate action as an `AppButton` with one icon and no emoji, the skeleton header without the emoji and the generated questions marking the correct option with the written sign “Correcta”; added a focused test; commit: `7eb7140`; evidence: RED 14 failing tests against the legacy implementation, GREEN 15 tests in 1 suite, the sheet-mechanics anchor test green in both states, TypeScript with zero errors in the touched files and app lint with only the pre-existing unused-variable warning.
 
-T4 [pending] S3, S4, S5, S6, S7, S9, A2, A4, A5 — delegated — migrate the create and edit screens: the header through `ScreenHeader`, the fields through `TextField`, the difficulty selector as the quiet written control, the added questions on `Surface` rows, the AI action without emoji, the footer actions through `AppButton`; add focused tests.
+T4 [done] S3, S4, S5, S6, S7, S9, A2, A4, A5 — delegated — migrated the create and edit screens: the header through `ScreenHeader` with the platform inset reserved, the name field through `TextField` with its zod message, the difficulty through the shared `DifficultySelector` with the active option written out, the added and loaded questions as rows on a `Surface` separated by hairlines with the edited row marked by the written sign “Editando”, the AI action as an `AppButton` without emoji, the API failure as a quiet band on the red zone surface, and the save actions through `AppButton` with the busy state reported by `loading`; added focused tests; commit: `6cf17f8`; evidence: RED 34 failing tests against the legacy implementation, GREEN 35 tests in 2 suites, the legacy-versus-migrated differential producing identical observable results, TypeScript with zero errors in the touched files and app lint with no warning in them. The parent also extracted the shared `DifficultySelector` primitive that the three screens had duplicated; commit: `cc687cc`.
 
 T5 [done] S3, S4, S6, S7, S10, A7 — inline — migrated the profile tab: the header through `ScreenHeader` with the title “Perfil” and the user name as its subtitle, the identity block on a raised `Surface` with the initial in a square-cornered tile and the email beside it, the “Próximamente” card on a `Surface` without the legacy shadow, and the sign-out through `AppButton` in its `danger` variant; added a focused test; commit: `edd8db2`; evidence: RED 5 failing tests against the legacy implementation, GREEN 7 tests in 1 suite.
 
-T6 [pending] S1, S3, S4, S8 — inline — run the seam checks, perform the visual verification in the browser, update `app/DESIGN.md` with the migrated-screen state, close the phase and reconcile this tracker.
+T6 [done] S1, S3, S4, S8 — inline — ran the seam checks, performed the visual verification in the browser, updated `app/DESIGN.md` with the migrated-screen state and closed the phase; commit: `pending`; evidence: the full app suite at 38 suites / 407 tests, TypeScript with exactly the 20 pre-existing errors and zero in the touched files, app lint exit 0 with one pre-existing warning, and a browser walk of the five migrated screens at 390×844 against a throwaway mock backend.
 
 ## Slice boundaries
 
 | Slice | Commits | Scope |
 | --- | --- | --- |
-| 1 | pending | Feature document, Engram mirror, task list. |
+| 1 | `33a4747` | Feature document, Engram mirror, task list. |
 | 2 | `cf4452d` | Shared question form migrated to Mesa de ronda. |
 | 3 | `7eb7140` | AI generation modal migrated to Mesa de ronda. |
-| 4 | pending | Create and edit screens migrated to Mesa de ronda. |
+| 4 | `cc687cc` | Shared `DifficultySelector` primitive extracted from the three duplicated copies. |
 | 5 | `edd8db2` | Profile tab migrated to Mesa de ronda. |
-| 6 | pending | Seam verification, `DESIGN.md` update, phase close, tracker reconciliation. |
+| 6 | `6cf17f8` | Create and edit screens migrated to Mesa de ronda. |
+| 7 | pending | Seam verification, `DESIGN.md` update, phase close, tracker reconciliation. |
 
 ## Log
 
@@ -79,12 +80,26 @@ L2 — 2026-10-31: Scope decision. The user selected “Autoría + perfil (recom
 
 L3 — 2026-10-31: Phase-three state confirmed from Engram and from the repository before this document was created: branch `feat/visual-foundation` at `5cf5981`, phase three closed, no pending task. The 130 modified `api/` files remain pre-existing end-of-line-only noise and stay unstaged.
 
+L4 — 2026-10-31: After the three screens that carry a difficulty control were migrated, that control existed in three copies: the create screen, the edit screen and the AI modal. The parent extracted it into `app/components/ui/difficulty-selector.tsx` with an optional written readout, and the three call sites now consume it. The shared control keeps the focused edge and the text tier as the mark of the selection, never a saturated fill. The option carries the neutral surface, which is invisible inside the sheet because the sheet is painted with the same surface; the modal test assertion changed from "no fill" to "the token surface", because its intent — that a selection is never marked by a status color — is preserved and is now pinned to a token.
+
+L5 — 2026-10-31: The create and edit screens write the active difficulty out as "Dificultad: Media". This is new visible copy that the legacy screens did not have; S6 asks for the active option to be said in writing, and the question form already writes its answer out as "Correcta: B". The AI modal keeps the same control without the readout, because the sheet has no room for it next to the count stepper.
+
+L6 — 2026-10-31: The profile tab lost its white filled avatar circle: the initial now sits in a square-cornered tile on a raised surface, because the system allows three radii only and no fully rounded radius. The legacy header's fixed `paddingTop: 80` is gone, the same way the authoring screens lost their fixed `paddingTop: 60`; the header reserves the platform inset.
+
+L7 — 2026-10-31: The visual check walked the five migrated screens in a real browser at 390×844 against a throwaway mock backend, and needed the temporary web fallback for `expo-secure-store`; both were deleted right after the check and neither belongs to the repository. What it confirmed: the create screen leads with the compact title, the name field and the quiet difficulty control with "Dificultad: Media" written out; its questions step lists the added question on a surface row with "Eliminar" and offers "Generar con IA" without emoji; the edit screen arrives with the loaded quiz filled in, lists the loaded question with the hint "Tocá para editar", and marks the row being edited with the written sign "Editando"; the AI modal generates against the mock backend, marks the correct option with the written sign "Correcta" and adds its five questions to the authoring flow; and the profile tab shows the identity, the upcoming features and the sign-out.
+
+L8 — 2026-10-31: The seam checks for the phase hold: the full app suite is green at 38 suites and 407 tests, TypeScript reports exactly the 20 pre-existing errors in untouched test files and zero in the touched ones, and app lint exits 0 with one pre-existing warning. The `Jest did not exit` notice is pre-existing.
+
+L9 — 2026-10-31: Phase four closed. All six tasks are done, every check is green, and the branch carries six work-unit commits for this phase on top of the phase-three close. The next phase is the auth screens, which is also where `legacyColors` and the `Colors` re-export of `@/constants/theme` are deleted, together with `themed-text.tsx` and `ui/collapsible.tsx`.
+
 ## Resume notes for the next session
 
-- The five screens of this phase carry no test file yet. Every unit adds its own focused tests; the shared question form, the two screens, the modal and the profile tab each get one.
-- The authoring screens read the quiz name and the difficulty through `react-hook-form` with a zod resolver, and they validate through `createQuizSchema` and `createQuestionSchema`. The validation messages are part of the spec and must survive verbatim.
-- The write units run one at a time when their edit surfaces sit under the same tree, as phase two recorded: the parallel units of this phase are the ones under `app/components/`, and the screens under `app/app/(app)/` run after them.
-- Every project command runs through Windows `cmd.exe` from `E:\dev\quiz-app`. The Expo web dev server needs Node 22: run `C:\Users\PC\AppData\Roaming\fnm\node-versions\v22.20.0\installation\node.exe node_modules\expo\bin\cli start --web --port 8081` from `E:\dev\quiz-app\app`.
-- The app cannot authenticate on the web platform: the root layout calls `hydrate(null, token)`, so a stored token alone leaves the app unauthenticated. A browser check needs a mock backend that answers `POST /api/v1/auth/login`, `GET /api/v1/quiz` and the quiz and question endpoints, and a real login through the legacy login screen.
-- Baseline to expect, not to fix: 20 TypeScript errors in untouched test files, 1 lint warning, and a “Jest did not exit” notice.
+- Phase four is closed. Start phase five with its own feature document: the auth screens (`login`, `register`, `forgot-password`, `reset-password`, `reset-password-sent`, `reset-password-success`, `verify-email`), plus `app/components/themed-text.tsx` and `app/components/ui/collapsible.tsx`, and the deletion of `legacyColors` and of the `Colors` re-export of `@/constants/theme`.
+- The shared primitives the phase-five screens can mount: `ScreenHeader`, `TextField`, `AppButton`, `Surface`, `EmptyState`, `DifficultyTag`, `DifficultySelector`, `QuizRow`, `AnswerOption`, `RondaRail`, `QuizPickerModal`. The `DifficultySelector` now exists as a primitive and is the only difficulty control; the auth screens should not build a second one.
+- The browser check recipe that worked: a temporary localStorage fallback inside `app/lib/secure-store.ts` (a `metro.config.js` resolver alias fails on Windows with Node 22), a throwaway Node mock backend on port 3000 answering `POST /api/v1/auth/login`, `GET /api/v1/quiz`, `GET /api/v1/quiz/:id`, `POST /api/v1/quiz`, `PATCH /api/v1/quiz/:id`, `POST /api/v1/question`, `PATCH /api/v1/question/:id`, `DELETE /api/v1/question/:id` and `POST /api/v1/ai/generate-questions`, and a real login through the legacy login screen. A stored token alone does not authenticate the app, because the root layout calls `hydrate(null, token)`.
+- The Expo web dev server needs Node 22 and this exact invocation from `E:\dev\quiz-app\app`: `C:\Users\PC\AppData\Roaming\fnm\node-versions\v22.20.0\installation\node.exe node_modules\expo\bin\cli start --web --port 8081`. A `set PATH=...` inside the cmd string does not take effect.
+- Every project command runs through Windows `cmd.exe` from `E:\dev\quiz-app`. The Jest suite does not exit on its own; run it with `--forceExit` when you need the process to end.
+- The runtime rejects two parallel writers whose allowed edit surfaces overlap, even when the paths are unrelated. Run the write units one at a time.
+- The 130 modified `api/` files are pre-existing end-of-line-only changes. Leave them unstaged and untouched.
+- Baseline to expect, not to fix: 38 suites / 407 tests, 20 TypeScript errors in untouched test files, 1 lint warning (`showSkeleton` unused in `ai-generate-modal.tsx`), and a “Jest did not exit” notice.
 - The repository has no git remote. Push, PR and merge remain the user's decisions.
