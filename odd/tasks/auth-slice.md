@@ -52,7 +52,7 @@ T2 [done] S2, S4, S6, S7, A1, A2, A3, A4 — inline — the shared primitives th
 
 T3 [done] S3, S4, S5, S6, S7, S9, S10, A1, A5, A6 — delegated — the login and register screens migrated: the header through `ScreenHeader` with the platform inset, the fields through `TextField` and the shared password field, the API failure through the shared note, the action through `AppButton`, the two links as underlined written text, and no emoji; focused tests; commit: `2793896`; evidence: RED 26 failing tests against the legacy implementation, GREEN 31 tests in 2 suites, the full app suite green at 41 suites / 445 tests, app lint exit 0 with one pre-existing warning and TypeScript with exactly the 20 pre-existing errors and zero in the touched files.
 
-T4 [ ] S3, S4, S5, S6, S7, S9, S10, A1, A5, A6 — delegated — the forgot-password and reset-password screens migrated, including the token validation states: the loading readout, the invalid-token state through `EmptyState` with a written reason and the recovery action, the password field and the reset action; focused tests.
+T4 [done] S3, S4, S5, S6, S7, S9, S10, A1, A5, A6 — delegated — the forgot-password and reset-password screens migrated: the header through `ScreenHeader`, the email through `TextField`, the password through the shared password field, the API failure through the shared note, the actions through `AppButton`, the token validation as a written readout, the invalid token as an `EmptyState` with a written reason and the recovery action, and no emoji; focused tests; commit: `15e3eca`; evidence: RED 26 failing tests against the legacy implementation, GREEN 27 tests in 2 suites, the four auth suites together green at 58 tests, app lint exit 0 with one pre-existing warning and TypeScript with exactly the 20 pre-existing errors and zero in the touched files.
 
 T5 [ ] S3, S4, S5, S6, S7, S9, A1, A5 — delegated — the three status screens migrated: reset-password-sent, reset-password-success and verify-email, the last one keeping its resend action, its written success and its written failure; focused tests.
 
@@ -67,7 +67,7 @@ T7 [ ] S1, S3, S4, S5, S6, S7, S8 — inline — the seam checks, the visual ver
 | 1 | `c2311b8` | Feature document, Engram mirror, task list. |
 | 2 | `31e259b` | Shared auth primitives. |
 | 3 | `2793896` | Login and register migrated. |
-| 4 | pending | Forgot-password and reset-password migrated. |
+| 4 | `15e3eca` | Forgot-password and reset-password migrated. |
 | 5 | pending | The three status screens migrated. |
 | 6 | pending | Legacy scaffolding and frozen palette deleted. |
 | 7 | pending | Seam verification, `DESIGN.md` update, phase close, tracker reconciliation. |
@@ -91,3 +91,5 @@ L7 — 2026-10-31: The shared primitives landed in four additive steps, none of 
 L8 — 2026-10-31: The dead legacy scaffolding was deleted in its own commit (`48ed1a3`) while the screens were still being migrated: `themed-text`, `themed-view`, `ui/collapsible`, `parallax-scroll-view`, `styles/index`, `use-theme-color` and the `ThemedText` test. The cluster had no consumer outside itself, so the deletion could not affect the auth screens in flight.
 
 L9 — 2026-10-31: The login and register screens were written by a delegated writer and verified by the parent. Six deviations, all accepted: the `jest.mock` factory builds its elements with `jest.requireActual` instead of `require`, which keeps the same hoisting semantics without new lint warnings; the `Link` mock clones its child to attach the link role, because the TypeScript overload rejects the plain element; the screens carry `testID`s that make the inset and the spacing assertions meaningful; `react-native-safe-area-context` is mocked with its official jest mock and explicit metrics, so "reads the platform insets" is a real assertion and not a trivially zero one; the root `View` wraps the header and the keyboard-avoiding view instead of the header wrapping the keyboard-avoiding view; and the legacy `flexGrow: 1` on the scroll content is gone, because the root view and the scroll now carry it.
+
+L10 — 2026-10-31: The password recovery screens were written by a delegated writer and verified by the parent. Three deviations, all accepted: the form layout of reset-password was not spelled out in the brief and mirrors the login and forgot-password house style; the invalid-token description drops the legacy hard line break, because the brief stated the sentence in one line; and the local reveal state of the reset form is gone, because the shared password field owns the reveal control. The back action of forgot-password is now an `AppButton` in the ghost variant with the `arrow-back` icon: the words “Volver al login” stay and the arrow of the legacy text moves into the shared icon set.
