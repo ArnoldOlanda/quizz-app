@@ -195,7 +195,7 @@ A neutral near-black palette carries every surface, with a single warm amber res
 
 ### Legacy compatibility palette
 
-`app/constants/design-system.ts` also exports `legacyColors`: the frozen pre-refactor palette (`#444444` ground, `#4DA3D9` blue, `#8B5CF6` violet, and the rest). It is a temporary compatibility surface for the screens that have not been migrated yet, not part of this design system. It carries no role in new work and is deleted when the last screen migrates. The detector ignores its literals for that reason.
+The frozen pre-refactor palette (`#444444` ground, `#4DA3D9` blue, `#8B5CF6` violet, and the rest) is gone. It was a temporary compatibility surface for the screens that had not been migrated yet; with the last of them migrated, `legacyColors` and the `Colors` re-export of `@/constants/theme` were deleted, together with the scaffolding that read them. Every color in the app now comes from the semantic roles above.
 
 ## Typography
 
@@ -271,6 +271,7 @@ The letter marker on an answer option is a 32px square outline with a neutral fi
 - **Label:** always visible above the field at 14px. It never floats into the input.
 - **Focus:** the border steps up to the focused edge color. No glow.
 - **Error:** the border turns danger red and a visible message with an alert role appears directly beneath the field.
+- **Password:** the field keeps the secure entry and its reveal control names the action in writing — "Mostrar" / "Ocultar". A glyph-only toggle hides its own state.
 
 ### Chips / Tags
 
@@ -326,12 +327,11 @@ The migration runs screen by screen. A screen counts as migrated when it consume
 - **AI generation modal** — the sheet painted with the token surface, the topic through `TextField`, the count stepper and the difficulty selector as named controls, the generate action as one `AppButton` with a single icon, and the generated questions marking the correct option with the written sign “Correcta”.
 - **Create and edit** — the two authoring steps behind a compact `ScreenHeader`, the quiz name through `TextField`, the difficulty through the shared `DifficultySelector`, the added and loaded questions as rows on a `Surface` separated by hairlines with the edited row marked in writing, the AI action without emoji, and the save actions through `AppButton`.
 - **Profile** — the identity in the header with the initial in a square-cornered tile, the upcoming features on a `Surface`, and the sign-out through `AppButton` in its danger variant.
+- **Login and register** — the title and the subtitle through `ScreenHeader`, the fields through `TextField` and the shared password field, the API failure through the shared written note, the action through `AppButton`, and the navigation links as underlined written text.
+- **Forgot password and reset password** — the same form shape, plus the token validation as a written readout and the invalid token as an `EmptyState` that names the reason and offers a new link.
+- **Email status screens** — the reset-password-sent, the reset-password-success and the verify-email screens as empty states on the canvas, with the address emphasized in the primary text tier, the resend outcome as a written note, and the actions through `AppButton`.
 
-**Still on the frozen palette:**
-
-- The auth screens.
-
-These screens keep the legacy palette through `@/constants/theme` until their own phase migrates them. Nothing new is built on `legacyColors`, and it is deleted when the last screen migrates.
+**Nothing is left on the frozen palette.** The migration is complete: every screen runs on the semantic roles and the shared primitives, and the frozen palette has been deleted.
 
 ## Do's and Don'ts
 
