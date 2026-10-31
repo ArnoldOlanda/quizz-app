@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+
 import {
   StyleSheet,
   Text,
@@ -37,6 +38,8 @@ export interface TextFieldProps extends TextInputProps {
   helperText?: string;
   /** Style of the field wrapper. */
   containerStyle?: StyleProp<ViewStyle>;
+  /** Optional node rendered inside the field, on its trailing edge. */
+  trailing?: ReactNode;
   testID?: string;
 }
 
@@ -50,6 +53,7 @@ export function TextField({
   onBlur,
   accessibilityLabel,
   accessibilityHint,
+  trailing,
   testID,
   ...inputProps
 }: TextFieldProps): ReactNode {
@@ -64,26 +68,42 @@ export function TextField({
 
   const hint = [accessibilityHint, error].filter(Boolean).join('. ');
 
+  const field = (
+    <TextInput
+      {...inputProps}
+      testID={testID}
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityHint={hint.length > 0 ? hint : undefined}
+      placeholderTextColor={colors.textSubtle}
+      onFocus={(event) => {
+        setFocused(true);
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        setFocused(false);
+        onBlur?.(event);
+      }}
+      style={[
+        styles.input,
+        { borderColor },
+        trailing ? styles.inputWithTrailing : null,
+        style,
+      ]}
+    />
+  );
+
   return (
     <View style={[styles.container, containerStyle]}>
       <Text style={styles.label}>{label}</Text>
 
-      <TextInput
-        {...inputProps}
-        testID={testID}
-        accessibilityLabel={accessibilityLabel ?? label}
-        accessibilityHint={hint.length > 0 ? hint : undefined}
-        placeholderTextColor={colors.textSubtle}
-        onFocus={(event) => {
-          setFocused(true);
-          onFocus?.(event);
-        }}
-        onBlur={(event) => {
-          setFocused(false);
-          onBlur?.(event);
-        }}
-        style={[styles.input, { borderColor }, style]}
-      />
+      {trailing ? (
+        <View style={styles.field}>
+          {field}
+          <View style={styles.trailing}>{trailing}</View>
+        </View>
+      ) : (
+        field
+      )}
 
       {hasError ? (
         <Text accessibilityRole="alert" style={styles.error}>
@@ -99,6 +119,19 @@ export function TextField({
 const styles = StyleSheet.create({
   container: {
     gap: spacing.sm,
+  },
+  field: {
+    position: 'relative',
+  },
+  trailing: {
+    position: 'absolute',
+    right: spacing.sm,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
+  },
+  inputWithTrailing: {
+    paddingRight: 88,
   },
   label: {
     color: colors.textMuted,

@@ -27,6 +27,7 @@ import { AiGenerateModal } from '@/components/ai-generate-modal';
 import { AppButton } from '@/components/ui/app-button';
 import { DifficultySelector } from '@/components/ui/difficulty-selector';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { StatusNote } from '@/components/ui/status-note';
 import { Surface } from '@/components/ui/surface';
 import { TextField } from '@/components/ui/text-field';
 import {
@@ -34,7 +35,6 @@ import {
   fontFamilies,
   fontSizes,
   fontWeights,
-  radii,
   spacing,
 } from '@/constants/design-system';
 
@@ -255,11 +255,10 @@ export default function EditQuizScreen() {
           />
 
           {updateQuizMutation.error ? (
-            <View style={styles.errorBand} testID="edit-api-error">
-              <Text accessibilityRole="alert" style={styles.errorBandText}>
-                {getErrorMessage(updateQuizMutation.error)}
-              </Text>
-            </View>
+            <StatusNote
+              testID="edit-api-error"
+              message={getErrorMessage(updateQuizMutation.error)}
+            />
           ) : null}
 
           <AppButton
@@ -398,18 +397,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.regular,
     fontWeight: fontWeights.regular,
     fontSize: fontSizes.body,
-  },
-  errorBand: {
-    backgroundColor: colors.dangerSurface,
-    borderRadius: radii.sm,
-    padding: spacing.md,
-  },
-  errorBandText: {
-    color: colors.danger,
-    fontFamily: fontFamilies.regular,
-    fontWeight: fontWeights.regular,
-    fontSize: fontSizes.label,
-    textAlign: 'center',
   },
   questionsSurface: {
     padding: 0,

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
-import { StyleSheet, type StyleProp, type TextStyle } from 'react-native';
+import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
 import type { ReactTestInstance } from 'react-test-renderer';
 
 import { TextField } from '../text-field';
@@ -88,5 +88,26 @@ describe('TextField', () => {
     fireEvent.changeText(input, 'ABC-123');
 
     expect(onChangeText).toHaveBeenCalledWith('ABC-123');
+  });
+
+  it('keeps the field unchanged when no trailing node is given', () => {
+    render(<TextField label="Room code" />);
+
+    const input = screen.getByLabelText('Room code');
+
+    expect(styleOf(input).paddingRight).toBeUndefined();
+    expect(styleOf(input).borderColor).toBe(colors.border);
+  });
+
+  it('renders a trailing node inside the field and makes room for it', () => {
+    render(
+      <TextField
+        label="Room code"
+        trailing={<Text>Show</Text>}
+      />
+    );
+
+    expect(screen.getByText('Show')).toBeTruthy();
+    expect(styleOf(screen.getByLabelText('Room code')).paddingRight).toBe(88);
   });
 });

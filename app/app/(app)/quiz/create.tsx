@@ -12,6 +12,7 @@ import { AiGenerateModal } from '@/components/ai-generate-modal';
 import { AppButton } from '@/components/ui/app-button';
 import { DifficultySelector } from '@/components/ui/difficulty-selector';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { StatusNote } from '@/components/ui/status-note';
 import { Surface } from '@/components/ui/surface';
 import { TextField } from '@/components/ui/text-field';
 import {
@@ -19,7 +20,6 @@ import {
   fontFamilies,
   fontSizes,
   fontWeights,
-  radii,
   spacing,
 } from '@/constants/design-system';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -145,11 +145,10 @@ export default function CreateQuizScreen() {
           />
 
           {createQuizMutation.error ? (
-            <View style={styles.errorBand} testID="create-api-error">
-              <Text accessibilityRole="alert" style={styles.errorBandText}>
-                {getErrorMessage(createQuizMutation.error)}
-              </Text>
-            </View>
+            <StatusNote
+              testID="create-api-error"
+              message={getErrorMessage(createQuizMutation.error)}
+            />
           ) : null}
 
           <AppButton
@@ -226,11 +225,10 @@ export default function CreateQuizScreen() {
         />
 
         {createQuestionMutation.error ? (
-          <View style={styles.errorBand} testID="create-question-api-error">
-            <Text accessibilityRole="alert" style={styles.errorBandText}>
-              {getErrorMessage(createQuestionMutation.error)}
-            </Text>
-          </View>
+          <StatusNote
+            testID="create-question-api-error"
+            message={getErrorMessage(createQuestionMutation.error)}
+          />
         ) : null}
 
         <AppButton
@@ -257,18 +255,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
     gap: spacing.xl,
-  },
-  errorBand: {
-    backgroundColor: colors.dangerSurface,
-    borderRadius: radii.sm,
-    padding: spacing.md,
-  },
-  errorBandText: {
-    color: colors.danger,
-    fontFamily: fontFamilies.regular,
-    fontWeight: fontWeights.regular,
-    fontSize: fontSizes.label,
-    textAlign: 'center',
   },
   questionsSurface: {
     padding: 0,

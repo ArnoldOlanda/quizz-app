@@ -23,7 +23,9 @@ export interface EmptyStateProps {
   /** What is missing, in the product's own words. */
   title: string;
   /** Optional supporting copy. */
-  description?: string;
+  description?: ReactNode;
+  /** Optional written status, shown between the copy and the action. */
+  note?: ReactNode;
   /** Optional next action. */
   action?: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -33,6 +35,7 @@ export interface EmptyStateProps {
 export function EmptyState({
   title,
   description,
+  note,
   action,
   style,
   testID,
@@ -42,6 +45,8 @@ export function EmptyState({
       <Text style={styles.title}>{title}</Text>
 
       {description ? <Text style={styles.description}>{description}</Text> : null}
+
+      {note ? <View style={styles.note}>{note}</View> : null}
 
       {action ? <View style={styles.action}>{action}</View> : null}
     </View>
@@ -72,5 +77,8 @@ const styles = StyleSheet.create({
   },
   action: {
     marginTop: spacing.md,
+  },
+  note: {
+    width: '100%',
   },
 });

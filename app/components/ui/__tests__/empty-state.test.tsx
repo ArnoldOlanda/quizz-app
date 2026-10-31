@@ -5,6 +5,7 @@ import type { ReactTestInstance } from 'react-test-renderer';
 
 import { AppButton } from '../app-button';
 import { EmptyState } from '../empty-state';
+import { StatusNote } from '../status-note';
 import { fontSizes } from '@/constants/design-system';
 
 function styleOf(element: ReactTestInstance): TextStyle {
@@ -57,6 +58,18 @@ describe('EmptyState', () => {
 
     expect(screen.UNSAFE_queryAllByType(Ionicons)).toHaveLength(0);
     expect(screen.getAllByRole('text')).toHaveLength(2);
+  });
+
+  it('renders a written note between the copy and the action', () => {
+    render(
+      <EmptyState
+        title="Verificá tu email"
+        description="Te enviamos un correo a ada@example.com"
+        note={<StatusNote tone="success" message="Email reenviado correctamente" />}
+      />
+    );
+
+    expect(screen.getByText('Email reenviado correctamente')).toBeTruthy();
   });
 
   it('keeps a useful empty frame with a clear typographic hierarchy', () => {
