@@ -58,7 +58,7 @@ T4 [done] S3, S4, S5, S6, S7, S9, A2, A4, A5 — delegated — migrated the crea
 
 T5 [done] S3, S4, S6, S7, S10, A7 — inline — migrated the profile tab: the header through `ScreenHeader` with the title “Perfil” and the user name as its subtitle, the identity block on a raised `Surface` with the initial in a square-cornered tile and the email beside it, the “Próximamente” card on a `Surface` without the legacy shadow, and the sign-out through `AppButton` in its `danger` variant; added a focused test; commit: `edd8db2`; evidence: RED 5 failing tests against the legacy implementation, GREEN 7 tests in 1 suite.
 
-T6 [done] S1, S3, S4, S8 — inline — ran the seam checks, performed the visual verification in the browser, updated `app/DESIGN.md` with the migrated-screen state and closed the phase; commit: `pending`; evidence: the full app suite at 38 suites / 407 tests, TypeScript with exactly the 20 pre-existing errors and zero in the touched files, app lint exit 0 with one pre-existing warning, and a browser walk of the five migrated screens at 390×844 against a throwaway mock backend.
+T6 [done] S1, S3, S4, S8 — inline — ran the seam checks, performed the visual verification in the browser, updated `app/DESIGN.md` with the migrated-screen state and closed the phase; commit: `126eb18`; evidence: the full app suite at 38 suites / 407 tests, TypeScript with exactly the 20 pre-existing errors and zero in the touched files, app lint exit 0 with one pre-existing warning, and a browser walk of the five migrated screens at 390×844 against a throwaway mock backend.
 
 ## Slice boundaries
 
@@ -70,7 +70,7 @@ T6 [done] S1, S3, S4, S8 — inline — ran the seam checks, performed the visua
 | 4 | `cc687cc` | Shared `DifficultySelector` primitive extracted from the three duplicated copies. |
 | 5 | `edd8db2` | Profile tab migrated to Mesa de ronda. |
 | 6 | `6cf17f8` | Create and edit screens migrated to Mesa de ronda. |
-| 7 | pending | Seam verification, `DESIGN.md` update, phase close, tracker reconciliation. |
+| 7 | `126eb18` | Seam verification, `DESIGN.md` update, phase close, tracker reconciliation. |
 
 ## Log
 
