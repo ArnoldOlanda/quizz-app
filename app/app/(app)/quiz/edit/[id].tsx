@@ -53,6 +53,8 @@ import {
  * Direction contract: app/.impeccable/surfaces/app-app-layout-tsx.md
  */
 
+type EditableQuestion = CreateQuestionFormData & { id?: string };
+
 export default function EditQuizScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
