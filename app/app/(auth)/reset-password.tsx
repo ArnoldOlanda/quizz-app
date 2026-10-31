@@ -1,16 +1,48 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
-import { Pressable, StyleSheet, Text, TextInput, View, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import { resetPasswordSchema, type ResetPasswordFormData } from '@/schemas/auth';
 import { useResetPassword, useValidateResetToken } from '@/hooks/use-auth';
-import { Colors } from '@/constants/theme';
 import { getErrorMessage } from '@/lib';
+import { AppButton } from '@/components/ui/app-button';
+import { EmptyState } from '@/components/ui/empty-state';
+import { PasswordField } from '@/components/ui/password-field';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { StatusNote } from '@/components/ui/status-note';
+import {
+  colors,
+  fontFamilies,
+  fontSizes,
+  fontWeights,
+  spacing,
+} from '@/constants/design-system';
+
+/**
+ * Reset password — "Mesa de ronda".
+ *
+ * The screen keeps its three states: the token validation, the invalid token
+ * and the reset form. The token still comes from the route params, the
+ * validation call is unchanged, the zod messages are unchanged and the reset
+ * still lands on the success screen.
+ *
+ * Only the presentation moves to the design system: the validation state is a
+ * written readout, the invalid token is an empty state with a written reason
+ * and a recovery action, and the form uses the shared header, the shared
+ * password field, the written API failure and the shared action. The legacy
+ * error glyph is gone: the meaning is in the words.
+ *
+ * The amber accent stays out of this screen: it is not live-round state.
+ *
+ * Direction contract: app/.impeccable/surfaces/app-app-layout-tsx.md
+ */
 
 export default function ResetPasswordScreen() {
   const { token } = useLocalSearchParams<{ token: string }>();
-  const [showPassword, setShowPassword] = useState(false);
+  const insets = useSafeAreaInsets();
   const [tokenValid, setTokenValid] = useState<boolean | null>(null);
 
   const validateTokenMutation = useValidateResetToken();
@@ -49,8 +81,10 @@ export default function ResetPasswordScreen() {
   if (tokenValid === null) {
     return (
       <View style={styles.container}>
-        <ActivityIndicator size="large" />
-        <Text style={styles.loadingText}>Validando token...</Text>
+        <View style={styles.centered} testID="reset-password-validating">
+          <ActivityIndicator size="large" color={colors.textMuted} />
+          <Text style={styles.loadingText}>Validando token...</Text>
+        </View>
       </View>
     );
   }
@@ -58,197 +92,107 @@ export default function ResetPasswordScreen() {
   if (!tokenValid) {
     return (
       <View style={styles.container}>
-        <View style={styles.errorContainer}>
-          <Text style={styles.errorIcon}>❌</Text>
-          <Text style={styles.errorTitle}>Token inválido</Text>
-          <Text style={styles.errorDescription}>
-            Este link de recuperación es inválido o ya fue usado.{'\n'}Solicitá uno nuevo.
-          </Text>
-          <Pressable style={styles.button} onPress={() => router.push('/(auth)/forgot-password')}>
-            <Text style={styles.buttonText}>Solicitar nuevo link</Text>
-          </Pressable>
+        <View style={styles.centered}>
+          <EmptyState
+            testID="reset-password-invalid"
+            title="Token inválido"
+            description="Este link de recuperación es inválido o ya fue usado. Solicitá uno nuevo."
+            action={
+              <AppButton
+                label="Solicitar nuevo link"
+                onPress={() => router.push('/(auth)/forgot-password')}
+              />
+            }
+          />
         </View>
       </View>
     );
   }
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <ScrollView contentContainerStyle={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Nueva Contraseña</Text>
-          <Text style={styles.subtitle}>
-            Ingresá tu nueva contraseña
-          </Text>
-        </View>
+    <View style={styles.container}>
+      <ScreenHeader
+        testID="reset-password-header"
+        title="Nueva Contraseña"
+        subtitle="Ingresá tu nueva contraseña"
+      />
 
-        <View style={styles.form}>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Contraseña</Text>
-            <View style={styles.passwordContainer}>
-              <Controller
-                control={control}
-                name="password"
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <TextInput
-                    style={[styles.input, styles.passwordInput, errors.password && styles.inputError]}
-                    placeholder="••••••••"
-                    placeholderTextColor={Colors.textMuted}
-                    secureTextEntry={!showPassword}
-                    autoCapitalize="none"
-                    autoComplete="password"
-                    onBlur={onBlur}
-                    onChangeText={onChange}
-                    value={value}
-                  />
-                )}
+      <KeyboardAvoidingView
+        style={styles.keyboard}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView
+          testID="reset-password-scroll"
+          style={styles.scroll}
+          contentContainerStyle={[
+            styles.content,
+            { paddingBottom: insets.bottom + spacing.xxl },
+          ]}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Controller
+            control={control}
+            name="password"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <PasswordField
+                label="Contraseña"
+                placeholder="••••••••"
+                autoCapitalize="none"
+                autoComplete="password"
+                value={value}
+                onBlur={onBlur}
+                onChangeText={onChange}
+                error={errors.password?.message}
               />
-              <Pressable onPress={() => setShowPassword(!showPassword)} style={styles.eyeButton}>
-                <Text style={styles.eyeButtonText}>{showPassword ? 'Ocultar' : 'Ver'}</Text>
-              </Pressable>
-            </View>
-            {errors.password && <Text style={styles.error}>{errors.password.message}</Text>}
-          </View>
-
-          {resetPasswordMutation.error && (
-            <Text style={styles.apiError}>
-              {getErrorMessage(resetPasswordMutation.error)}
-            </Text>
-          )}
-
-          <Pressable
-            style={[styles.button, resetPasswordMutation.isPending && styles.buttonDisabled]}
-            onPress={handleSubmit(onSubmit)}
-            disabled={resetPasswordMutation.isPending}
-          >
-            {resetPasswordMutation.isPending ? (
-              <ActivityIndicator color={Colors.onPrimary} />
-            ) : (
-              <Text style={styles.buttonText}>Restablecer contraseña</Text>
             )}
-          </Pressable>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+          />
+
+          {resetPasswordMutation.error ? (
+            <StatusNote
+              testID="reset-password-api-error"
+              message={getErrorMessage(resetPasswordMutation.error)}
+            />
+          ) : null}
+
+          <AppButton
+            label="Restablecer contraseña"
+            fullWidth
+            loading={resetPasswordMutation.isPending}
+            onPress={handleSubmit(onSubmit)}
+          />
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flexGrow: 1,
-    padding: 24,
-    backgroundColor: Colors.background,
+    flex: 1,
+    backgroundColor: colors.canvas,
+  },
+  centered: {
+    flex: 1,
+    alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
   },
   loadingText: {
-    marginTop: 16,
-    fontSize: 16,
-    color: Colors.textMuted,
+    marginTop: spacing.md,
+    color: colors.textMuted,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.body,
   },
-  errorContainer: {
-    alignItems: 'center',
+  keyboard: {
+    flex: 1,
   },
-  errorIcon: {
-    fontSize: 60,
-    marginBottom: 16,
+  scroll: {
+    flex: 1,
   },
-  errorTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: Colors.danger,
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  errorDescription: {
-    fontSize: 16,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    marginBottom: 32,
-    lineHeight: 22,
-  },
-  header: {
-    marginTop: 60,
-    marginBottom: 40,
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: Colors.text,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: Colors.textMuted,
-    marginTop: 8,
-  },
-  form: {
-    gap: 20,
-  },
-  inputGroup: {
-    gap: 8,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.text,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 8,
-    padding: 16,
-    fontSize: 16,
-    backgroundColor: Colors.surface,
-  },
-  inputError: {
-    borderColor: Colors.danger,
-  },
-  passwordContainer: {
-    position: 'relative',
-  },
-  passwordInput: {
-    paddingRight: 80,
-  },
-  eyeButton: {
-    position: 'absolute',
-    right: 16,
-    top: 0,
-    bottom: 0,
-    justifyContent: 'center',
-  },
-  eyeButtonText: {
-    color: Colors.primary,
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  error: {
-    fontSize: 12,
-    color: Colors.danger,
-    marginTop: 4,
-  },
-  apiError: {
-    fontSize: 14,
-    color: Colors.danger,
-    textAlign: 'center',
-    padding: 12,
-    backgroundColor: Colors.dangerBackground,
-    borderRadius: 8,
-  },
-  button: {
-    backgroundColor: Colors.primary,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  buttonDisabled: {
-    opacity: 0.6,
-  },
-  buttonText: {
-    color: Colors.onPrimary,
-    fontSize: 16,
-    fontWeight: '600',
+  content: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    gap: spacing.xl,
   },
 });
