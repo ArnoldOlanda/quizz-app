@@ -52,7 +52,7 @@ T1 [pending] S1, S2 — inline — create this feature document, its Engram mirr
 
 T2 [done] S3, S4, S6, S9, A1, A3 — delegated — migrated the shared question form: the five fields through the shared `TextField` with their zod messages intact, the correct-answer selector as four quiet written letter controls that announce the selection with `accessibilityState.selected` and mark it with the focused edge instead of the legacy green fill, the selection written out as “Correcta: X”, and the submit through `AppButton` in its `primary` and `secondary` variants; added a focused test; commit: `cf4452d`; evidence: RED 13 failing tests against the legacy implementation, GREEN 13 tests in 1 suite, a legacy-versus-migrated differential run that produced identical observable results, TypeScript with zero errors in the touched files and app lint with no warning in them.
 
-T3 [pending] S3, S4, S5, S6, S7, A5 — delegated — migrate the AI generation modal: the sheet surface, the header, the topic field, the count stepper, the difficulty selector, the loading skeleton and the results list; add focused tests.
+T3 [done] S3, S4, S5, S6, S7, A5 — delegated — migrated the AI generation modal: the sheet painted with the token surface and a 16px radius, the topic field through `TextField`, the count stepper with accessible names, the difficulty selector as the quiet written control, the generate action as an `AppButton` with one icon and no emoji, the skeleton header without the emoji and the generated questions marking the correct option with the written sign “Correcta”; added a focused test; commit: `7eb7140`; evidence: RED 14 failing tests against the legacy implementation, GREEN 15 tests in 1 suite, the sheet-mechanics anchor test green in both states, TypeScript with zero errors in the touched files and app lint with only the pre-existing unused-variable warning.
 
 T4 [pending] S3, S4, S5, S6, S7, S9, A2, A4, A5 — delegated — migrate the create and edit screens: the header through `ScreenHeader`, the fields through `TextField`, the difficulty selector as the quiet written control, the added questions on `Surface` rows, the AI action without emoji, the footer actions through `AppButton`; add focused tests.
 
@@ -66,7 +66,7 @@ T6 [pending] S1, S3, S4, S8 — inline — run the seam checks, perform the visu
 | --- | --- | --- |
 | 1 | pending | Feature document, Engram mirror, task list. |
 | 2 | `cf4452d` | Shared question form migrated to Mesa de ronda. |
-| 3 | pending | AI generation modal migrated to Mesa de ronda. |
+| 3 | `7eb7140` | AI generation modal migrated to Mesa de ronda. |
 | 4 | pending | Create and edit screens migrated to Mesa de ronda. |
 | 5 | `edd8db2` | Profile tab migrated to Mesa de ronda. |
 | 6 | pending | Seam verification, `DESIGN.md` update, phase close, tracker reconciliation. |
