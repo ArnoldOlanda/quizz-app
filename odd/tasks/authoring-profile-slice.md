@@ -52,11 +52,11 @@ T1 [pending] S1, S2 — inline — create this feature document, its Engram mirr
 
 T2 [pending] S3, S4, S6, S9, A1, A3 — delegated — migrate the shared question form: the fields through the `TextField` primitive with their labels and their zod messages, the correct-answer selector as quiet written controls that announce the selection, the submit through `AppButton`; add focused tests.
 
-T3 [pending] S3, S4, S5, S6, S7, S9, A2, A4, A5 — delegated — migrate the create and edit screens: the header through `ScreenHeader`, the fields through `TextField`, the difficulty selector as the quiet written control, the added questions on `Surface` rows, the AI action without emoji, the footer actions through `AppButton`; add focused tests.
+T3 [pending] S3, S4, S5, S6, S7, A5 — delegated — migrate the AI generation modal: the sheet surface, the header, the topic field, the count stepper, the difficulty selector, the loading skeleton and the results list; add focused tests.
 
-T4 [pending] S3, S4, S5, S6, S7, A5 — delegated — migrate the AI generation modal: the sheet surface, the header, the topic field, the count stepper, the difficulty selector, the loading skeleton and the results list; add focused tests.
+T4 [pending] S3, S4, S5, S6, S7, S9, A2, A4, A5 — delegated — migrate the create and edit screens: the header through `ScreenHeader`, the fields through `TextField`, the difficulty selector as the quiet written control, the added questions on `Surface` rows, the AI action without emoji, the footer actions through `AppButton`; add focused tests.
 
-T5 [pending] S3, S4, S6, S7, S10, A7 — inline — migrate the profile tab: the header through `ScreenHeader`, the identity block on a `Surface`, the avatar as a raised circle, the “Próximamente” card without a shadow and the sign-out through `AppButton`; add a focused test.
+T5 [done] S3, S4, S6, S7, S10, A7 — inline — migrated the profile tab: the header through `ScreenHeader` with the title “Perfil” and the user name as its subtitle, the identity block on a raised `Surface` with the initial in a square-cornered tile and the email beside it, the “Próximamente” card on a `Surface` without the legacy shadow, and the sign-out through `AppButton` in its `danger` variant; added a focused test; commit: `edd8db2`; evidence: RED 5 failing tests against the legacy implementation, GREEN 7 tests in 1 suite.
 
 T6 [pending] S1, S3, S4, S8 — inline — run the seam checks, perform the visual verification in the browser, update `app/DESIGN.md` with the migrated-screen state, close the phase and reconcile this tracker.
 
@@ -68,7 +68,7 @@ T6 [pending] S1, S3, S4, S8 — inline — run the seam checks, perform the visu
 | 2 | pending | Shared question form migrated to Mesa de ronda. |
 | 3 | pending | AI generation modal migrated to Mesa de ronda. |
 | 4 | pending | Create and edit screens migrated to Mesa de ronda. |
-| 5 | pending | Profile tab migrated to Mesa de ronda. |
+| 5 | `edd8db2` | Profile tab migrated to Mesa de ronda. |
 | 6 | pending | Seam verification, `DESIGN.md` update, phase close, tracker reconciliation. |
 
 ## Log
