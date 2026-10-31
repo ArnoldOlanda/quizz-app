@@ -13,9 +13,9 @@
  *   - radii limited to 8, 12 and 16
  *   - a single geometric grotesk with compact numerals (Space Grotesk)
  *
- * Scope: the app is dark-only in this phase and feature screens are migrated
- * in later phases. `legacyColors` below is the frozen pre-refactor palette
- * that still backs the not-yet-migrated screens through `@/constants/theme`.
+ * Scope: the app is dark-only in this phase and every screen runs on these
+ * semantic roles. The frozen pre-refactor palette that once backed the
+ * not-yet-migrated screens was removed with the last migration.
  */
 
 /**
@@ -138,54 +138,4 @@ export const fontWeights = {
   regular: '400',
   medium: '500',
   semibold: '600',
-} as const;
-
-/**
- * Frozen pre-refactor palette.
- *
- * The screens that have not been migrated yet still read their colors from
- * `@/constants/theme`, which re-exports this object as `Colors`. Keeping the
- * values here — instead of in the screen-facing module — keeps every literal
- * color inside the token module. This palette is deleted once the remaining
- * screens are migrated to the semantic roles above.
- */
-export const legacyColors = {
-  background: '#444444',
-  surface: '#3A3A3A',
-  surfaceMuted: '#2F2F2F',
-  border: '#555555',
-  borderStrong: '#666666',
-
-  text: '#EDEDED',
-  textMuted: '#A0A0A0',
-  textInverse: '#1A1A1A',
-
-  icon: '#A0A0A0',
-  iconActive: '#EDEDED',
-
-  primary: '#4DA3D9',
-  primaryPressed: '#3A8FBE',
-  onPrimary: '#FFFFFF',
-
-  accent: '#8B5CF6',
-  accentPressed: '#7C4DEF',
-  onAccent: '#FFFFFF',
-
-  tabActive: '#4DA3D9',
-  tabInactive: '#888888',
-  tabBarBorder: '#555555',
-
-  danger: '#F87171',
-  dangerBackground: '#3A2A2A',
-
-  success: '#34D399',
-  successBackground: '#1F3A2E',
-
-  warning: '#FBBF24',
-  warningBackground: '#3A3320',
-
-  info: '#4DA3D9',
-  infoBackground: '#1F2E3A',
-
-  overlay: 'rgba(0,0,0,0.6)',
 } as const;

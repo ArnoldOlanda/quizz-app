@@ -262,3 +262,23 @@ describe('design tokens — type scale', () => {
     });
   });
 });
+
+describe('design tokens — the frozen palette is gone', () => {
+  it('exposes no legacy compatibility palette', () => {
+    expect(tokens).not.toHaveProperty('legacyColors');
+  });
+
+  it('exposes only the semantic roles of the system', () => {
+    expect(Object.keys(tokens).sort()).toEqual(
+      [
+        'colors',
+        'fontFamilies',
+        'fontSizes',
+        'fontWeights',
+        'letterSpacings',
+        'radii',
+        'spacing',
+      ].sort()
+    );
+  });
+});
