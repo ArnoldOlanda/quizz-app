@@ -46,9 +46,9 @@ A7 — Assumption: phase five continues the branch `feat/visual-foundation`, as 
 
 ## Tasks
 
-T1 [ ] S1 — inline — this feature document, its Engram mirror and the visible task list, before the first source write.
+T1 [done] S1 — inline — this feature document, its Engram mirror and the visible task list, before the first source write; commit: `c2311b8`.
 
-T2 [ ] S2, S4, S6, S7, A1, A2, A3, A4 — inline — the shared primitives the auth screens need: a status note for a written failure and a written success, a password field with a named reveal control, the optional trailing node on `TextField`, the optional note and node description on `EmptyState`, and the authoring screens adopting the shared note; focused tests for each.
+T2 [done] S2, S4, S6, S7, A1, A2, A3, A4 — inline — the shared primitives the auth screens need: `StatusNote` (a written failure or success on its status surface), `PasswordField` (the shared field with a named "Mostrar" / "Ocultar" reveal control), the optional `trailing` node on `TextField` and the optional `note` node and node description on `EmptyState`, plus the authoring screens adopting the shared note; focused tests for each; commit: `31e259b`; evidence: 24 focused tests green in 4 suites, the authoring suites green at 35 tests after the note swap, app lint exit 0 with one pre-existing warning, and TypeScript with exactly the 20 pre-existing errors and zero in the touched files.
 
 T3 [ ] S3, S4, S5, S6, S7, S9, S10, A1, A5, A6 — delegated — the login and register screens migrated: the header through `ScreenHeader`, the fields through `TextField` and the shared password field, the API failure through the shared note, the action through `AppButton`, the links as written underlined text, and no emoji; focused tests.
 
@@ -64,8 +64,8 @@ T7 [ ] S1, S3, S4, S5, S6, S7, S8 — inline — the seam checks, the visual ver
 
 | Slice | Commits | Scope |
 | --- | --- | --- |
-| 1 | pending | Feature document, Engram mirror, task list. |
-| 2 | pending | Shared auth primitives. |
+| 1 | `c2311b8` | Feature document, Engram mirror, task list. |
+| 2 | `31e259b` | Shared auth primitives. |
 | 3 | pending | Login and register migrated. |
 | 4 | pending | Forgot-password and reset-password migrated. |
 | 5 | pending | The three status screens migrated. |
@@ -85,3 +85,5 @@ L4 — 2026-10-31: Phase-four state confirmed from Engram and from the repositor
 L5 — 2026-10-31: The seven auth screens share one shape: a title, a subtitle, a form and an action. Rather than repeating the structure seven times, the phase mounts the primitives that already exist (`ScreenHeader`, `TextField`, `AppButton`, `EmptyState`) and adds only what the auth screens genuinely need: a named password reveal control, a written failure note and a written success note.
 
 L6 — 2026-10-31: The password reveal control writes “Mostrar” / “Ocultar” instead of the legacy eye icon on login and the legacy “Ver” on register. The icon was a glyph-only control: its meaning was not written out, and the register copy disagreed with the login copy for the same action.
+
+L7 — 2026-10-31: The shared primitives landed in four additive steps, none of which changes an existing consumer: `TextField` gained an optional `trailing` node (the field only grows its right padding when the node is present), `EmptyState` gained an optional `note` node and accepts a node as its description, `StatusNote` writes a failure or a success on its status surface, and `PasswordField` owns the reveal control so the three screens that need it share one control. The authoring screens adopted `StatusNote` for their API failure instead of keeping a second inline dialect of the same band; their test ids and their colors are unchanged and their 35 tests stayed green.
