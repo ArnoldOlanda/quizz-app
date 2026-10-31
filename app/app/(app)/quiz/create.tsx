@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, Pressable, ScrollView, ActivityIndicator, Alert } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,15 +9,38 @@ import { Difficulty } from '@/types';
 import { getErrorMessage } from '@/lib';
 import { QuestionForm } from '@/components/question-form';
 import { AiGenerateModal } from '@/components/ai-generate-modal';
-import { Colors } from '@/constants/theme';
+import { AppButton } from '@/components/ui/app-button';
+import { DifficultySelector } from '@/components/ui/difficulty-selector';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { Surface } from '@/components/ui/surface';
+import { TextField } from '@/components/ui/text-field';
+import {
+  colors,
+  fontFamilies,
+  fontSizes,
+  fontWeights,
+  radii,
+  spacing,
+} from '@/constants/design-system';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const DIFFICULTY_OPTIONS = [
-  { value: Difficulty.EASY, label: 'Fácil' },
-  { value: Difficulty.MEDIUM, label: 'Media' },
-  { value: Difficulty.HARD, label: 'Difícil' },
-];
+/**
+ * Quiz authoring — create screen.
+ *
+ * The flow keeps its two steps and every rule it stated before: the quiz
+ * step collects the name and the difficulty, the questions step collects the
+ * questions and saves them. Only the presentation moves to the "Mesa de
+ * ronda" tokens: a compact header, the shared fields, the quiet written
+ * difficulty control, the added questions as rows on a surface and the
+ * actions through the shared button.
+ *
+ * The accent stays out of this screen: it is not live-round state.
+ *
+ * Direction contract: app/.impeccable/surfaces/app-app-layout-tsx.md
+ */
 
 export default function CreateQuizScreen() {
+  const insets = useSafeAreaInsets();
   const [step, setStep] = useState<'quiz' | 'questions'>('quiz');
   const [questions, setQuestions] = useState<CreateQuestionFormData[]>([]);
   const [quizId, setQuizId] = useState<string | null>(null);
@@ -83,112 +106,116 @@ export default function CreateQuizScreen() {
 
   if (step === 'quiz') {
     return (
-      <ScrollView style={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Crear Quiz</Text>
-          <Text style={styles.subtitle}>Información básica</Text>
-        </View>
+      <View style={styles.container}>
+        <ScreenHeader
+          testID="create-header"
+          title="Crear Quiz"
+          subtitle="Información básica"
+        />
 
-        <View style={styles.form}>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Nombre del quiz</Text>
-            <Controller
-              control={quizControl}
-              name="name"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <TextInput
-                  style={[styles.input, quizErrors.name && styles.inputError]}
-                  placeholder="Ej: Capitales del mundo"
-                  placeholderTextColor={Colors.textMuted}
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                />
-              )}
-            />
-            {quizErrors.name && <Text style={styles.error}>{quizErrors.name.message}</Text>}
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Dificultad</Text>
-            <Controller
-              control={quizControl}
-              name="difficulty"
-              render={({ field: { onChange, value } }) => (
-                <View style={styles.difficultyContainer}>
-                  {DIFFICULTY_OPTIONS.map((option) => (
-                    <Pressable
-                      key={option.value}
-                      style={[
-                        styles.difficultyButton,
-                        value === option.value && styles.difficultyButtonActive,
-                      ]}
-                      onPress={() => onChange(option.value)}
-                    >
-                      <Text
-                        style={[
-                          styles.difficultyButtonText,
-                          value === option.value && styles.difficultyButtonTextActive,
-                        ]}
-                      >
-                        {option.label}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              )}
-            />
-          </View>
-
-          {createQuizMutation.error && (
-            <Text style={styles.apiError}>
-              {getErrorMessage(createQuizMutation.error)}
-            </Text>
-          )}
-
-          <Pressable
-            style={[styles.button, createQuizMutation.isPending && styles.buttonDisabled]}
-            onPress={handleQuizSubmit(onQuizSubmit)}
-            disabled={createQuizMutation.isPending}
-          >
-            {createQuizMutation.isPending ? (
-              <ActivityIndicator color={Colors.onPrimary} />
-            ) : (
-              <Text style={styles.buttonText}>Continuar</Text>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={[
+            styles.content,
+            { paddingBottom: insets.bottom + spacing.xxl },
+          ]}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Controller
+            control={quizControl}
+            name="name"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <TextField
+                label="Nombre del quiz"
+                placeholder="Ej: Capitales del mundo"
+                value={value}
+                onBlur={onBlur}
+                onChangeText={onChange}
+                error={quizErrors.name?.message}
+              />
             )}
-          </Pressable>
-        </View>
-      </ScrollView>
+          />
+
+          <Controller
+            control={quizControl}
+            name="difficulty"
+            render={({ field: { onChange, value } }) => (
+              <DifficultySelector value={value} onChange={onChange} showReadout />
+            )}
+          />
+
+          {createQuizMutation.error ? (
+            <View style={styles.errorBand} testID="create-api-error">
+              <Text accessibilityRole="alert" style={styles.errorBandText}>
+                {getErrorMessage(createQuizMutation.error)}
+              </Text>
+            </View>
+          ) : null}
+
+          <AppButton
+            label="Continuar"
+            fullWidth
+            loading={createQuizMutation.isPending}
+            onPress={handleQuizSubmit(onQuizSubmit)}
+          />
+        </ScrollView>
+      </View>
     );
   }
 
   return (
-    <ScrollView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Agregar Preguntas</Text>
-        <Text style={styles.subtitle}>{questions.length} pregunta(s) agregada(s)</Text>
-      </View>
+    <View style={styles.container}>
+      <ScreenHeader
+        testID="create-header"
+        title="Agregar Preguntas"
+        subtitle={`${questions.length} pregunta(s) agregada(s)`}
+      />
 
-      <View style={styles.form}>
-        {questions.length > 0 && (
-          <View style={styles.questionsList}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: insets.bottom + spacing.xxl },
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
+        {questions.length > 0 ? (
+          <Surface style={styles.questionsSurface} testID="create-questions">
             {questions.map((q, index) => (
-              <View key={index} style={styles.questionPreview}>
-                <Text style={styles.questionPreviewText}>{index + 1}. {q.question}</Text>
-                <Pressable onPress={() => removeQuestion(index)}>
-                  <Text style={styles.removeButton}>Eliminar</Text>
+              <View
+                key={index}
+                style={[
+                  styles.questionRow,
+                  index < questions.length - 1
+                    ? styles.questionRowDivider
+                    : null,
+                ]}
+              >
+                <Text style={styles.questionText}>
+                  {index + 1}. {q.question}
+                </Text>
+
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Eliminar"
+                  accessibilityHint={`Elimina la pregunta ${index + 1}`}
+                  onPress={() => removeQuestion(index)}
+                  style={styles.removeButton}
+                >
+                  <Text style={styles.removeLabel}>Eliminar</Text>
                 </Pressable>
               </View>
             ))}
-          </View>
-        )}
+          </Surface>
+        ) : null}
 
-        <Pressable
-          style={styles.aiButton}
+        <AppButton
+          label="Generar con IA"
+          icon="sparkles"
+          variant="secondary"
+          fullWidth
           onPress={() => setAiModalVisible(true)}
-        >
-          <Text style={styles.aiButtonText}>✨ Generar con IA</Text>
-        </Pressable>
+        />
 
         <QuestionForm onAdd={handleAddQuestion} />
 
@@ -198,158 +225,81 @@ export default function CreateQuizScreen() {
           onAddQuestions={handleAddGeneratedQuestions}
         />
 
-        {createQuestionMutation.error && (
-          <Text style={styles.apiError}>
-            {getErrorMessage(createQuestionMutation.error)}
-          </Text>
-        )}
+        {createQuestionMutation.error ? (
+          <View style={styles.errorBand} testID="create-question-api-error">
+            <Text accessibilityRole="alert" style={styles.errorBandText}>
+              {getErrorMessage(createQuestionMutation.error)}
+            </Text>
+          </View>
+        ) : null}
 
-        <Pressable
-          style={[styles.button, createQuestionMutation.isPending && styles.buttonDisabled]}
+        <AppButton
+          label="Guardar quiz"
+          fullWidth
+          disabled={questions.length === 0}
+          loading={createQuestionMutation.isPending}
           onPress={handleSaveQuiz}
-          disabled={createQuestionMutation.isPending || questions.length === 0}
-        >
-          {createQuestionMutation.isPending ? (
-            <ActivityIndicator color={Colors.onPrimary} />
-          ) : (
-            <Text style={styles.buttonText}>Guardar quiz</Text>
-          )}
-        </Pressable>
-      </View>
-    </ScrollView>
+        />
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.canvas,
   },
-  header: {
-    padding: 20,
-    paddingTop: 60,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+  scroll: {
+    flex: 1,
   },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: Colors.text,
+  content: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    gap: spacing.xl,
   },
-  subtitle: {
-    fontSize: 14,
-    color: Colors.textMuted,
-    marginTop: 4,
+  errorBand: {
+    backgroundColor: colors.dangerSurface,
+    borderRadius: radii.sm,
+    padding: spacing.md,
   },
-  form: {
-    padding: 20,
-    gap: 16,
-  },
-  inputGroup: {
-    gap: 8,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.text,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 8,
-    padding: 16,
-    fontSize: 16,
-    backgroundColor: Colors.surface,
-  },
-  inputError: {
-    borderColor: Colors.danger,
-  },
-  error: {
-    fontSize: 12,
-    color: Colors.danger,
-    marginTop: 4,
-  },
-  apiError: {
-    fontSize: 14,
-    color: Colors.danger,
+  errorBandText: {
+    color: colors.danger,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.label,
     textAlign: 'center',
-    padding: 12,
-    backgroundColor: Colors.dangerBackground,
-    borderRadius: 8,
   },
-  difficultyContainer: {
+  questionsSurface: {
+    padding: 0,
+  },
+  questionRow: {
     flexDirection: 'row',
-    gap: 8,
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
   },
-  difficultyButton: {
+  questionRowDivider: {
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  questionText: {
     flex: 1,
-    padding: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    alignItems: 'center',
-  },
-  difficultyButtonActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
-  },
-  difficultyButtonText: {
-    fontSize: 14,
-    color: Colors.textMuted,
-    fontWeight: '600',
-  },
-  difficultyButtonTextActive: {
-    color: Colors.onPrimary,
-  },
-  button: {
-    backgroundColor: Colors.primary,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  buttonDisabled: {
-    opacity: 0.6,
-  },
-  buttonText: {
-    color: Colors.onPrimary,
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  questionsList: {
-    gap: 8,
-    marginBottom: 16,
-  },
-  questionPreview: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 12,
-    backgroundColor: Colors.surface,
-    borderRadius: 8,
-  },
-  questionPreviewText: {
-    flex: 1,
-    fontSize: 14,
-    color: Colors.text,
-    marginRight: 8,
+    color: colors.text,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.label,
   },
   removeButton: {
-    color: Colors.danger,
-    fontSize: 13,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
   },
-  aiButton: {
-    backgroundColor: Colors.infoBackground,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.primary,
-    borderStyle: 'dashed',
-  },
-  aiButtonText: {
-    color: Colors.primary,
-    fontSize: 16,
-    fontWeight: '600',
+  removeLabel: {
+    color: colors.danger,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.label,
   },
 });
