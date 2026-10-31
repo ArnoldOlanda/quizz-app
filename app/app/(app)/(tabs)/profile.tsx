@@ -1,36 +1,65 @@
-import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { useAuthStore } from '@/stores/auth.store';
-import { Colors } from '@/constants/theme';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { useAuthStore } from '@/stores/auth.store';
+import {
+  colors,
+  fontFamilies,
+  fontSizes,
+  fontWeights,
+  radii,
+  spacing,
+} from '@/constants/design-system';
+import { AppButton } from '@/components/ui/app-button';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { Surface } from '@/components/ui/surface';
+
+/**
+ * Profile tab of the "Mesa de ronda" direction.
+ *
+ * The screen is a quiet account sheet: the identity first, the features that
+ * are not here yet in the middle, and the way out at the bottom. Depth comes
+ * from a lightness step, never from a resting shadow, and the amber accent
+ * stays out of it: the accent belongs to the live round.
+ */
 export default function ProfileScreen() {
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
 
+  const name = user?.name ?? 'Usuario';
+  const email = user?.email ?? '';
+  const initial = user?.name?.charAt(0).toUpperCase() ?? '?';
+
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>
-            {user?.name?.charAt(0).toUpperCase() ?? '?'}
-          </Text>
-        </View>
-        <Text style={styles.name}>{user?.name ?? 'Usuario'}</Text>
-        <Text style={styles.email}>{user?.email ?? ''}</Text>
-      </View>
+      <ScreenHeader title="Perfil" subtitle={name} />
 
       <View style={styles.content}>
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Próximamente</Text>
-          <Text style={styles.cardText}>
+        <Surface tone="raised" style={styles.identity}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{initial}</Text>
+          </View>
+
+          <Text style={styles.email}>{email}</Text>
+        </Surface>
+
+        <Surface style={styles.upcoming}>
+          <Text style={styles.upcomingTitle}>Próximamente</Text>
+
+          <Text style={styles.upcomingText}>
             Historial de partidas, estadísticas, configuración y más.
           </Text>
-        </View>
+        </Surface>
       </View>
 
       <View style={styles.footer}>
-        <Pressable style={styles.logoutButton} onPress={logout}>
-          <Text style={styles.logoutButtonText}>Cerrar sesión</Text>
-        </Pressable>
+        <AppButton
+          label="Cerrar sesión"
+          variant="danger"
+          fullWidth
+          onPress={() => {
+            void logout();
+          }}
+        />
       </View>
     </View>
   );
@@ -39,83 +68,59 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
-  },
-  header: {
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 80,
-    paddingBottom: 24,
-    backgroundColor: Colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: Colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 12,
-  },
-  avatarText: {
-    color: Colors.onPrimary,
-    fontSize: 32,
-    fontWeight: 'bold',
-  },
-  name: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: Colors.text,
-  },
-  email: {
-    fontSize: 14,
-    color: Colors.textMuted,
-    marginTop: 4,
+    backgroundColor: colors.canvas,
   },
   content: {
     flex: 1,
-    padding: 16,
+    gap: spacing.lg,
+    padding: spacing.lg,
   },
-  card: {
-    backgroundColor: Colors.surface,
-    padding: 20,
-    borderRadius: 12,
+  identity: {
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 2,
+    flexDirection: 'row',
+    gap: spacing.md,
   },
-  cardTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: Colors.text,
-    marginBottom: 8,
+  avatar: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    height: 56,
+    justifyContent: 'center',
+    width: 56,
   },
-  cardText: {
-    fontSize: 14,
-    color: Colors.textMuted,
-    textAlign: 'center',
+  avatarText: {
+    color: colors.text,
+    fontFamily: fontFamilies.semibold,
+    fontSize: fontSizes.heading,
+    fontWeight: fontWeights.semibold,
+  },
+  email: {
+    color: colors.textMuted,
+    flexShrink: 1,
+    fontFamily: fontFamilies.regular,
+    fontSize: fontSizes.body,
+    fontWeight: fontWeights.regular,
+  },
+  upcoming: {
+    gap: spacing.sm,
+  },
+  upcomingTitle: {
+    color: colors.text,
+    fontFamily: fontFamilies.semibold,
+    fontSize: fontSizes.heading,
+    fontWeight: fontWeights.semibold,
+  },
+  upcomingText: {
+    color: colors.textMuted,
+    fontFamily: fontFamilies.regular,
+    fontSize: fontSizes.body,
+    fontWeight: fontWeights.regular,
   },
   footer: {
-    padding: 20,
+    borderTopColor: colors.border,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
-  },
-  logoutButton: {
-    backgroundColor: Colors.dangerBackground,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.danger,
-  },
-  logoutButtonText: {
-    color: Colors.danger,
-    fontSize: 16,
-    fontWeight: '600',
+    padding: spacing.lg,
   },
 });
