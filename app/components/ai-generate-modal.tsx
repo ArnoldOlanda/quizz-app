@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  TextInput,
   Pressable,
   Animated,
   Easing,
@@ -20,7 +19,17 @@ import {
 import { useGenerateQuestions } from '@/hooks/use-ai';
 import { Difficulty } from '@/types';
 import type { CreateQuestionFormData } from '@/schemas/quiz';
-import { Colors } from '@/constants/theme';
+import {
+  colors,
+  fontFamilies,
+  fontSizes,
+  fontWeights,
+  radii,
+  spacing,
+} from '@/constants/design-system';
+
+import { AppButton } from './ui/app-button';
+import { TextField } from './ui/text-field';
 
 interface AiGenerateModalProps {
   visible: boolean;
@@ -39,8 +48,22 @@ const DIFFICULTY_OPTIONS = [
 const FORM_SNAP_POINTS = ['60%'];
 const RESULTS_SNAP_POINTS = ['90%'];
 
+const MIN_QUESTIONS = 1;
+const MAX_QUESTIONS = 20;
+
 type ModalView = 'form' | 'generating' | 'results';
 
+/**
+ * AI generation sheet for the authoring flow.
+ *
+ * The sheet keeps its three views, its detents and its copy; only the
+ * presentation moves to the "Mesa de ronda" tokens. The topic travels through
+ * the shared `TextField`, the actions through the shared `AppButton`, and
+ * every state — the selected difficulty, the correct option, a failed
+ * generation — is written out instead of being carried by color alone.
+ *
+ * Direction contract: app/.impeccable/surfaces/app-app-layout-tsx.md
+ */
 export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerateModalProps) {
   const [topic, setTopic] = useState('');
   const [count, setCount] = useState(5);
@@ -149,7 +172,7 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
       handleIndicatorStyle={styles.handleIndicator}
       topInset={20}
     >
-<BottomSheetView style={styles.content}>
+      <BottomSheetView style={styles.content}>
         <View style={styles.header}>
           <View style={styles.headerText}>
             <Text style={styles.title}>Generar con IA</Text>
@@ -171,39 +194,43 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
               pressed && styles.closeButtonPressed,
             ]}
           >
-            <Ionicons name="close" size={22} color={Colors.text} />
+            <Ionicons name="close" size={18} color={colors.textMuted} />
           </Pressable>
         </View>
 
         {view === 'form' && (
           <View style={styles.body}>
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Tema</Text>
-              <TextInput
-                style={[styles.input, localError && styles.inputError]}
+              <TextField
+                label="Tema"
                 placeholder="Ej: Capitales del mundo, Física cuántica..."
-                placeholderTextColor={Colors.textMuted}
                 value={topic}
+                error={localError ?? undefined}
                 onChangeText={(text) => {
                   setTopic(text);
                   if (localError) setLocalError(null);
                 }}
               />
-              {localError && <Text style={styles.fieldError}>{localError}</Text>}
             </View>
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Cantidad de preguntas</Text>
               <View style={styles.countContainer}>
                 <Pressable
-                  style={[styles.countButton, count <= 1 && styles.countButtonDisabled]}
-                  onPress={() => setCount(Math.max(1, count - 1))}
-                  disabled={count <= 1}
+                  accessibilityRole="button"
+                  accessibilityLabel="Menos preguntas"
+                  accessibilityState={{ disabled: count <= MIN_QUESTIONS }}
+                  style={[
+                    styles.countButton,
+                    count <= MIN_QUESTIONS && styles.countButtonDisabled,
+                  ]}
+                  onPress={() => setCount(Math.max(MIN_QUESTIONS, count - 1))}
+                  disabled={count <= MIN_QUESTIONS}
                 >
                   <Text
                     style={[
                       styles.countButtonText,
-                      count <= 1 && styles.countButtonTextDisabled,
+                      count <= MIN_QUESTIONS && styles.countButtonTextDisabled,
                     ]}
                   >
                     -
@@ -211,14 +238,20 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
                 </Pressable>
                 <Text style={styles.countValue}>{count}</Text>
                 <Pressable
-                  style={[styles.countButton, count >= 20 && styles.countButtonDisabled]}
-                  onPress={() => setCount(Math.min(20, count + 1))}
-                  disabled={count >= 20}
+                  accessibilityRole="button"
+                  accessibilityLabel="Más preguntas"
+                  accessibilityState={{ disabled: count >= MAX_QUESTIONS }}
+                  style={[
+                    styles.countButton,
+                    count >= MAX_QUESTIONS && styles.countButtonDisabled,
+                  ]}
+                  onPress={() => setCount(Math.min(MAX_QUESTIONS, count + 1))}
+                  disabled={count >= MAX_QUESTIONS}
                 >
                   <Text
                     style={[
                       styles.countButtonText,
-                      count >= 20 && styles.countButtonTextDisabled,
+                      count >= MAX_QUESTIONS && styles.countButtonTextDisabled,
                     ]}
                   >
                     +
@@ -235,13 +268,19 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
                   return (
                     <Pressable
                       key={option.value}
-                      style={[styles.difficultyButton, isActive && styles.difficultyButtonActive]}
+                      accessibilityRole="button"
+                      accessibilityLabel={option.label}
+                      accessibilityState={{ selected: isActive }}
+                      style={[
+                        styles.difficultyOption,
+                        isActive && styles.difficultyOptionActive,
+                      ]}
                       onPress={() => setDifficulty(option.value)}
                     >
                       <Text
                         style={[
-                          styles.difficultyButtonText,
-                          isActive && styles.difficultyButtonTextActive,
+                          styles.difficultyOptionText,
+                          isActive && styles.difficultyOptionTextActive,
                         ]}
                       >
                         {option.label}
@@ -252,12 +291,18 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
               </View>
             </View>
 
-            <Pressable style={styles.generateButton} onPress={handleGenerate}>
-              <Text style={styles.generateButtonText}>✨ Generar</Text>
-            </Pressable>
+            <AppButton
+              label="Generar"
+              icon="sparkles"
+              fullWidth
+              onPress={handleGenerate}
+              style={styles.generateButton}
+            />
 
             {mutationErrorMessage && (
-              <Text style={styles.apiError}>{mutationErrorMessage}</Text>
+              <Text accessibilityRole="alert" style={styles.apiError}>
+                {mutationErrorMessage}
+              </Text>
             )}
           </View>
         )}
@@ -266,7 +311,9 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
           <View style={styles.generatingBody}>
             <SkeletonLoader count={count} />
             {mutationErrorMessage && (
-              <Text style={styles.apiError}>{mutationErrorMessage}</Text>
+              <Text accessibilityRole="alert" style={styles.apiError}>
+                {mutationErrorMessage}
+              </Text>
             )}
           </View>
         )}
@@ -287,37 +334,48 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
                   <Text style={styles.questionNumber}>#{index + 1}</Text>
                   <Text style={styles.questionText}>{q.question}</Text>
                   <View style={styles.optionsList}>
-                    <Text
-                      style={[styles.optionText, q.answer === 'A' && styles.correctOption]}
-                    >
-                      A) {q.optionA}
-                    </Text>
-                    <Text
-                      style={[styles.optionText, q.answer === 'B' && styles.correctOption]}
-                    >
-                      B) {q.optionB}
-                    </Text>
-                    <Text
-                      style={[styles.optionText, q.answer === 'C' && styles.correctOption]}
-                    >
-                      C) {q.optionC}
-                    </Text>
-                    <Text
-                      style={[styles.optionText, q.answer === 'D' && styles.correctOption]}
-                    >
-                      D) {q.optionD}
-                    </Text>
+                    {(
+                      [
+                        ['A', q.optionA],
+                        ['B', q.optionB],
+                        ['C', q.optionC],
+                        ['D', q.optionD],
+                      ] as const
+                    ).map(([letter, text]) => {
+                      const isCorrect = q.answer === letter;
+                      return (
+                        <View
+                          key={letter}
+                          style={[
+                            styles.optionRow,
+                            isCorrect && styles.optionRowCorrect,
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.optionText,
+                              isCorrect && styles.correctOption,
+                            ]}
+                          >
+                            {`${letter}) ${text}`}
+                          </Text>
+                          {isCorrect ? (
+                            <Text style={styles.correctSign}>Correcta</Text>
+                          ) : null}
+                        </View>
+                      );
+                    })}
                   </View>
                 </View>
               ))}
             </ScrollView>
 
             <View style={styles.footer}>
-              <Pressable style={styles.addButton} onPress={handleAddAll}>
-                <Text style={styles.addButtonText}>
-                  Agregar {generatedQuestions.length} pregunta(s)
-                </Text>
-              </Pressable>
+              <AppButton
+                label={`Agregar ${generatedQuestions.length} pregunta(s)`}
+                fullWidth
+                onPress={handleAddAll}
+              />
             </View>
           </>
         )}
@@ -358,7 +416,7 @@ function SkeletonLoader({ count }: SkeletonLoaderProps) {
   return (
     <View style={styles.skeletonSection}>
       <Text style={styles.skeletonHeader}>
-        ✨ Generando {count} pregunta(s) con IA...
+        {`Generando ${count} pregunta(s) con IA…`}
       </Text>
       {Array.from({ length: cardCount }).map((_, i) => (
         <Animated.View
@@ -379,12 +437,12 @@ function SkeletonLoader({ count }: SkeletonLoaderProps) {
 
 const styles = StyleSheet.create({
   sheetBackground: {
-    backgroundColor: Colors.surface,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radii.lg,
+    borderTopRightRadius: radii.lg,
   },
   handleIndicator: {
-    backgroundColor: Colors.borderStrong,
+    backgroundColor: colors.borderStrong,
     width: 40,
   },
   content: {
@@ -397,97 +455,85 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 4,
-    paddingBottom: 14,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: colors.border,
     flexShrink: 0,
   },
   questionsScroll: {
     flex: 1,
   },
   questionsScrollContent: {
-    gap: 12,
-    paddingHorizontal: 20,
-    paddingBottom: 12,
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.md,
   },
   footer: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 20,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
   },
   headerText: {
     flex: 1,
-    paddingRight: 12,
+    paddingRight: spacing.md,
   },
   title: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: Colors.text,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.heading,
+    color: colors.text,
   },
   subtitle: {
-    fontSize: 13,
-    color: Colors.textMuted,
-    marginTop: 4,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.caption,
+    color: colors.textMuted,
+    marginTop: spacing.xs,
   },
   closeButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: spacing.xxxl,
+    height: spacing.xxxl,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.surfaceMuted,
   },
   closeButtonPressed: {
     opacity: 0.7,
   },
   body: {
-    padding: 20,
-    paddingBottom: 40,
+    padding: spacing.lg,
+    paddingBottom: spacing.xxxl,
   },
   generatingBody: {
     flex: 1,
-    padding: 20,
+    padding: spacing.lg,
     justifyContent: 'center',
   },
   inputGroup: {
-    gap: 8,
-    marginBottom: 16,
+    gap: spacing.sm,
+    marginBottom: spacing.lg,
   },
   label: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.text,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 8,
-    padding: 16,
-    fontSize: 16,
-    backgroundColor: Colors.background,
-  },
-  inputError: {
-    borderColor: Colors.danger,
-  },
-  fieldError: {
-    fontSize: 12,
-    color: Colors.danger,
-    marginTop: 4,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.label,
+    color: colors.textMuted,
   },
   countContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
+    gap: spacing.lg,
   },
   countButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: Colors.primary,
+    width: spacing.xxxl,
+    height: spacing.xxxl,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceRaised,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -495,138 +541,144 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   countButtonText: {
-    fontSize: 24,
-    color: Colors.onPrimary,
-    fontWeight: '600',
-    lineHeight: 28,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.heading,
+    color: colors.text,
+    lineHeight: fontSizes.heading + spacing.xs,
   },
   countButtonTextDisabled: {
-    color: Colors.onPrimary,
+    color: colors.textSubtle,
   },
   countValue: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: Colors.text,
-    minWidth: 40,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.heading,
+    color: colors.text,
+    minWidth: spacing.xxl,
     textAlign: 'center',
   },
   difficultyContainer: {
     flexDirection: 'row',
-    gap: 8,
+    gap: spacing.sm,
   },
-  difficultyButton: {
+  difficultyOption: {
     flex: 1,
-    padding: 12,
-    borderRadius: 8,
+    minHeight: spacing.xxxl,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radii.sm,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  difficultyButtonActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+  difficultyOptionActive: {
+    borderColor: colors.borderStrong,
   },
-  difficultyButtonText: {
-    fontSize: 14,
-    color: Colors.textMuted,
-    fontWeight: '600',
+  difficultyOptionText: {
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.label,
+    color: colors.textMuted,
   },
-  difficultyButtonTextActive: {
-    color: Colors.onPrimary,
+  difficultyOptionTextActive: {
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    color: colors.text,
   },
   generateButton: {
-    backgroundColor: Colors.primary,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  generateButtonText: {
-    color: Colors.onPrimary,
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  buttonDisabled: {
-    opacity: 0.6,
+    marginBottom: spacing.lg,
   },
   apiError: {
-    fontSize: 14,
-    color: Colors.danger,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.label,
+    color: colors.danger,
     textAlign: 'center',
-    padding: 12,
-    backgroundColor: Colors.dangerBackground,
-    borderRadius: 8,
-    marginBottom: 16,
-  },
-  resultSection: {
-    gap: 12,
+    padding: spacing.md,
+    backgroundColor: colors.dangerSurface,
+    borderRadius: radii.sm,
+    marginBottom: spacing.lg,
   },
   resultTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.success,
-    marginBottom: 4,
+    fontFamily: fontFamilies.semibold,
+    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.label,
+    color: colors.text,
+    marginBottom: spacing.xs,
   },
   questionCard: {
-    backgroundColor: Colors.background,
-    borderRadius: 8,
-    padding: 12,
-    gap: 8,
+    backgroundColor: colors.surfaceRaised,
+    borderRadius: radii.md,
+    padding: spacing.md,
+    gap: spacing.sm,
   },
   questionNumber: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: Colors.primary,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.caption,
+    color: colors.textSubtle,
   },
   questionText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.text,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.label,
+    color: colors.text,
   },
   optionsList: {
-    gap: 4,
+    gap: spacing.xs,
+  },
+  optionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radii.sm,
+  },
+  optionRowCorrect: {
+    backgroundColor: colors.successSurface,
   },
   optionText: {
-    fontSize: 13,
-    color: Colors.text,
+    flex: 1,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.label,
+    color: colors.text,
   },
   correctOption: {
-    color: Colors.success,
-    fontWeight: '700',
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
   },
-  addButton: {
-    backgroundColor: Colors.success,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  addButtonText: {
-    color: Colors.onPrimary,
-    fontSize: 16,
-    fontWeight: '600',
+  correctSign: {
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.caption,
+    color: colors.success,
   },
   skeletonSection: {
-    gap: 12,
-    marginTop: 4,
+    gap: spacing.md,
+    marginTop: spacing.xs,
   },
   skeletonHeader: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.textMuted,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.label,
+    color: colors.textMuted,
     textAlign: 'center',
-    marginBottom: 4,
+    marginBottom: spacing.xs,
   },
   skeletonCard: {
-    backgroundColor: Colors.background,
-    borderRadius: 8,
-    padding: 12,
-    gap: 8,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    backgroundColor: colors.surfaceRaised,
+    borderRadius: radii.md,
+    padding: spacing.md,
+    gap: spacing.sm,
   },
   skeletonLine: {
-    backgroundColor: Colors.surfaceMuted,
-    borderRadius: 4,
+    backgroundColor: colors.border,
+    borderRadius: radii.sm,
   },
   skeletonNumber: {
     width: 40,
@@ -635,7 +687,7 @@ const styles = StyleSheet.create({
   skeletonTitle: {
     width: '85%',
     height: 14,
-    marginBottom: 4,
+    marginBottom: spacing.xs,
   },
   skeletonOption: {
     width: '60%',
