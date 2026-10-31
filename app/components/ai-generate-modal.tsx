@@ -29,6 +29,7 @@ import {
 } from '@/constants/design-system';
 
 import { AppButton } from './ui/app-button';
+import { DifficultySelector } from './ui/difficulty-selector';
 import { TextField } from './ui/text-field';
 
 interface AiGenerateModalProps {
@@ -37,11 +38,6 @@ interface AiGenerateModalProps {
   onAddQuestions: (questions: CreateQuestionFormData[]) => void;
 }
 
-const DIFFICULTY_OPTIONS = [
-  { value: Difficulty.EASY, label: 'Fácil' },
-  { value: Difficulty.MEDIUM, label: 'Media' },
-  { value: Difficulty.HARD, label: 'Difícil' },
-];
 
 // Stable identities: recreating the array on every render makes the sheet
 // re-evaluate its detents for no reason.
@@ -260,36 +256,7 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
               </View>
             </View>
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Dificultad</Text>
-              <View style={styles.difficultyContainer}>
-                {DIFFICULTY_OPTIONS.map((option) => {
-                  const isActive = difficulty === option.value;
-                  return (
-                    <Pressable
-                      key={option.value}
-                      accessibilityRole="button"
-                      accessibilityLabel={option.label}
-                      accessibilityState={{ selected: isActive }}
-                      style={[
-                        styles.difficultyOption,
-                        isActive && styles.difficultyOptionActive,
-                      ]}
-                      onPress={() => setDifficulty(option.value)}
-                    >
-                      <Text
-                        style={[
-                          styles.difficultyOptionText,
-                          isActive && styles.difficultyOptionTextActive,
-                        ]}
-                      >
-                        {option.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
+            <DifficultySelector value={difficulty} onChange={setDifficulty} />
 
             <AppButton
               label="Generar"
@@ -557,35 +524,6 @@ const styles = StyleSheet.create({
     color: colors.text,
     minWidth: spacing.xxl,
     textAlign: 'center',
-  },
-  difficultyContainer: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  difficultyOption: {
-    flex: 1,
-    minHeight: spacing.xxxl,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  difficultyOptionActive: {
-    borderColor: colors.borderStrong,
-  },
-  difficultyOptionText: {
-    fontFamily: fontFamilies.medium,
-    fontWeight: fontWeights.medium,
-    fontSize: fontSizes.label,
-    color: colors.textMuted,
-  },
-  difficultyOptionTextActive: {
-    fontFamily: fontFamilies.semibold,
-    fontWeight: fontWeights.semibold,
-    color: colors.text,
   },
   generateButton: {
     marginBottom: spacing.lg,

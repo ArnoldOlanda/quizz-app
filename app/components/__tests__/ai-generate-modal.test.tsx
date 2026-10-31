@@ -436,7 +436,9 @@ describe('AiGenerateModal', () => {
 
     const selectedStyle = styleOf(media);
     expect(selectedStyle.borderColor).toBe(colors.borderStrong);
-    expect(selectedStyle.backgroundColor).toBeUndefined();
+    // The option keeps the neutral surface of the sheet. A selection is never
+    // marked by a status color: green is for outcomes, not for choices.
+    expect(selectedStyle.backgroundColor).toBe(colors.surface);
 
     fireEvent.press(facil);
     expect(
