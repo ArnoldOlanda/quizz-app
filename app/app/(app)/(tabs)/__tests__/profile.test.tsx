@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import ProfileScreen from '../profile';
@@ -38,6 +38,7 @@ const USER: User = {
   isSocialLogin: false,
   socialProvider: null,
   createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
 type RenderedNode = {
@@ -60,8 +61,8 @@ function walk(node: RenderedNode, visit: (node: NonNullable<RenderedNode>) => vo
   walk(node.children as RenderedNode, visit);
 }
 
-function flattenStyle(node: NonNullable<RenderedNode>) {
-  return StyleSheet.flatten(node.props?.style) ?? {};
+function flattenStyle(node: NonNullable<RenderedNode>): ViewStyle {
+  return (StyleSheet.flatten(node.props?.style) ?? {}) as ViewStyle;
 }
 
 function collectBackgrounds(tree: unknown): string[] {
