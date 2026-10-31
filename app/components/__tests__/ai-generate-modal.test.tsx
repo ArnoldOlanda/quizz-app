@@ -3,7 +3,7 @@ import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import type { ReactTestInstance } from 'react-test-renderer';
 
 import { AiGenerateModal } from '../ai-generate-modal';
-import { colors, legacyColors, radii } from '@/constants/design-system';
+import { colors, radii } from '@/constants/design-system';
 import type { CreateQuestionFormData } from '@/schemas/quiz';
 import { AnswerOption } from '@/types';
 
@@ -475,7 +475,7 @@ describe('AiGenerateModal', () => {
     expect(screen.getByText(/Generando 5 pregunta\(s\) con IA/)).toBeTruthy();
   });
 
-  it('carries no emoji and no legacy palette', () => {
+  it('carries no emoji and no accent', () => {
     renderModal();
 
     const strings = collectStrings(screen.toJSON());
@@ -484,12 +484,9 @@ describe('AiGenerateModal', () => {
 
     const styles = collectStyles(screen.toJSON());
     const forbidden = [
-      legacyColors.primary,
-      legacyColors.accent,
-      legacyColors.surface,
-      legacyColors.background,
-      legacyColors.text,
-      legacyColors.borderStrong,
+      colors.accent,
+      colors.accentPressed,
+      colors.accentSurface,
     ];
 
     const offenders = styles.filter((style) =>

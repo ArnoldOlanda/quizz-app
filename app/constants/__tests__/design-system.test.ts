@@ -1,5 +1,4 @@
 import * as tokens from '../design-system';
-import { Colors } from '../theme';
 
 type Rgb = { r: number; g: number; b: number };
 
@@ -76,37 +75,6 @@ function saturation(hex: string): number {
 
   return (max - min) / max;
 }
-
-const LEGACY_COLOR_VALUES = {
-  background: '#444444',
-  surface: '#3A3A3A',
-  surfaceMuted: '#2F2F2F',
-  border: '#555555',
-  borderStrong: '#666666',
-  text: '#EDEDED',
-  textMuted: '#A0A0A0',
-  textInverse: '#1A1A1A',
-  icon: '#A0A0A0',
-  iconActive: '#EDEDED',
-  primary: '#4DA3D9',
-  primaryPressed: '#3A8FBE',
-  onPrimary: '#FFFFFF',
-  accent: '#8B5CF6',
-  accentPressed: '#7C4DEF',
-  onAccent: '#FFFFFF',
-  tabActive: '#4DA3D9',
-  tabInactive: '#888888',
-  tabBarBorder: '#555555',
-  danger: '#F87171',
-  dangerBackground: '#3A2A2A',
-  success: '#34D399',
-  successBackground: '#1F3A2E',
-  warning: '#FBBF24',
-  warningBackground: '#3A3320',
-  info: '#4DA3D9',
-  infoBackground: '#1F2E3A',
-  overlay: 'rgba(0,0,0,0.6)',
-} as const;
 
 const NEUTRAL_ROLES = [
   'canvas',
@@ -292,19 +260,5 @@ describe('design tokens — type scale', () => {
       medium: '500',
       semibold: '600',
     });
-  });
-});
-
-describe('design tokens — legacy compatibility surface', () => {
-  it('keeps the legacy Colors export available with its original keys', () => {
-    expect(Object.keys(Colors)).toEqual(Object.keys(LEGACY_COLOR_VALUES));
-  });
-
-  it('keeps every legacy value byte-identical to the pre-refactor palette', () => {
-    expect(Colors).toEqual(LEGACY_COLOR_VALUES);
-  });
-
-  it('serves the legacy export from the token module', () => {
-    expect(Colors).toBe(tokens.legacyColors);
   });
 });

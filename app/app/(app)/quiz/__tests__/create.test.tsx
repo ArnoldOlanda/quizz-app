@@ -7,7 +7,7 @@ import type { ReactTestInstance } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import CreateQuizScreen from '../create';
-import { colors, legacyColors } from '@/constants/design-system';
+import { colors } from '@/constants/design-system';
 import { AnswerOption, Difficulty } from '@/types';
 
 /**
@@ -254,7 +254,8 @@ describe('CreateQuizScreen', () => {
     const selectedStyle = styleOf(media);
 
     expect(selectedStyle.borderColor).toBe(colors.borderStrong);
-    expect(selectedStyle.backgroundColor).not.toBe(legacyColors.primary);
+    expect(selectedStyle.backgroundColor).toBe(colors.surface);
+    expect(selectedStyle.backgroundColor).not.toBe(colors.accent);
     expect(selectedStyle.backgroundColor).not.toBe(colors.primary);
 
     fireEvent.press(facil);
