@@ -1,16 +1,32 @@
 import { useEffect } from 'react';
-import { View, Text, StyleSheet, TextInput, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createQuestionSchema, type CreateQuestionFormData } from '@/schemas/quiz';
 import { AnswerOption } from '@/types';
-import { Colors } from '@/constants/theme';
+import { AppButton } from '@/components/ui/app-button';
+import { TextField } from '@/components/ui/text-field';
+import {
+  colors,
+  fontFamilies,
+  fontSizes,
+  fontWeights,
+  radii,
+  spacing,
+} from '@/constants/design-system';
 
 interface QuestionFormProps {
   onAdd: (question: CreateQuestionFormData) => void;
   onUpdate?: (question: CreateQuestionFormData) => void;
   initialData?: CreateQuestionFormData | null;
 }
+
+const ANSWER_OPTIONS = [
+  AnswerOption.A,
+  AnswerOption.B,
+  AnswerOption.C,
+  AnswerOption.D,
+] as const;
 
 export function QuestionForm({ onAdd, onUpdate, initialData }: QuestionFormProps) {
   const {
@@ -56,208 +72,194 @@ export function QuestionForm({ onAdd, onUpdate, initialData }: QuestionFormProps
 
   return (
     <View style={styles.container}>
-      <View style={styles.inputGroup}>
-        <Text style={styles.label}>Pregunta</Text>
-        <Controller
-          control={control}
-          name="question"
-          render={({ field: { onChange, onBlur, value } }) => (
-            <TextInput
-              style={[styles.input, errors.question && styles.inputError]}
-              placeholder="Escribe la pregunta"
-              placeholderTextColor={Colors.textMuted}
-              onBlur={onBlur}
-              onChangeText={onChange}
-              value={value}
-              multiline
-            />
-          )}
-        />
-        {errors.question && <Text style={styles.error}>{errors.question.message}</Text>}
-      </View>
+      <Controller
+        control={control}
+        name="question"
+        render={({ field: { onChange, onBlur, value } }) => (
+          <TextField
+            label="Pregunta"
+            placeholder="Escribe la pregunta"
+            value={value}
+            onBlur={onBlur}
+            onChangeText={onChange}
+            error={errors.question?.message}
+            multiline
+          />
+        )}
+      />
 
-      <View style={styles.inputGroup}>
-        <Text style={styles.label}>Opción A</Text>
-        <Controller
-          control={control}
-          name="optionA"
-          render={({ field: { onChange, onBlur, value } }) => (
-            <TextInput
-              style={[styles.input, errors.optionA && styles.inputError]}
-              placeholder="Opción A"
-              placeholderTextColor={Colors.textMuted}
-              onBlur={onBlur}
-              onChangeText={onChange}
-              value={value}
-            />
-          )}
-        />
-        {errors.optionA && <Text style={styles.error}>{errors.optionA.message}</Text>}
-      </View>
+      <Controller
+        control={control}
+        name="optionA"
+        render={({ field: { onChange, onBlur, value } }) => (
+          <TextField
+            label="Opción A"
+            placeholder="Opción A"
+            value={value}
+            onBlur={onBlur}
+            onChangeText={onChange}
+            error={errors.optionA?.message}
+          />
+        )}
+      />
 
-      <View style={styles.inputGroup}>
-        <Text style={styles.label}>Opción B</Text>
-        <Controller
-          control={control}
-          name="optionB"
-          render={({ field: { onChange, onBlur, value } }) => (
-            <TextInput
-              style={[styles.input, errors.optionB && styles.inputError]}
-              placeholder="Opción B"
-              placeholderTextColor={Colors.textMuted}
-              onBlur={onBlur}
-              onChangeText={onChange}
-              value={value}
-            />
-          )}
-        />
-        {errors.optionB && <Text style={styles.error}>{errors.optionB.message}</Text>}
-      </View>
+      <Controller
+        control={control}
+        name="optionB"
+        render={({ field: { onChange, onBlur, value } }) => (
+          <TextField
+            label="Opción B"
+            placeholder="Opción B"
+            value={value}
+            onBlur={onBlur}
+            onChangeText={onChange}
+            error={errors.optionB?.message}
+          />
+        )}
+      />
 
-      <View style={styles.inputGroup}>
-        <Text style={styles.label}>Opción C</Text>
-        <Controller
-          control={control}
-          name="optionC"
-          render={({ field: { onChange, onBlur, value } }) => (
-            <TextInput
-              style={[styles.input, errors.optionC && styles.inputError]}
-              placeholder="Opción C"
-              placeholderTextColor={Colors.textMuted}
-              onBlur={onBlur}
-              onChangeText={onChange}
-              value={value}
-            />
-          )}
-        />
-        {errors.optionC && <Text style={styles.error}>{errors.optionC.message}</Text>}
-      </View>
+      <Controller
+        control={control}
+        name="optionC"
+        render={({ field: { onChange, onBlur, value } }) => (
+          <TextField
+            label="Opción C"
+            placeholder="Opción C"
+            value={value}
+            onBlur={onBlur}
+            onChangeText={onChange}
+            error={errors.optionC?.message}
+          />
+        )}
+      />
 
-      <View style={styles.inputGroup}>
-        <Text style={styles.label}>Opción D</Text>
-        <Controller
-          control={control}
-          name="optionD"
-          render={({ field: { onChange, onBlur, value } }) => (
-            <TextInput
-              style={[styles.input, errors.optionD && styles.inputError]}
-              placeholder="Opción D"
-              placeholderTextColor={Colors.textMuted}
-              onBlur={onBlur}
-              onChangeText={onChange}
-              value={value}
-            />
-          )}
-        />
-        {errors.optionD && <Text style={styles.error}>{errors.optionD.message}</Text>}
-      </View>
+      <Controller
+        control={control}
+        name="optionD"
+        render={({ field: { onChange, onBlur, value } }) => (
+          <TextField
+            label="Opción D"
+            placeholder="Opción D"
+            value={value}
+            onBlur={onBlur}
+            onChangeText={onChange}
+            error={errors.optionD?.message}
+          />
+        )}
+      />
 
-      <View style={styles.inputGroup}>
+      <View style={styles.answerGroup}>
         <Text style={styles.label}>Respuesta correcta</Text>
+
         <Controller
           control={control}
           name="answer"
           render={({ field: { onChange, value } }) => (
-            <View style={styles.answerContainer}>
-              {[AnswerOption.A, AnswerOption.B, AnswerOption.C, AnswerOption.D].map((option) => (
-                <Pressable
-                  key={option}
-                  style={[
-                    styles.answerButton,
-                    value === option && styles.answerButtonActive,
-                  ]}
-                  onPress={() => onChange(option)}
-                >
-                  <Text
-                    style={[
-                      styles.answerButtonText,
-                      value === option && styles.answerButtonTextActive,
-                    ]}
-                  >
-                    {option}
-                  </Text>
-                </Pressable>
-              ))}
+            <View style={styles.answerBlock}>
+              <View style={styles.answerRow}>
+                {ANSWER_OPTIONS.map((option) => {
+                  const selected = value === option;
+
+                  return (
+                    <Pressable
+                      key={option}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Respuesta ${option}`}
+                      accessibilityState={{ selected }}
+                      onPress={() => onChange(option)}
+                      style={[
+                        styles.answerButton,
+                        selected && styles.answerButtonSelected,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.answerButtonText,
+                          selected && styles.answerButtonTextSelected,
+                        ]}
+                      >
+                        {option}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              <Text style={styles.answerReadout}>Correcta: {value}</Text>
             </View>
           )}
         />
-        {errors.answer && <Text style={styles.error}>{errors.answer.message}</Text>}
+
+        {errors.answer && (
+          <Text accessibilityRole="alert" style={styles.error}>
+            {errors.answer.message}
+          </Text>
+        )}
       </View>
 
-      <Pressable style={[styles.button, isEditing && styles.buttonEditing]} onPress={handleSubmit(onSubmit)}>
-        <Text style={styles.buttonText}>{isEditing ? 'Actualizar pregunta' : 'Agregar pregunta'}</Text>
-      </Pressable>
+      <AppButton
+        label={isEditing ? 'Actualizar pregunta' : 'Agregar pregunta'}
+        variant={isEditing ? 'secondary' : 'primary'}
+        fullWidth
+        onPress={handleSubmit(onSubmit)}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    gap: 16,
+    gap: spacing.lg,
   },
-  inputGroup: {
-    gap: 8,
+  answerGroup: {
+    gap: spacing.sm,
   },
   label: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.text,
+    color: colors.textMuted,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.label,
   },
-  input: {
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 8,
-    padding: 16,
-    fontSize: 16,
-    backgroundColor: Colors.surface,
+  answerBlock: {
+    gap: spacing.sm,
   },
-  inputError: {
-    borderColor: Colors.danger,
-  },
-  error: {
-    fontSize: 12,
-    color: Colors.danger,
-    marginTop: 4,
-  },
-  answerContainer: {
+  answerRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: spacing.sm,
   },
   answerButton: {
     flex: 1,
-    padding: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    minHeight: 44,
     alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.sm,
+    backgroundColor: colors.surface,
   },
-  answerButtonActive: {
-    backgroundColor: Colors.success,
-    borderColor: Colors.success,
+  answerButtonSelected: {
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surfaceRaised,
   },
   answerButtonText: {
-    fontSize: 16,
-    color: Colors.textMuted,
-    fontWeight: '600',
+    color: colors.textMuted,
+    fontFamily: fontFamilies.medium,
+    fontWeight: fontWeights.medium,
+    fontSize: fontSizes.label,
   },
-  answerButtonTextActive: {
-    color: Colors.onPrimary,
+  answerButtonTextSelected: {
+    color: colors.text,
   },
-  button: {
-    backgroundColor: Colors.surface,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.border,
+  answerReadout: {
+    color: colors.text,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.label,
   },
-  buttonEditing: {
-    backgroundColor: Colors.warningBackground,
-    borderColor: Colors.warning,
-  },
-  buttonText: {
-    color: Colors.primary,
-    fontSize: 16,
-    fontWeight: '600',
+  error: {
+    color: colors.danger,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.caption,
   },
 });
