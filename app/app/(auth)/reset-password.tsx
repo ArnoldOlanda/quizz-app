@@ -81,7 +81,13 @@ export default function ResetPasswordScreen() {
   if (tokenValid === null) {
     return (
       <View style={styles.container}>
-        <View style={styles.centered} testID="reset-password-validating">
+        <View
+          style={[
+            styles.centered,
+            { paddingTop: insets.top, paddingBottom: insets.bottom },
+          ]}
+          testID="reset-password-validating"
+        >
           <ActivityIndicator size="large" color={colors.textMuted} />
           <Text style={styles.loadingText}>Validando token...</Text>
         </View>
@@ -92,7 +98,13 @@ export default function ResetPasswordScreen() {
   if (!tokenValid) {
     return (
       <View style={styles.container}>
-        <View style={styles.centered}>
+        <View
+          testID="reset-password-invalid-centered"
+          style={[
+            styles.centered,
+            { paddingTop: insets.top, paddingBottom: insets.bottom },
+          ]}
+        >
           <EmptyState
             testID="reset-password-invalid"
             title="Token inválido"

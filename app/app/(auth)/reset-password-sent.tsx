@@ -1,5 +1,6 @@
 import { useLocalSearchParams, router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/app-button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -23,10 +24,17 @@ import { colors, fontWeights, spacing } from '@/constants/design-system';
 
 export default function ResetPasswordSentScreen() {
   const { email } = useLocalSearchParams<{ email: string }>();
+  const insets = useSafeAreaInsets();
 
   return (
     <View style={styles.container}>
-      <View style={styles.centered}>
+      <View
+        testID="reset-password-sent-centered"
+        style={[
+          styles.centered,
+          { paddingTop: insets.top, paddingBottom: insets.bottom },
+        ]}
+      >
         <EmptyState
           testID="reset-password-sent"
           title="Revisá tu email"

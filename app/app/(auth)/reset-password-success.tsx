@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/ui/app-button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -21,9 +22,17 @@ import { colors, spacing } from '@/constants/design-system';
  */
 
 export default function ResetPasswordSuccessScreen() {
+  const insets = useSafeAreaInsets();
+
   return (
     <View style={styles.container}>
-      <View style={styles.centered}>
+      <View
+        testID="reset-password-success-centered"
+        style={[
+          styles.centered,
+          { paddingTop: insets.top, paddingBottom: insets.bottom },
+        ]}
+      >
         <EmptyState
           testID="reset-password-success"
           title="Contraseña Actualizada"

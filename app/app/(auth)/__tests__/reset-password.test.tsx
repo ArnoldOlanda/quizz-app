@@ -178,6 +178,23 @@ describe('ResetPasswordScreen', () => {
     expect(screen.queryByLabelText('Contraseña')).toBeNull();
   });
 
+  it('reserves the platform insets on the invalid token state', async () => {
+    mockState.tokenResult = 'invalid';
+
+    renderResetPassword();
+
+    await waitFor(() => {
+      expect(screen.getByText('Token inválido')).toBeTruthy();
+    });
+
+    const centered = styleOf(
+      screen.getByTestId('reset-password-invalid-centered')
+    );
+
+    expect(centered.paddingTop).toBe(INSETS.top);
+    expect(centered.paddingBottom).toBe(INSETS.bottom);
+  });
+
   it('writes the invalid token reason and offers a new link', async () => {
     mockState.tokenResult = 'invalid';
 

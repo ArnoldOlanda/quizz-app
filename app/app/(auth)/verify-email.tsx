@@ -1,5 +1,6 @@
 import { useLocalSearchParams, router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useResendVerificationEmail } from '@/hooks/use-auth';
 import { AppButton } from '@/components/ui/app-button';
@@ -28,6 +29,7 @@ import { colors, fontWeights, spacing } from '@/constants/design-system';
 
 export default function VerifyEmailScreen() {
   const { email } = useLocalSearchParams<{ email: string }>();
+  const insets = useSafeAreaInsets();
   const resendMutation = useResendVerificationEmail();
 
   const handleResend = () => {
@@ -38,7 +40,13 @@ export default function VerifyEmailScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.centered}>
+      <View
+        testID="verify-email-centered"
+        style={[
+          styles.centered,
+          { paddingTop: insets.top, paddingBottom: insets.bottom },
+        ]}
+      >
         <EmptyState
           testID="verify-email"
           style={styles.state}

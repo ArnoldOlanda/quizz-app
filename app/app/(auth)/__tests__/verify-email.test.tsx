@@ -274,6 +274,15 @@ describe('VerifyEmailScreen', () => {
     expect(mockRouterPush).toHaveBeenCalledWith('/(auth)/login');
   });
 
+  it('reserves the platform insets instead of hardcoding a padding', () => {
+    renderScreen();
+
+    const centered = styleOf(screen.getByTestId('verify-email-centered'));
+
+    expect(centered.paddingTop).toBe(INSETS.top);
+    expect(centered.paddingBottom).toBe(INSETS.bottom);
+  });
+
   it('uses no emoji on the screen', () => {
     mockState.resendSuccess = true;
 

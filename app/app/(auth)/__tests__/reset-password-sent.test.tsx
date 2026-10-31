@@ -2,7 +2,12 @@ import fs from 'fs';
 import path from 'path';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { StyleSheet, type StyleProp, type TextStyle } from 'react-native';
+import {
+  StyleSheet,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 import type { ReactTestInstance } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -59,6 +64,11 @@ const EMOJI_PATTERN =
 
 const COPY =
   'Te enviamos un correo a ada@example.com Abrí el email y hacé click en el link para restablecer tu contraseña.';
+
+function styleOf(element: ReactTestInstance): ViewStyle {
+  return (StyleSheet.flatten(element.props.style as StyleProp<ViewStyle>) ??
+    {}) as ViewStyle;
+}
 
 function textStyleOf(element: ReactTestInstance): TextStyle {
   return (StyleSheet.flatten(element.props.style as StyleProp<TextStyle>) ??
@@ -147,6 +157,15 @@ describe('ResetPasswordSentScreen', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Volver al login' }));
 
     expect(mockRouterPush).toHaveBeenCalledWith('/(auth)/login');
+  });
+
+  it('reserves the platform insets instead of hardcoding a padding', () => {
+    renderScreen();
+
+    const centered = styleOf(screen.getByTestId('reset-password-sent-centered'));
+
+    expect(centered.paddingTop).toBe(INSETS.top);
+    expect(centered.paddingBottom).toBe(INSETS.bottom);
   });
 
   it('uses no emoji on the screen', () => {
