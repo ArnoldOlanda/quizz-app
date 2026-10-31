@@ -1,23 +1,40 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { Colors } from '@/constants/theme';
+
+import { AppButton } from '@/components/ui/app-button';
+import { EmptyState } from '@/components/ui/empty-state';
+import { colors, spacing } from '@/constants/design-system';
+
+/**
+ * Reset password success — "Mesa de ronda".
+ *
+ * The screen keeps its copy and its destination: it announces that the
+ * password was changed and sends the player to the login screen.
+ *
+ * Only the presentation moves to the design system: the state is an empty
+ * state on the canvas and the action is the shared button. The legacy check
+ * bubble is gone: an empty state carries no icon bubble.
+ *
+ * The amber accent stays out of this screen: it is not live-round state.
+ *
+ * Direction contract: app/.impeccable/surfaces/app-app-layout-tsx.md
+ */
 
 export default function ResetPasswordSuccessScreen() {
   return (
     <View style={styles.container}>
-      <View style={styles.content}>
-        <View style={styles.icon}>
-          <Text style={styles.iconText}>✓</Text>
-        </View>
-
-        <Text style={styles.title}>Contraseña Actualizada</Text>
-        <Text style={styles.description}>
-          Tu contraseña fue restablecida exitosamente. Ya podés iniciar sesión con tu nueva contraseña.
-        </Text>
-
-        <Pressable style={styles.button} onPress={() => router.push('/(auth)/login')}>
-          <Text style={styles.buttonText}>Iniciar Sesión</Text>
-        </Pressable>
+      <View style={styles.centered}>
+        <EmptyState
+          testID="reset-password-success"
+          title="Contraseña Actualizada"
+          description="Tu contraseña fue restablecida exitosamente. Ya podés iniciar sesión con tu nueva contraseña."
+          action={
+            <AppButton
+              label="Iniciar Sesión"
+              onPress={() => router.push('/(auth)/login')}
+            />
+          }
+        />
       </View>
     </View>
   );
@@ -26,51 +43,12 @@ export default function ResetPasswordSuccessScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.canvas,
+  },
+  centered: {
+    flex: 1,
+    alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
-  },
-  content: {
-    alignItems: 'center',
-  },
-  icon: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: Colors.successBackground,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  iconText: {
-    fontSize: 40,
-    color: Colors.success,
-    fontWeight: 'bold',
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: Colors.text,
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  description: {
-    fontSize: 16,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    marginBottom: 32,
-    lineHeight: 22,
-  },
-  button: {
-    backgroundColor: Colors.primary,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    width: '100%',
-  },
-  buttonText: {
-    color: Colors.onPrimary,
-    fontSize: 16,
-    fontWeight: '600',
+    paddingHorizontal: spacing.lg,
   },
 });

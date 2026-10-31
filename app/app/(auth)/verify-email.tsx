@@ -1,7 +1,30 @@
 import { useLocalSearchParams, router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View, ActivityIndicator } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+
 import { useResendVerificationEmail } from '@/hooks/use-auth';
-import { Colors } from '@/constants/theme';
+import { AppButton } from '@/components/ui/app-button';
+import { EmptyState } from '@/components/ui/empty-state';
+import { StatusNote } from '@/components/ui/status-note';
+import { colors, fontWeights, spacing } from '@/constants/design-system';
+
+/**
+ * Verify email — "Mesa de ronda".
+ *
+ * The screen keeps its copy, its destination and its resend action: the
+ * address still comes from the route params, the resend still fires only
+ * when there is an address, and the resend still reports its outcome in
+ * writing.
+ *
+ * Only the presentation moves to the design system: the state is an empty
+ * state on the canvas, the copy is one description with the address
+ * emphasized in the primary text color, the outcome is the shared written
+ * note and the two actions are the shared button. The legacy mail bubble is
+ * gone and the legacy check glyph is gone: the written sign is the words.
+ *
+ * The amber accent stays out of this screen: it is not live-round state.
+ *
+ * Direction contract: app/.impeccable/surfaces/app-app-layout-tsx.md
+ */
 
 export default function VerifyEmailScreen() {
   const { email } = useLocalSearchParams<{ email: string }>();
@@ -15,47 +38,49 @@ export default function VerifyEmailScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.content}>
-        <View style={styles.icon}>
-          <Text style={styles.iconText}>✉️</Text>
-        </View>
-
-        <Text style={styles.title}>Verificá tu email</Text>
-        <Text style={styles.description}>
-          Te enviamos un correo a{'\n'}
-          <Text style={styles.email}>{email}</Text>
-        </Text>
-        <Text style={styles.instructions}>
-          Abrí el correo y hacé click en el link para activar tu cuenta.
-        </Text>
-
-        {resendMutation.isSuccess && (
-          <Text style={styles.success}>
-            ✓ Email reenviado correctamente
-          </Text>
-        )}
-
-        {resendMutation.error && (
-          <Text style={styles.error}>
-            Error al reenviar el email. Intentá de nuevo.
-          </Text>
-        )}
-
-        <Pressable
-          style={[styles.button, resendMutation.isPending && styles.buttonDisabled]}
-          onPress={handleResend}
-          disabled={resendMutation.isPending}
-        >
-          {resendMutation.isPending ? (
-            <ActivityIndicator color={Colors.onPrimary} />
-          ) : (
-            <Text style={styles.buttonText}>Reenviar email</Text>
-          )}
-        </Pressable>
-
-        <Pressable style={styles.link} onPress={() => router.push('/(auth)/login')}>
-          <Text style={styles.linkText}>Volver al login</Text>
-        </Pressable>
+      <View style={styles.centered}>
+        <EmptyState
+          testID="verify-email"
+          style={styles.state}
+          title="Verificá tu email"
+          description={
+            <>
+              Te enviamos un correo a{'\n'}
+              <Text style={styles.email}>{email}</Text>
+              {'\n\n'}
+              Abrí el correo y hacé click en el link para activar tu cuenta.
+            </>
+          }
+          note={
+            resendMutation.isSuccess ? (
+              <StatusNote
+                testID="verify-email-resend-success"
+                tone="success"
+                message="Email reenviado correctamente"
+              />
+            ) : resendMutation.error ? (
+              <StatusNote
+                testID="verify-email-resend-error"
+                message="Error al reenviar el email. Intentá de nuevo."
+              />
+            ) : null
+          }
+          action={
+            <View testID="verify-email-actions" style={styles.actions}>
+              <AppButton
+                label="Reenviar email"
+                fullWidth
+                loading={resendMutation.isPending}
+                onPress={handleResend}
+              />
+              <AppButton
+                label="Volver al login"
+                variant="ghost"
+                onPress={() => router.push('/(auth)/login')}
+              />
+            </View>
+          }
+        />
       </View>
     </View>
   );
@@ -64,91 +89,22 @@ export default function VerifyEmailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.canvas,
+  },
+  centered: {
+    flex: 1,
     justifyContent: 'center',
-    padding: 24,
+    paddingHorizontal: spacing.lg,
   },
-  content: {
-    alignItems: 'center',
-  },
-  icon: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: Colors.infoBackground,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  iconText: {
-    fontSize: 40,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: Colors.text,
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  description: {
-    fontSize: 16,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    marginBottom: 8,
+  state: {
+    alignItems: 'stretch',
   },
   email: {
-    fontWeight: '600',
-    color: Colors.text,
+    color: colors.text,
+    fontWeight: fontWeights.semibold,
   },
-  instructions: {
-    fontSize: 14,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    marginBottom: 32,
-    lineHeight: 20,
-  },
-  success: {
-    fontSize: 14,
-    color: Colors.success,
-    textAlign: 'center',
-    padding: 12,
-    backgroundColor: Colors.successBackground,
-    borderRadius: 8,
-    marginBottom: 16,
+  actions: {
     width: '100%',
-  },
-  error: {
-    fontSize: 14,
-    color: Colors.danger,
-    textAlign: 'center',
-    padding: 12,
-    backgroundColor: Colors.dangerBackground,
-    borderRadius: 8,
-    marginBottom: 16,
-    width: '100%',
-  },
-  button: {
-    backgroundColor: Colors.primary,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    width: '100%',
-    marginBottom: 16,
-  },
-  buttonDisabled: {
-    opacity: 0.6,
-  },
-  buttonText: {
-    color: Colors.onPrimary,
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  link: {
-    padding: 8,
-  },
-  linkText: {
-    color: Colors.primary,
-    fontSize: 14,
-    fontWeight: '600',
+    gap: spacing.md,
   },
 });

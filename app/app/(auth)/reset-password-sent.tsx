@@ -1,29 +1,51 @@
 import { useLocalSearchParams, router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors } from '@/constants/theme';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { AppButton } from '@/components/ui/app-button';
+import { EmptyState } from '@/components/ui/empty-state';
+import { colors, fontWeights, spacing } from '@/constants/design-system';
+
+/**
+ * Reset password sent — "Mesa de ronda".
+ *
+ * The screen keeps its copy and its destination: it tells the player that
+ * the email is on its way and offers the way back to the login screen.
+ *
+ * Only the presentation moves to the design system: the state is an empty
+ * state on the canvas, the copy is one description with the address
+ * emphasized in the primary text color, and the action is the shared button.
+ * The legacy email bubble is gone: an empty state carries no icon bubble.
+ *
+ * The amber accent stays out of this screen: it is not live-round state.
+ *
+ * Direction contract: app/.impeccable/surfaces/app-app-layout-tsx.md
+ */
 
 export default function ResetPasswordSentScreen() {
   const { email } = useLocalSearchParams<{ email: string }>();
 
   return (
     <View style={styles.container}>
-      <View style={styles.content}>
-        <View style={styles.icon}>
-          <Text style={styles.iconText}>📧</Text>
-        </View>
-
-        <Text style={styles.title}>Revisá tu email</Text>
-        <Text style={styles.description}>
-          Te enviamos un correo a{'\n'}
-          <Text style={styles.email}>{email}</Text>
-        </Text>
-        <Text style={styles.instructions}>
-          Abrí el email y hacé click en el link para restablecer tu contraseña.
-        </Text>
-
-        <Pressable style={styles.button} onPress={() => router.push('/(auth)/login')}>
-          <Text style={styles.buttonText}>Volver al login</Text>
-        </Pressable>
+      <View style={styles.centered}>
+        <EmptyState
+          testID="reset-password-sent"
+          title="Revisá tu email"
+          description={
+            <>
+              Te enviamos un correo a{'\n'}
+              <Text style={styles.email}>{email}</Text>
+              {'\n\n'}
+              Abrí el email y hacé click en el link para restablecer tu
+              contraseña.
+            </>
+          }
+          action={
+            <AppButton
+              label="Volver al login"
+              onPress={() => router.push('/(auth)/login')}
+            />
+          }
+        />
       </View>
     </View>
   );
@@ -32,59 +54,16 @@ export default function ResetPasswordSentScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
-    justifyContent: 'center',
-    padding: 24,
+    backgroundColor: colors.canvas,
   },
-  content: {
+  centered: {
+    flex: 1,
     alignItems: 'center',
-  },
-  icon: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: Colors.infoBackground,
     justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  iconText: {
-    fontSize: 40,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: Colors.text,
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  description: {
-    fontSize: 16,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    marginBottom: 8,
+    paddingHorizontal: spacing.lg,
   },
   email: {
-    fontWeight: '600',
-    color: Colors.text,
-  },
-  instructions: {
-    fontSize: 14,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    marginBottom: 32,
-    lineHeight: 20,
-  },
-  button: {
-    backgroundColor: Colors.primary,
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    width: '100%',
-  },
-  buttonText: {
-    color: Colors.onPrimary,
-    fontSize: 16,
-    fontWeight: '600',
+    color: colors.text,
+    fontWeight: fontWeights.semibold,
   },
 });
