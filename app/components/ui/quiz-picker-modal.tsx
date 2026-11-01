@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -61,8 +61,10 @@ export function QuizPickerModal({
 
   // The create sheet is a modal of its own: the picker dismisses itself
   // first and the sheet is presented once the picker is gone, so the two
-  // modals are never stacked.
-  const [pendingCreate, setPendingCreate] = useState(false);
+  // modals are never stacked. The flag lives in a ref because the sheet
+  // keeps the dismiss handler it was presented with, and that handler
+  // would otherwise read a stale state.
+  const pendingCreateRef = useRef(false);
 
   const snapPoints = useMemo(() => ['55%', '88%'], []);
 
@@ -95,18 +97,18 @@ export function QuizPickerModal({
   );
 
   const handleCreateQuiz = useCallback(() => {
-    setPendingCreate(true);
+    pendingCreateRef.current = true;
     onClose();
   }, [onClose]);
 
   const handleDismiss = useCallback(() => {
     onClose();
 
-    if (pendingCreate) {
-      setPendingCreate(false);
+    if (pendingCreateRef.current) {
+      pendingCreateRef.current = false;
       openDetailsSheet();
     }
-  }, [onClose, openDetailsSheet, pendingCreate]);
+  }, [onClose, openDetailsSheet]);
 
   const hasQuizzes = (quizzes?.length ?? 0) > 0;
 

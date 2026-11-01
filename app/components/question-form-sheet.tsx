@@ -128,7 +128,7 @@ export function QuestionFormSheet({
       handleIndicatorStyle={sheetHandleStyle}
       topInset={spacing.xl}
     >
-      <BottomSheetView style={[styles.content, sheetContentStyle]}>
+      <BottomSheetView style={sheetContentStyle}>
         <SheetHeader
           testID="question-form-sheet-header"
           title={isEdit ? 'Editar pregunta' : 'Agregar pregunta'}
@@ -165,9 +165,6 @@ export function QuestionFormSheet({
 }
 
 const styles = StyleSheet.create({
-  content: {
-    flex: 1,
-  },
   scroll: {
     flex: 1,
   },

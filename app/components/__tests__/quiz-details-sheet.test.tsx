@@ -102,7 +102,11 @@ jest.mock('@gorhom/bottom-sheet', () => {
   });
 
   const BottomSheetView = (props: any) =>
-    React.createElement(View, { style: props.style }, props.children);
+    React.createElement(
+      View,
+      { style: props.style, testID: props.testID },
+      props.children
+    );
 
   const BottomSheetBackdrop = (props: any) =>
     React.createElement(Pressable, {
@@ -437,5 +441,18 @@ describe('QuizDetailsSheet', () => {
     const footer = styleOf(screen.getByTestId('quiz-details-action'));
 
     expect(footer.paddingBottom).toBe(INSETS.bottom + spacing.lg);
+  });
+
+  it('keeps the action inside the frame of the sheet', () => {
+    useQuizSheetStore.getState().openCreate();
+
+    renderSheet();
+
+    // A stretched content grows past the frame of the sheet and the action
+    // falls out of it, so the content hugs its own height.
+    const content = styleOf(screen.getByTestId('quiz-details-content'));
+
+    expect(content.height).toBeUndefined();
+    expect(content.flexGrow).toBeUndefined();
   });
 });

@@ -22,7 +22,6 @@ import { DifficultySelector } from './ui/difficulty-selector';
 import {
   SheetBackdrop,
   SheetHeader,
-  sheetContentStyle,
   sheetHandleStyle,
   sheetSurfaceStyle,
 } from './ui/sheet';
@@ -176,9 +175,8 @@ export function QuizDetailsSheet() {
       ref={sheetRef}
       index={0}
       snapPoints={SNAP_POINTS}
-      enableDynamicSizing={false}
-      // The sheet's pan gesture competes with the content scroll on Android
-      // and the scrollable stays locked (gorhom#1801).
+      // The sheet hugs its content: the action belongs to the bottom of the
+      // sheet, and a stretched content pushes it past the frame.
       enableContentPanningGesture={false}
       onDismiss={handleDismiss}
       backdropComponent={renderBackdrop}
@@ -186,7 +184,7 @@ export function QuizDetailsSheet() {
       handleIndicatorStyle={sheetHandleStyle}
       topInset={spacing.xl}
     >
-      <BottomSheetView style={[styles.content, sheetContentStyle]}>
+      <BottomSheetView style={styles.content} testID="quiz-details-content">
         <SheetHeader
           title={isEdit ? 'Editar quiz' : 'Nuevo quiz'}
           subtitle={
@@ -247,10 +245,10 @@ export function QuizDetailsSheet() {
 
 const styles = StyleSheet.create({
   content: {
-    flex: 1,
+    // The content sizes to its own height: a stretched content grows past
+    // the frame of the sheet and the action falls out of it.
   },
   body: {
-    flex: 1,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
     gap: spacing.lg,
