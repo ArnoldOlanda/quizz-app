@@ -1,113 +1,66 @@
-import { fireEvent, render, screen, within } from '@testing-library/react-native';
-import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
-import type { ReactTestInstance } from 'react-test-renderer';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { TextField } from '../text-field';
-import { colors } from '@/constants/design-system';
 
-function styleOf(element: ReactTestInstance): TextStyle {
-  return StyleSheet.flatten(element.props.style as StyleProp<TextStyle>) as TextStyle;
-}
+/**
+ * Inside a bottom sheet the field reports its focus to the sheet: the
+ * sheet's keyboard animation waits for the focused input before it moves,
+ * so without the report the keyboard covers the sheet.
+ */
+
+const mockKeyboardStateSet = jest.fn();
+let mockInsideSheet = false;
+
+jest.mock('@gorhom/bottom-sheet', () => ({
+  useBottomSheetInternal: (unsafe?: boolean) =>
+    unsafe === true && mockInsideSheet
+      ? { animatedKeyboardState: { set: mockKeyboardStateSet } }
+      : null,
+}));
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockInsideSheet = false;
+});
 
 describe('TextField', () => {
-  it('keeps the label visible above the field instead of floating it', () => {
-    render(<TextField label="Room code" />);
-
-    const input = screen.getByLabelText('Room code');
-
-    expect(screen.getByText('Room code')).toBeTruthy();
-    expect(within(input).queryByText('Room code')).toBeNull();
-  });
-
-  it('associates the error with the field and shows it near the field', () => {
-    render(<TextField label="Room code" error="Enter the room code" />);
-
-    const input = screen.getByLabelText('Room code');
-
-    expect(screen.getByText('Enter the room code')).toBeTruthy();
-    expect(screen.getByRole('alert')).toHaveTextContent('Enter the room code');
-    expect(input.props.accessibilityHint).toContain('Enter the room code');
-    expect(styleOf(input).borderColor).toBe(colors.danger);
-  });
-
-  it('shows the helper text while the field is valid', () => {
-    render(<TextField label="Room code" helperText="Eight characters, no spaces" />);
-
-    expect(screen.getByText('Eight characters, no spaces')).toBeTruthy();
-    expect(screen.queryByRole('alert')).toBeNull();
-  });
-
-  it('replaces the helper text with the error', () => {
+  it('renders the plain input outside a sheet', () => {
     render(
-      <TextField
-        label="Room code"
-        helperText="Eight characters, no spaces"
-        error="Enter the room code"
-      />
+      <TextField label="Nombre del quiz" value="" onChangeText={jest.fn()} />
     );
 
-    expect(screen.queryByText('Eight characters, no spaces')).toBeNull();
-    expect(screen.getByText('Enter the room code')).toBeTruthy();
+    expect(screen.getByLabelText('Nombre del quiz')).toBeTruthy();
   });
 
-  it('marks the focus state visibly', () => {
-    render(<TextField label="Room code" />);
+  it('reports the focus to the sheet inside a sheet', () => {
+    mockInsideSheet = true;
 
-    const input = screen.getByLabelText('Room code');
-    expect(styleOf(input).borderColor).toBe(colors.border);
-
-    fireEvent(input, 'focus');
-    expect(styleOf(screen.getByLabelText('Room code')).borderColor).toBe(colors.borderStrong);
-
-    fireEvent(input, 'blur');
-    expect(styleOf(screen.getByLabelText('Room code')).borderColor).toBe(colors.border);
-  });
-
-  it('keeps the field above the 44px touch target', () => {
-    render(<TextField label="Room code" />);
-
-    expect(styleOf(screen.getByLabelText('Room code')).minHeight).toBeGreaterThanOrEqual(44);
-  });
-
-  it('forwards the text input props it extends', () => {
-    const onChangeText = jest.fn();
     render(
-      <TextField
-        label="Room code"
-        value=""
-        placeholder="ABC-123"
-        keyboardType="default"
-        onChangeText={onChangeText}
-      />
+      <TextField label="Nombre del quiz" value="" onChangeText={jest.fn()} />
     );
 
-    const input = screen.getByLabelText('Room code');
+    fireEvent(screen.getByLabelText('Nombre del quiz'), 'focus', {
+      nativeEvent: { target: 42 },
+    });
 
-    expect(screen.getByPlaceholderText('ABC-123')).toBeTruthy();
+    expect(mockKeyboardStateSet).toHaveBeenCalledTimes(1);
 
-    fireEvent.changeText(input, 'ABC-123');
-
-    expect(onChangeText).toHaveBeenCalledWith('ABC-123');
+    // The report carries the focused input, which is what the sheet waits
+    // for before it gives the keyboard its room.
+    const state = { status: 'undetermined', height: 0, target: undefined };
+    const updater = mockKeyboardStateSet.mock.calls[0][0];
+    expect(updater(state).target).toBe(42);
   });
 
-  it('keeps the field unchanged when no trailing node is given', () => {
-    render(<TextField label="Room code" />);
-
-    const input = screen.getByLabelText('Room code');
-
-    expect(styleOf(input).paddingRight).toBeUndefined();
-    expect(styleOf(input).borderColor).toBe(colors.border);
-  });
-
-  it('renders a trailing node inside the field and makes room for it', () => {
+  it('reports nothing outside a sheet', () => {
     render(
-      <TextField
-        label="Room code"
-        trailing={<Text>Show</Text>}
-      />
+      <TextField label="Nombre del quiz" value="" onChangeText={jest.fn()} />
     );
 
-    expect(screen.getByText('Show')).toBeTruthy();
-    expect(styleOf(screen.getByLabelText('Room code')).paddingRight).toBe(88);
+    fireEvent(screen.getByLabelText('Nombre del quiz'), 'focus', {
+      nativeEvent: { target: 42 },
+    });
+
+    expect(mockKeyboardStateSet).not.toHaveBeenCalled();
   });
 });

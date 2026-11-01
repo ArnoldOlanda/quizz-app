@@ -30,7 +30,6 @@ import {
 
 import { AppButton } from './ui/app-button';
 import { DifficultySelector } from './ui/difficulty-selector';
-import { SheetKeyboardAvoider } from './ui/sheet';
 import { TextField } from './ui/text-field';
 
 interface AiGenerateModalProps {
@@ -157,6 +156,8 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
       ref={sheetRef}
       index={0}
       snapPoints={snapPoints}
+      // The sheet is short: it moves up with the keyboard, whole.
+      keyboardBehavior="interactive"
       enableDynamicSizing={false}
       // The sheet's pan gesture competes with the list's scroll gesture on
       // Android and the scrollable stays locked (gorhom#1801). Disabling it
@@ -170,7 +171,6 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
       topInset={20}
     >
       <BottomSheetView style={styles.content}>
-        <SheetKeyboardAvoider behavior="height">
           <View style={styles.header}>
             <View style={styles.headerText}>
               <Text style={styles.title}>Generar con IA</Text>
@@ -348,7 +348,6 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
               </View>
             </>
           )}
-        </SheetKeyboardAvoider>
       </BottomSheetView>
     </BottomSheetModal>
   );

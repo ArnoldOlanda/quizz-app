@@ -123,9 +123,9 @@ jest.mock('@/hooks/use-ai', () => {
  */
 jest.mock('@gorhom/bottom-sheet', () => {
   const React = jest.requireActual<typeof import('react')>('react');
-  const { View } = jest.requireActual<typeof import('react-native')>(
-    'react-native'
-  );
+  const { View, TextInput: RNTextInput } = jest.requireActual<
+    typeof import('react-native')
+  >('react-native');
 
   const BottomSheetModal = React.forwardRef(function BottomSheetModal(
     props: any,
@@ -160,7 +160,21 @@ jest.mock('@gorhom/bottom-sheet', () => {
 
   const BottomSheetBackdrop = () => null;
 
-  return { BottomSheetModal, BottomSheetView, BottomSheetBackdrop };
+  const BottomSheetTextInput = React.forwardRef(function BottomSheetTextInput(
+    props: any,
+    ref: any
+  ) {
+    return React.createElement(RNTextInput, { ...props, ref });
+  });
+
+  return {
+    BottomSheetModal,
+    BottomSheetView,
+    BottomSheetBackdrop,
+    BottomSheetTextInput,
+    useBottomSheetInternal: (unsafe?: boolean) =>
+      unsafe === true ? { animatedKeyboardState: {} } : null,
+  };
 });
 
 /**

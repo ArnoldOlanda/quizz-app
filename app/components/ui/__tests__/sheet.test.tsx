@@ -1,7 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { KeyboardAvoidingView, Platform, Text } from 'react-native';
 
-import { SheetHeader, SheetKeyboardAvoider } from '../sheet';
+import { SheetHeader } from '../sheet';
 
 describe('SheetHeader', () => {
   it('renders the title and the subtitle', () => {
@@ -44,63 +43,5 @@ describe('SheetHeader', () => {
     render(<SheetHeader title="Agregar pregunta" onClose={jest.fn()} />);
 
     expect(screen.queryByTestId('sheet-subtitle')).toBeNull();
-  });
-});
-
-describe('SheetKeyboardAvoider', () => {
-  afterEach(() => {
-    // The platform replacement is restored by hand: the preset does not
-    // restore the mocks between the tests.
-    jest.restoreAllMocks();
-  });
-
-  it('gives the keyboard its room on Android, where the window is not resized', () => {
-    jest.replaceProperty(Platform, 'OS', 'android');
-
-    render(
-      <SheetKeyboardAvoider behavior="height">
-        <Text>campo</Text>
-      </SheetKeyboardAvoider>
-    );
-
-    expect(
-      screen.UNSAFE_getByType(KeyboardAvoidingView).props.behavior
-    ).toBe('height');
-  });
-
-  it('grows the content of a sheet that hugs it', () => {
-    jest.replaceProperty(Platform, 'OS', 'android');
-
-    render(
-      <SheetKeyboardAvoider behavior="padding">
-        <Text>campo</Text>
-      </SheetKeyboardAvoider>
-    );
-
-    expect(
-      screen.UNSAFE_getByType(KeyboardAvoidingView).props.behavior
-    ).toBe('padding');
-  });
-
-  it('leaves the keyboard to the sheet itself on iOS', () => {
-    render(
-      <SheetKeyboardAvoider behavior="height">
-        <Text>campo</Text>
-      </SheetKeyboardAvoider>
-    );
-
-    expect(
-      screen.UNSAFE_getByType(KeyboardAvoidingView).props.behavior
-    ).toBeUndefined();
-  });
-
-  it('renders its children', () => {
-    render(
-      <SheetKeyboardAvoider behavior="height">
-        <Text>campo</Text>
-      </SheetKeyboardAvoider>
-    );
-
-    expect(screen.getByText('campo')).toBeTruthy();
   });
 });

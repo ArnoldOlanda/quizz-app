@@ -6,13 +6,12 @@ import {
   waitFor,
 } from '@testing-library/react-native';
 import {
-  KeyboardAvoidingView,
-  Platform,
   StyleSheet,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
 import type { ReactTestInstance } from 'react-test-renderer';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { QuizDetailsSheet } from '../quiz-details-sheet';
@@ -73,9 +72,9 @@ const mockSheetHandles: { present: jest.Mock; dismiss: jest.Mock }[] = [];
 
 jest.mock('@gorhom/bottom-sheet', () => {
   const React = jest.requireActual<typeof import('react')>('react');
-  const { View, Pressable } = jest.requireActual<typeof import('react-native')>(
-    'react-native'
-  );
+  const { View, Pressable, TextInput: RNTextInput } = jest.requireActual<
+    typeof import('react-native')
+  >('react-native');
 
   const BottomSheetModal = React.forwardRef(function BottomSheetModal(
     props: any,
@@ -126,7 +125,21 @@ jest.mock('@gorhom/bottom-sheet', () => {
       onPress: () => props.onPress?.(),
     });
 
-  return { BottomSheetModal, BottomSheetView, BottomSheetBackdrop };
+  const BottomSheetTextInput = React.forwardRef(function BottomSheetTextInput(
+    props: any,
+    ref: any
+  ) {
+    return React.createElement(RNTextInput, { ...props, ref });
+  });
+
+  return {
+    BottomSheetModal,
+    BottomSheetView,
+    BottomSheetBackdrop,
+    BottomSheetTextInput,
+    useBottomSheetInternal: (unsafe?: boolean) =>
+      unsafe === true ? { animatedKeyboardState: {} } : null,
+  };
 });
 
 /**
@@ -468,18 +481,12 @@ describe('QuizDetailsSheet', () => {
     expect(content.flexGrow).toBeUndefined();
   });
 
-  it('grows above the keyboard on Android', () => {
-    jest.replaceProperty(Platform, 'OS', 'android');
-    useQuizSheetStore.getState().openCreate();
-
+  it('declares how the keyboard moves the sheet', () => {
     renderSheet();
 
-    // Android is edge-to-edge: the window is not resized for the keyboard,
-    // so this sheet grows by the height of the keyboard instead.
+    // The sheet is short: it moves up with the keyboard, whole.
     expect(
-      screen.UNSAFE_getByType(KeyboardAvoidingView).props.behavior
-    ).toBe('padding');
-
-    jest.restoreAllMocks();
+      screen.UNSAFE_getByType(BottomSheetModal).props.keyboardBehavior
+    ).toBe('interactive');
   });
 });

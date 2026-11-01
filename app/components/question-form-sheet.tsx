@@ -15,7 +15,6 @@ import { QuestionForm } from './question-form';
 import {
   SheetBackdrop,
   SheetHeader,
-  SheetKeyboardAvoider,
   sheetContentStyle,
   sheetHandleStyle,
   sheetSurfaceStyle,
@@ -117,6 +116,10 @@ export function QuestionFormSheet({
       ref={sheetRef}
       index={0}
       snapPoints={SNAP_POINTS}
+      // The sheet is tall and its body scrolls: the content area shrinks
+      // by the height of the keyboard instead of the sheet leaving the
+      // screen.
+      keyboardBehavior="extend"
       enableDynamicSizing={false}
       // The sheet's pan gesture competes with the body's scroll gesture on
       // Android and the scrollable stays locked (gorhom#1801). Disabling it
@@ -130,7 +133,6 @@ export function QuestionFormSheet({
       topInset={spacing.xl}
     >
       <BottomSheetView style={sheetContentStyle}>
-        <SheetKeyboardAvoider behavior="height">
           <SheetHeader
             testID="question-form-sheet-header"
             title={isEdit ? 'Editar pregunta' : 'Agregar pregunta'}
@@ -161,7 +163,6 @@ export function QuestionFormSheet({
               />
             </View>
           </ScrollView>
-        </SheetKeyboardAvoider>
       </BottomSheetView>
     </BottomSheetModal>
   );

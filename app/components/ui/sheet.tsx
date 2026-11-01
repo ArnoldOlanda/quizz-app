@@ -1,12 +1,5 @@
 import type { ReactNode } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
   BottomSheetBackdrop,
@@ -68,43 +61,6 @@ export function SheetBackdrop(props: BottomSheetBackdropProps): ReactNode {
   );
 }
 
-export type SheetKeyboardBehavior = 'height' | 'padding';
-
-export interface SheetKeyboardAvoiderProps {
-  /**
-   * How the sheet gives the keyboard its room.
-   *
-   * - `height`: the content area shrinks, so a scrollable body keeps the
-   *   space it needs and the focused field can be scrolled into view.
-   * - `padding`: the content grows by the height of the keyboard, so a
-   *   sheet that hugs its content grows above the keyboard.
-   */
-  behavior: SheetKeyboardBehavior;
-  children: ReactNode;
-}
-
-/**
- * Gives the keyboard its room inside a sheet.
- *
- * Android is edge-to-edge since Expo SDK 53: the window keeps its height
- * and the keyboard arrives as an inset, so a sheet that holds a field is
- * covered by it unless the sheet gives the room itself. The adjustment is
- * an Android one: on iOS the sheet already moves with the keyboard.
- */
-export function SheetKeyboardAvoider({
-  behavior,
-  children,
-}: SheetKeyboardAvoiderProps): ReactNode {
-  return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'android' ? behavior : undefined}
-      style={styles.keyboardAvoider}
-    >
-      {children}
-    </KeyboardAvoidingView>
-  );
-}
-
 export interface SheetHeaderProps {
   /** What the sheet is doing. */
   title: string;
@@ -154,9 +110,6 @@ export function SheetHeader({
 }
 
 const styles = StyleSheet.create({
-  keyboardAvoider: {
-    flex: 1,
-  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

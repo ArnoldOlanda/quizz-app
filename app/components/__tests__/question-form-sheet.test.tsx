@@ -1,10 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import {
-  KeyboardAvoidingView,
-  Platform,
   StyleSheet,
   type StyleProp,
   type ViewStyle,
@@ -29,9 +28,9 @@ const mockSheetProps: Record<string, unknown>[] = [];
 
 jest.mock('@gorhom/bottom-sheet', () => {
   const React = jest.requireActual<typeof import('react')>('react');
-  const { View, Pressable } = jest.requireActual<typeof import('react-native')>(
-    'react-native'
-  );
+  const { View, Pressable, TextInput: RNTextInput } = jest.requireActual<
+    typeof import('react-native')
+  >('react-native');
 
   const BottomSheetModal = React.forwardRef(function BottomSheetModal(
     props: any,
@@ -79,7 +78,21 @@ jest.mock('@gorhom/bottom-sheet', () => {
       onPress: () => props.onPress?.(),
     });
 
-  return { BottomSheetModal, BottomSheetView, BottomSheetBackdrop };
+  const BottomSheetTextInput = React.forwardRef(function BottomSheetTextInput(
+    props: any,
+    ref: any
+  ) {
+    return React.createElement(RNTextInput, { ...props, ref });
+  });
+
+  return {
+    BottomSheetModal,
+    BottomSheetView,
+    BottomSheetBackdrop,
+    BottomSheetTextInput,
+    useBottomSheetInternal: (unsafe?: boolean) =>
+      unsafe === true ? { animatedKeyboardState: {} } : null,
+  };
 });
 
 /**
@@ -532,17 +545,12 @@ describe('QuestionFormSheet', () => {
     expect(source).not.toMatch(/gradient/i);
   });
 
-  it('gives the keyboard its room on Android', () => {
-    jest.replaceProperty(Platform, 'OS', 'android');
-
+  it('declares how the keyboard moves the sheet', () => {
     renderSheet();
 
-    // Android is edge-to-edge: the window is not resized for the keyboard,
-    // so the sheet shrinks its content area instead.
+    // The sheet is tall: its content area shrinks by the height of the keyboard.
     expect(
-      screen.UNSAFE_getByType(KeyboardAvoidingView).props.behavior
-    ).toBe('height');
-
-    jest.restoreAllMocks();
+      screen.UNSAFE_getByType(BottomSheetModal).props.keyboardBehavior
+    ).toBe('extend');
   });
 });

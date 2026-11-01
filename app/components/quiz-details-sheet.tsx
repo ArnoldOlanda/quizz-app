@@ -22,7 +22,6 @@ import { DifficultySelector } from './ui/difficulty-selector';
 import {
   SheetBackdrop,
   SheetHeader,
-  SheetKeyboardAvoider,
   sheetHandleStyle,
   sheetSurfaceStyle,
 } from './ui/sheet';
@@ -176,6 +175,8 @@ export function QuizDetailsSheet() {
       ref={sheetRef}
       index={0}
       snapPoints={SNAP_POINTS}
+      // The sheet is short: it moves up with the keyboard, whole.
+      keyboardBehavior="interactive"
       // The sheet hugs its content: the action belongs to the bottom of the
       // sheet, and a stretched content pushes it past the frame.
       enableContentPanningGesture={false}
@@ -186,7 +187,6 @@ export function QuizDetailsSheet() {
       topInset={spacing.xl}
     >
       <BottomSheetView style={styles.content} testID="quiz-details-content">
-        <SheetKeyboardAvoider behavior="padding">
           <SheetHeader
             title={isEdit ? 'Editar quiz' : 'Nuevo quiz'}
             subtitle={
@@ -240,7 +240,6 @@ export function QuizDetailsSheet() {
               onPress={handleSubmit(onSubmit)}
             />
           </View>
-        </SheetKeyboardAvoider>
       </BottomSheetView>
     </BottomSheetModal>
   );
