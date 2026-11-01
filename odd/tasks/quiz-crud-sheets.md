@@ -40,13 +40,26 @@ A4 — the details sheet is presented from a single host so the library and the 
 
 ## Tasks
 
-T1 [ ] S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, A1, A2, A3, A4 — inline — feature document, Engram mirror and visible task list.
-T2 [ ] S7, S9 — inline — shared sheet chrome primitive (`SheetHeader`, the backdrop, the sheet surface and handle styles) with its unit tests.
-T3 [ ] S1, S3, S5, S6, S9, A1, A4 — delegated — details sheet (name + difficulty, create and edit), its store and its host, with focused tests.
-T4 [ ] S2, S4, S6, S7, S9, A2 — delegated — question sheet wrapping the existing `QuestionForm`, with focused tests.
-T5 [ ] S2, S5, S6, S8, S9, S10, A3 — delegated — the shared questions screen and the create and edit routes, with focused tests.
-T6 [ ] S1, S11 — inline — the library tab and the quiz picker open the details sheet.
-T7 [ ] S6, S7, S8, S9, S10 — inline — seam checks, browser verification, `app/DESIGN.md` update and the phase close.
+T1 [done] S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, A1, A2, A3, A4 — inline — feature document, Engram mirror and visible task list; commit: `3fe5ae2`.
+T2 [done] S7, S9 — inline — shared sheet chrome primitive (`SheetHeader`, the backdrop, the sheet surface and handle styles) with its unit tests; commit: `cbcb087`.
+T3 [done] S1, S3, S5, S6, S9, A1, A4 — delegated — details sheet (name + difficulty, create and edit), its store and its host, with focused tests; commit: `0c81b63`; evidence: RED (module absent), GREEN 17 tests, tsc and lint clean in the touched files.
+T4 [done] S2, S4, S6, S7, S9, A2 — delegated — question sheet wrapping the existing `QuestionForm`, with focused tests; commit: `0b33730`; evidence: RED (module absent, then 12 behavioral failures), GREEN 20 tests.
+T5 [done] S2, S5, S6, S8, S9, S10, A3 — delegated — the shared questions screen behind the two routes, with focused tests; commit: `f03bdf3`; evidence: RED (module absent, then 6 behavioral failures), GREEN 34 tests.
+T6 [done] S6, S10, A3 — delegated — the create and the edit routes, and their rewritten suites; commit: `1fc36c2`; evidence: RED 6 + 6 failures against the old wizard, GREEN 12 tests.
+T7 [done] S1, S11 — inline — the library tab and the quiz picker open the details sheet, and the group layout mounts it; commit: `58ebd51`; evidence: the library suite rewritten to the store contract, 16 tests green.
+T8 [done] S6, S7, S8, S9, S10 — inline — seam checks, browser verification, `app/DESIGN.md` update and the phase close; commits: `fd1897f` (the two defects the browser check found), `9ada81e` (the design system), and the phase close.
+
+## Slice boundaries
+
+| Slice | Commits | Scope |
+| --- | --- | --- |
+| 1 | `3fe5ae2` | Feature document, Engram mirror, task list. |
+| 2 | `cbcb087` | Shared sheet chrome primitive. |
+| 3 | `0c81b63` | Details sheet, its store and its host. |
+| 4 | `0b33730` | Question sheet. |
+| 5 | `f03bdf3` | Shared questions screen. |
+| 6 | `58ebd51`, `1fc36c2` | The triggers and the two routes. |
+| 7 | `fd1897f`, `9ada81e` | The two defects the browser check found, and the design system. |
 
 ## Log
 
@@ -67,3 +80,17 @@ L7 — 2026-11-01: The sheet chrome exists twice in the repository today — `Ai
 L8 — 2026-11-01: The quiz picker opens from Home and offers creating a quiz from its empty state. The sheet is presented from one host, so the picker dismisses itself before the sheet is presented; the two modals are never stacked.
 
 L9 — 2026-11-01: The question sheet carries five fields and the answer control, so its body scrolls and the sheet keeps the AI sheet's gesture treatment (`enableContentPanningGesture={false}` plus a gesture-handler `ScrollView`) to avoid the Android pan conflict (gorhom#1801).
+
+L10 — 2026-11-01: The task list changed: the questions screen and the two routes are two units (T5 and T6), not one, so each writer carries a bounded unit.
+
+L11 — 2026-11-01: The "Cancelar edición" affordance moves into the sheet. The behavior survives — dismissing the sheet abandons the edit and leaves the row untouched — but the ghost button that used to sit in the screen body is gone, because the edit is transient again: the row carries the "Editando" sign while its sheet is open.
+
+L12 — 2026-11-01: The browser check found the details sheet's action outside the sheet: the content was stretched to a percentage height and grew past the frame, so the "Crear quiz" action fell under the viewport. The sheet now hugs its content, and a test pins that the content carries no stretched height.
+
+L13 — 2026-11-01: The browser check found the quiz picker's create path dead: the sheet keeps the dismiss handler it was presented with, so the handler read a stale "pending" flag and never opened the details sheet. The flag lives in a ref now, and a new suite pins the path.
+
+L14 — 2026-11-01: The browser check walked the whole flow: the library header action, the library empty state and the picker empty state open the same details sheet; the sheet creates the quiz and the questions screen receives its id; the manual question sheet appends the question; the edit flow prefills the sheet with the quiz and the question sheet with the question; the save returns to the library with the new name.
+
+L15 — 2026-11-01: The web preview clips the bottom of a sheet whose content is taller than the sheet's frame. The shipped AI generation modal shows the same artifact in its results view, so it is a pre-existing property of the app's sheets on the web preview, not a defect of this phase. On the device the sheet's body scrolls, which is the pattern the AI modal already uses. The details sheet does not have it: it hugs its content.
+
+L16 — 2026-11-01: Phase closed. The authoring CRUD is two surfaces: the details sheet for the quiz data and one screen for the questions, with the manual question form in a sheet beside the AI sheet. Every rule the flow stated is kept, the seam checks are green and the browser walk covers every path.
