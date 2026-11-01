@@ -1,22 +1,34 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 
 import { TextField } from '../text-field';
 
 /**
- * Inside a bottom sheet the field reports its focus to the sheet: the
- * sheet's keyboard animation waits for the focused input before it moves,
- * so without the report the keyboard covers the sheet.
+ * Inside a bottom sheet the field renders the sheet's own text input: the
+ * sheet learns which input has focus through it, and that is what makes the
+ * sheet give the keyboard its room.
  */
 
-const mockKeyboardStateSet = jest.fn();
+const mockBottomSheetTextInput = jest.fn();
 let mockInsideSheet = false;
 
-jest.mock('@gorhom/bottom-sheet', () => ({
-  useBottomSheetInternal: (unsafe?: boolean) =>
-    unsafe === true && mockInsideSheet
-      ? { animatedKeyboardState: { set: mockKeyboardStateSet } }
-      : null,
-}));
+jest.mock('@gorhom/bottom-sheet', () => {
+  const React = jest.requireActual<typeof import('react')>('react');
+  const { TextInput: RNTextInput } = jest.requireActual<
+    typeof import('react-native')
+  >('react-native');
+
+  return {
+    BottomSheetTextInput: React.forwardRef(function BottomSheetTextInput(
+      props: any,
+      ref: any
+    ) {
+      mockBottomSheetTextInput(props);
+      return React.createElement(RNTextInput, { ...props, ref });
+    }),
+    useBottomSheetInternal: (unsafe?: boolean) =>
+      unsafe === true && mockInsideSheet ? { animatedKeyboardState: {} } : null,
+  };
+});
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -30,37 +42,19 @@ describe('TextField', () => {
     );
 
     expect(screen.getByLabelText('Nombre del quiz')).toBeTruthy();
+    expect(mockBottomSheetTextInput).not.toHaveBeenCalled();
   });
 
-  it('reports the focus to the sheet inside a sheet', () => {
+  it('renders the sheet input inside a sheet', () => {
     mockInsideSheet = true;
 
     render(
       <TextField label="Nombre del quiz" value="" onChangeText={jest.fn()} />
     );
 
-    fireEvent(screen.getByLabelText('Nombre del quiz'), 'focus', {
-      nativeEvent: { target: 42 },
-    });
-
-    expect(mockKeyboardStateSet).toHaveBeenCalledTimes(1);
-
-    // The report carries the focused input, which is what the sheet waits
-    // for before it gives the keyboard its room.
-    const state = { status: 'undetermined', height: 0, target: undefined };
-    const updater = mockKeyboardStateSet.mock.calls[0][0];
-    expect(updater(state).target).toBe(42);
-  });
-
-  it('reports nothing outside a sheet', () => {
-    render(
-      <TextField label="Nombre del quiz" value="" onChangeText={jest.fn()} />
-    );
-
-    fireEvent(screen.getByLabelText('Nombre del quiz'), 'focus', {
-      nativeEvent: { target: 42 },
-    });
-
-    expect(mockKeyboardStateSet).not.toHaveBeenCalled();
+    // The sheet's input is the one that reports the focus to the sheet, and
+    // that is what makes the sheet move with the keyboard.
+    expect(mockBottomSheetTextInput).toHaveBeenCalled();
+    expect(screen.getByLabelText('Nombre del quiz')).toBeTruthy();
   });
 });
