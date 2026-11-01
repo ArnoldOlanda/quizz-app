@@ -1,5 +1,17 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import type { ReactTestInstance } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -454,5 +466,20 @@ describe('QuizDetailsSheet', () => {
 
     expect(content.height).toBeUndefined();
     expect(content.flexGrow).toBeUndefined();
+  });
+
+  it('grows above the keyboard on Android', () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    useQuizSheetStore.getState().openCreate();
+
+    renderSheet();
+
+    // Android is edge-to-edge: the window is not resized for the keyboard,
+    // so this sheet grows by the height of the keyboard instead.
+    expect(
+      screen.UNSAFE_getByType(KeyboardAvoidingView).props.behavior
+    ).toBe('padding');
+
+    jest.restoreAllMocks();
   });
 });

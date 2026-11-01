@@ -2,7 +2,13 @@ import fs from 'fs';
 import path from 'path';
 
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
-import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import type { ReactTestInstance } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -524,5 +530,19 @@ describe('QuestionFormSheet', () => {
     expect(source).not.toMatch(/shadow(Opacity|Radius|Color|Offset)/);
     expect(source).not.toMatch(/elevation/);
     expect(source).not.toMatch(/gradient/i);
+  });
+
+  it('gives the keyboard its room on Android', () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+
+    renderSheet();
+
+    // Android is edge-to-edge: the window is not resized for the keyboard,
+    // so the sheet shrinks its content area instead.
+    expect(
+      screen.UNSAFE_getByType(KeyboardAvoidingView).props.behavior
+    ).toBe('height');
+
+    jest.restoreAllMocks();
   });
 });

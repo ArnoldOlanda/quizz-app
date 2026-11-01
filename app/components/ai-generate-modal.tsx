@@ -30,6 +30,7 @@ import {
 
 import { AppButton } from './ui/app-button';
 import { DifficultySelector } from './ui/difficulty-selector';
+import { SheetKeyboardAvoider } from './ui/sheet';
 import { TextField } from './ui/text-field';
 
 interface AiGenerateModalProps {
@@ -169,183 +170,185 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
       topInset={20}
     >
       <BottomSheetView style={styles.content}>
-        <View style={styles.header}>
-          <View style={styles.headerText}>
-            <Text style={styles.title}>Generar con IA</Text>
-            <Text style={styles.subtitle}>
-              {view === 'generating'
-                ? 'Generando preguntas con IA...'
-                : view === 'results'
-                  ? 'Preguntas listas para agregar'
-                  : 'Configurá la generación automática'}
-            </Text>
-          </View>
-          <Pressable
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel="Cerrar"
-            onPress={handleClose}
-            style={({ pressed }) => [
-              styles.closeButton,
-              pressed && styles.closeButtonPressed,
-            ]}
-          >
-            <Ionicons name="close" size={18} color={colors.textMuted} />
-          </Pressable>
-        </View>
-
-        {view === 'form' && (
-          <View style={styles.body}>
-            <View style={styles.inputGroup}>
-              <TextField
-                label="Tema"
-                placeholder="Ej: Capitales del mundo, Física cuántica..."
-                value={topic}
-                error={localError ?? undefined}
-                onChangeText={(text) => {
-                  setTopic(text);
-                  if (localError) setLocalError(null);
-                }}
-              />
-            </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Cantidad de preguntas</Text>
-              <View style={styles.countContainer}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Menos preguntas"
-                  accessibilityState={{ disabled: count <= MIN_QUESTIONS }}
-                  style={[
-                    styles.countButton,
-                    count <= MIN_QUESTIONS && styles.countButtonDisabled,
-                  ]}
-                  onPress={() => setCount(Math.max(MIN_QUESTIONS, count - 1))}
-                  disabled={count <= MIN_QUESTIONS}
-                >
-                  <Text
-                    style={[
-                      styles.countButtonText,
-                      count <= MIN_QUESTIONS && styles.countButtonTextDisabled,
-                    ]}
-                  >
-                    -
-                  </Text>
-                </Pressable>
-                <Text style={styles.countValue}>{count}</Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Más preguntas"
-                  accessibilityState={{ disabled: count >= MAX_QUESTIONS }}
-                  style={[
-                    styles.countButton,
-                    count >= MAX_QUESTIONS && styles.countButtonDisabled,
-                  ]}
-                  onPress={() => setCount(Math.min(MAX_QUESTIONS, count + 1))}
-                  disabled={count >= MAX_QUESTIONS}
-                >
-                  <Text
-                    style={[
-                      styles.countButtonText,
-                      count >= MAX_QUESTIONS && styles.countButtonTextDisabled,
-                    ]}
-                  >
-                    +
-                  </Text>
-                </Pressable>
-              </View>
-            </View>
-
-            <DifficultySelector value={difficulty} onChange={setDifficulty} />
-
-            <AppButton
-              label="Generar"
-              icon="sparkles"
-              fullWidth
-              onPress={handleGenerate}
-              style={styles.generateButton}
-            />
-
-            {mutationErrorMessage && (
-              <Text accessibilityRole="alert" style={styles.apiError}>
-                {mutationErrorMessage}
+        <SheetKeyboardAvoider behavior="height">
+          <View style={styles.header}>
+            <View style={styles.headerText}>
+              <Text style={styles.title}>Generar con IA</Text>
+              <Text style={styles.subtitle}>
+                {view === 'generating'
+                  ? 'Generando preguntas con IA...'
+                  : view === 'results'
+                    ? 'Preguntas listas para agregar'
+                    : 'Configurá la generación automática'}
               </Text>
-            )}
-          </View>
-        )}
-
-        {view === 'generating' && (
-          <View style={styles.generatingBody}>
-            <SkeletonLoader count={count} />
-            {mutationErrorMessage && (
-              <Text accessibilityRole="alert" style={styles.apiError}>
-                {mutationErrorMessage}
-              </Text>
-            )}
-          </View>
-        )}
-
-        {view === 'results' && generatedQuestions && (
-          <>
-            <ScrollView
-              style={styles.questionsScroll}
-              contentContainerStyle={styles.questionsScrollContent}
-              showsVerticalScrollIndicator
+            </View>
+            <Pressable
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Cerrar"
+              onPress={handleClose}
+              style={({ pressed }) => [
+                styles.closeButton,
+                pressed && styles.closeButtonPressed,
+              ]}
             >
-              <Text style={styles.resultTitle}>
-                {generatedQuestions.length} pregunta(s) generada(s)
-              </Text>
+              <Ionicons name="close" size={18} color={colors.textMuted} />
+            </Pressable>
+          </View>
 
-              {generatedQuestions.map((q, index) => (
-                <View key={index} style={styles.questionCard}>
-                  <Text style={styles.questionNumber}>#{index + 1}</Text>
-                  <Text style={styles.questionText}>{q.question}</Text>
-                  <View style={styles.optionsList}>
-                    {(
-                      [
-                        ['A', q.optionA],
-                        ['B', q.optionB],
-                        ['C', q.optionC],
-                        ['D', q.optionD],
-                      ] as const
-                    ).map(([letter, text]) => {
-                      const isCorrect = q.answer === letter;
-                      return (
-                        <View
-                          key={letter}
-                          style={[
-                            styles.optionRow,
-                            isCorrect && styles.optionRowCorrect,
-                          ]}
-                        >
-                          <Text
+          {view === 'form' && (
+            <View style={styles.body}>
+              <View style={styles.inputGroup}>
+                <TextField
+                  label="Tema"
+                  placeholder="Ej: Capitales del mundo, Física cuántica..."
+                  value={topic}
+                  error={localError ?? undefined}
+                  onChangeText={(text) => {
+                    setTopic(text);
+                    if (localError) setLocalError(null);
+                  }}
+                />
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>Cantidad de preguntas</Text>
+                <View style={styles.countContainer}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Menos preguntas"
+                    accessibilityState={{ disabled: count <= MIN_QUESTIONS }}
+                    style={[
+                      styles.countButton,
+                      count <= MIN_QUESTIONS && styles.countButtonDisabled,
+                    ]}
+                    onPress={() => setCount(Math.max(MIN_QUESTIONS, count - 1))}
+                    disabled={count <= MIN_QUESTIONS}
+                  >
+                    <Text
+                      style={[
+                        styles.countButtonText,
+                        count <= MIN_QUESTIONS && styles.countButtonTextDisabled,
+                      ]}
+                    >
+                      -
+                    </Text>
+                  </Pressable>
+                  <Text style={styles.countValue}>{count}</Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Más preguntas"
+                    accessibilityState={{ disabled: count >= MAX_QUESTIONS }}
+                    style={[
+                      styles.countButton,
+                      count >= MAX_QUESTIONS && styles.countButtonDisabled,
+                    ]}
+                    onPress={() => setCount(Math.min(MAX_QUESTIONS, count + 1))}
+                    disabled={count >= MAX_QUESTIONS}
+                  >
+                    <Text
+                      style={[
+                        styles.countButtonText,
+                        count >= MAX_QUESTIONS && styles.countButtonTextDisabled,
+                      ]}
+                    >
+                      +
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
+
+              <DifficultySelector value={difficulty} onChange={setDifficulty} />
+
+              <AppButton
+                label="Generar"
+                icon="sparkles"
+                fullWidth
+                onPress={handleGenerate}
+                style={styles.generateButton}
+              />
+
+              {mutationErrorMessage && (
+                <Text accessibilityRole="alert" style={styles.apiError}>
+                  {mutationErrorMessage}
+                </Text>
+              )}
+            </View>
+          )}
+
+          {view === 'generating' && (
+            <View style={styles.generatingBody}>
+              <SkeletonLoader count={count} />
+              {mutationErrorMessage && (
+                <Text accessibilityRole="alert" style={styles.apiError}>
+                  {mutationErrorMessage}
+                </Text>
+              )}
+            </View>
+          )}
+
+          {view === 'results' && generatedQuestions && (
+            <>
+              <ScrollView
+                style={styles.questionsScroll}
+                contentContainerStyle={styles.questionsScrollContent}
+                showsVerticalScrollIndicator
+              >
+                <Text style={styles.resultTitle}>
+                  {generatedQuestions.length} pregunta(s) generada(s)
+                </Text>
+
+                {generatedQuestions.map((q, index) => (
+                  <View key={index} style={styles.questionCard}>
+                    <Text style={styles.questionNumber}>#{index + 1}</Text>
+                    <Text style={styles.questionText}>{q.question}</Text>
+                    <View style={styles.optionsList}>
+                      {(
+                        [
+                          ['A', q.optionA],
+                          ['B', q.optionB],
+                          ['C', q.optionC],
+                          ['D', q.optionD],
+                        ] as const
+                      ).map(([letter, text]) => {
+                        const isCorrect = q.answer === letter;
+                        return (
+                          <View
+                            key={letter}
                             style={[
-                              styles.optionText,
-                              isCorrect && styles.correctOption,
+                              styles.optionRow,
+                              isCorrect && styles.optionRowCorrect,
                             ]}
                           >
-                            {`${letter}) ${text}`}
-                          </Text>
-                          {isCorrect ? (
-                            <Text style={styles.correctSign}>Correcta</Text>
-                          ) : null}
-                        </View>
-                      );
-                    })}
+                            <Text
+                              style={[
+                                styles.optionText,
+                                isCorrect && styles.correctOption,
+                              ]}
+                            >
+                              {`${letter}) ${text}`}
+                            </Text>
+                            {isCorrect ? (
+                              <Text style={styles.correctSign}>Correcta</Text>
+                            ) : null}
+                          </View>
+                        );
+                      })}
+                    </View>
                   </View>
-                </View>
-              ))}
-            </ScrollView>
+                ))}
+              </ScrollView>
 
-            <View style={styles.footer}>
-              <AppButton
-                label={`Agregar ${generatedQuestions.length} pregunta(s)`}
-                fullWidth
-                onPress={handleAddAll}
-              />
-            </View>
-          </>
-        )}
+              <View style={styles.footer}>
+                <AppButton
+                  label={`Agregar ${generatedQuestions.length} pregunta(s)`}
+                  fullWidth
+                  onPress={handleAddAll}
+                />
+              </View>
+            </>
+          )}
+        </SheetKeyboardAvoider>
       </BottomSheetView>
     </BottomSheetModal>
   );

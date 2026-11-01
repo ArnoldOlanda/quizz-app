@@ -1,5 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import type { ReactTestInstance } from 'react-test-renderer';
 
 import { AiGenerateModal } from '../ai-generate-modal';
@@ -493,5 +499,19 @@ describe('AiGenerateModal', () => {
       forbidden.includes(style.backgroundColor as never)
     );
     expect(offenders).toEqual([]);
+  });
+
+  it('gives the keyboard its room on Android', () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+
+    renderModal();
+
+    // Android is edge-to-edge: the window is not resized for the keyboard,
+    // so the sheet shrinks its content area instead.
+    expect(
+      screen.UNSAFE_getByType(KeyboardAvoidingView).props.behavior
+    ).toBe('height');
+
+    jest.restoreAllMocks();
   });
 });

@@ -22,6 +22,7 @@ import { DifficultySelector } from './ui/difficulty-selector';
 import {
   SheetBackdrop,
   SheetHeader,
+  SheetKeyboardAvoider,
   sheetHandleStyle,
   sheetSurfaceStyle,
 } from './ui/sheet';
@@ -185,59 +186,61 @@ export function QuizDetailsSheet() {
       topInset={spacing.xl}
     >
       <BottomSheetView style={styles.content} testID="quiz-details-content">
-        <SheetHeader
-          title={isEdit ? 'Editar quiz' : 'Nuevo quiz'}
-          subtitle={
-            isEdit
-              ? 'Actualizá el nombre y la dificultad del quiz'
-              : 'Escribí el nombre y elegí la dificultad del quiz'
-          }
-          onClose={handleClose}
-        />
-
-        <View style={styles.body}>
-          <Controller
-            control={control}
-            name="name"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <TextField
-                label="Nombre del quiz"
-                placeholder="Ej: Capitales del mundo"
-                value={value}
-                onBlur={onBlur}
-                onChangeText={onChange}
-                error={errors.name?.message}
-              />
-            )}
+        <SheetKeyboardAvoider behavior="padding">
+          <SheetHeader
+            title={isEdit ? 'Editar quiz' : 'Nuevo quiz'}
+            subtitle={
+              isEdit
+                ? 'Actualizá el nombre y la dificultad del quiz'
+                : 'Escribí el nombre y elegí la dificultad del quiz'
+            }
+            onClose={handleClose}
           />
 
-          <Controller
-            control={control}
-            name="difficulty"
-            render={({ field: { onChange, value } }) => (
-              <DifficultySelector value={value} onChange={onChange} showReadout />
-            )}
-          />
-
-          {mutationError ? (
-            <StatusNote
-              testID="quiz-details-api-error"
-              message={getErrorMessage(mutationError)}
+          <View style={styles.body}>
+            <Controller
+              control={control}
+              name="name"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <TextField
+                  label="Nombre del quiz"
+                  placeholder="Ej: Capitales del mundo"
+                  value={value}
+                  onBlur={onBlur}
+                  onChangeText={onChange}
+                  error={errors.name?.message}
+                />
+              )}
             />
-          ) : null}
-        </View>
 
-        <View
-          testID="quiz-details-action"
-          style={[styles.action, { paddingBottom: insets.bottom + spacing.lg }]}
-        >
-          <AppButton
-            label={isEdit ? 'Guardar cambios' : 'Crear quiz'}
-            fullWidth
-            loading={isPending}
-            onPress={handleSubmit(onSubmit)}
-          />
-        </View>
+            <Controller
+              control={control}
+              name="difficulty"
+              render={({ field: { onChange, value } }) => (
+                <DifficultySelector value={value} onChange={onChange} showReadout />
+              )}
+            />
+
+            {mutationError ? (
+              <StatusNote
+                testID="quiz-details-api-error"
+                message={getErrorMessage(mutationError)}
+              />
+            ) : null}
+          </View>
+
+          <View
+            testID="quiz-details-action"
+            style={[styles.action, { paddingBottom: insets.bottom + spacing.lg }]}
+          >
+            <AppButton
+              label={isEdit ? 'Guardar cambios' : 'Crear quiz'}
+              fullWidth
+              loading={isPending}
+              onPress={handleSubmit(onSubmit)}
+            />
+          </View>
+        </SheetKeyboardAvoider>
       </BottomSheetView>
     </BottomSheetModal>
   );

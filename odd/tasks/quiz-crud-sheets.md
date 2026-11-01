@@ -60,6 +60,7 @@ T8 [done] S6, S7, S8, S9, S10 — inline — seam checks, browser verification, 
 | 5 | `f03bdf3` | Shared questions screen. |
 | 6 | `58ebd51`, `1fc36c2` | The triggers and the two routes. |
 | 7 | `fd1897f`, `9ada81e` | The two defects the browser check found, and the design system. |
+| 8 | `8b4d0c1` | Post-close fix: the keyboard gives the sheets its room on Android. |
 
 ## Log
 
@@ -94,3 +95,5 @@ L14 — 2026-11-01: The browser check walked the whole flow: the library header 
 L15 — 2026-11-01: The web preview clips the bottom of a sheet whose content is taller than the sheet's frame. The shipped AI generation modal shows the same artifact in its results view, so it is a pre-existing property of the app's sheets on the web preview, not a defect of this phase. On the device the sheet's body scrolls, which is the pattern the AI modal already uses. The details sheet does not have it: it hugs its content.
 
 L16 — 2026-11-01: Phase closed. The authoring CRUD is two surfaces: the details sheet for the quiz data and one screen for the questions, with the manual question form in a sheet beside the AI sheet. Every rule the flow stated is kept, the seam checks are green and the browser walk covers every path.
+
+L17 — 2026-11-01: Post-close fix from the device: on Android the keyboard covered the sheets instead of pushing them up. Android is edge-to-edge since Expo SDK 53: the window keeps its height and the keyboard arrives as an inset, so a `KeyboardAvoidingView` without a behavior leaves the field under the keyboard. The shared chrome grew a `SheetKeyboardAvoider` that gives the keyboard its room on Android: the details sheet grows by the height of the keyboard (it hugs its content) and the question sheet and the AI sheet shrink their content area (their body scrolls). Seven tests pin the behavior, three of them on the Android branch of the platform.

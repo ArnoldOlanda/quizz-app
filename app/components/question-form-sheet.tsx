@@ -15,6 +15,7 @@ import { QuestionForm } from './question-form';
 import {
   SheetBackdrop,
   SheetHeader,
+  SheetKeyboardAvoider,
   sheetContentStyle,
   sheetHandleStyle,
   sheetSurfaceStyle,
@@ -129,36 +130,38 @@ export function QuestionFormSheet({
       topInset={spacing.xl}
     >
       <BottomSheetView style={sheetContentStyle}>
-        <SheetHeader
-          testID="question-form-sheet-header"
-          title={isEdit ? 'Editar pregunta' : 'Agregar pregunta'}
-          subtitle={
-            isEdit
-              ? 'Actualizá la pregunta y sus cuatro opciones'
-              : 'Escribí la pregunta y sus cuatro opciones'
-          }
-          onClose={handleClose}
-        />
+        <SheetKeyboardAvoider behavior="height">
+          <SheetHeader
+            testID="question-form-sheet-header"
+            title={isEdit ? 'Editar pregunta' : 'Agregar pregunta'}
+            subtitle={
+              isEdit
+                ? 'Actualizá la pregunta y sus cuatro opciones'
+                : 'Escribí la pregunta y sus cuatro opciones'
+            }
+            onClose={handleClose}
+          />
 
-        <ScrollView
-          testID="question-form-sheet-body"
-          style={styles.scroll}
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator
-        >
-          <View
-            testID="question-form-sheet-content"
-            style={[styles.form, { paddingBottom: insets.bottom + spacing.lg }]}
+          <ScrollView
+            testID="question-form-sheet-body"
+            style={styles.scroll}
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator
           >
-            <QuestionForm
-              key={sessionKey}
-              onAdd={handleSubmit}
-              onUpdate={isEdit ? handleSubmit : undefined}
-              initialData={initialData ?? null}
-            />
-          </View>
-        </ScrollView>
+            <View
+              testID="question-form-sheet-content"
+              style={[styles.form, { paddingBottom: insets.bottom + spacing.lg }]}
+            >
+              <QuestionForm
+                key={sessionKey}
+                onAdd={handleSubmit}
+                onUpdate={isEdit ? handleSubmit : undefined}
+                initialData={initialData ?? null}
+              />
+            </View>
+          </ScrollView>
+        </SheetKeyboardAvoider>
       </BottomSheetView>
     </BottomSheetModal>
   );
