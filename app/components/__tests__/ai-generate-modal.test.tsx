@@ -403,7 +403,7 @@ describe('AiGenerateModal', () => {
 
     const props = mockSheetProps[mockSheetProps.length - 1];
 
-    expect(props.snapPoints).toEqual(['60%']);
+    expect(props.snapPoints).toEqual(['50%']);
     expect(props.enableDynamicSizing).toBe(false);
     expect(props.enableContentPanningGesture).toBe(false);
     expect(props.topInset).toBe(20);

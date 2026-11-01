@@ -69,6 +69,7 @@ jest.mock('@/hooks/use-quiz', () => ({
  * observable.
  */
 const mockSheetHandles: { present: jest.Mock; dismiss: jest.Mock }[] = [];
+const mockSheetProps: Record<string, unknown>[] = [];
 
 jest.mock('@gorhom/bottom-sheet', () => {
   const React = jest.requireActual<typeof import('react')>('react');
@@ -92,6 +93,7 @@ jest.mock('@gorhom/bottom-sheet', () => {
     React.useImperativeHandle(ref, () => handle, [handle]);
 
     mockSheetHandles.push(handle);
+    mockSheetProps.push(props);
 
     const backdrop = props.backdropComponent
       ? React.createElement(props.backdropComponent, {
@@ -198,6 +200,7 @@ function renderSheet() {
 beforeEach(() => {
   jest.clearAllMocks();
   mockSheetHandles.length = 0;
+  mockSheetProps.length = 0;
 
   mockState.quiz = null;
   mockState.createError = null;
@@ -488,5 +491,19 @@ describe('QuizDetailsSheet', () => {
     expect(
       screen.UNSAFE_getByType(BottomSheetModal).props.keyboardBehavior
     ).toBe('interactive');
+  });
+
+  it('keeps the sheet mechanics of the details sheet', () => {
+    useQuizSheetStore.getState().openCreate();
+
+    renderSheet();
+
+    const props = mockSheetProps[mockSheetProps.length - 1];
+
+    // The sheet hugs its content, so the detent is the proportion it opens
+    // at, and its content can be dragged: it carries no scrollable.
+    expect(props.snapPoints).toEqual(['40%']);
+    expect(props.enableContentPanningGesture).toBe(true);
+    expect(props.keyboardBehavior).toBe('interactive');
   });
 });

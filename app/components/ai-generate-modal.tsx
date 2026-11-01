@@ -41,7 +41,7 @@ interface AiGenerateModalProps {
 
 // Stable identities: recreating the array on every render makes the sheet
 // re-evaluate its detents for no reason.
-const FORM_SNAP_POINTS = ['60%'];
+const FORM_SNAP_POINTS = ['50%'];
 const RESULTS_SNAP_POINTS = ['90%'];
 
 const MIN_QUESTIONS = 1;

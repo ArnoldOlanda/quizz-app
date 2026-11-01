@@ -47,7 +47,7 @@ import { TextField } from './ui/text-field';
 
 // Stable identity: recreating the array on every render makes the sheet
 // re-evaluate its detents for no reason.
-const SNAP_POINTS = ['60%'];
+const SNAP_POINTS = ['40%'];
 
 const DEFAULT_VALUES: CreateQuizFormData = {
   name: '',
@@ -179,7 +179,7 @@ export function QuizDetailsSheet() {
       keyboardBehavior="interactive"
       // The sheet hugs its content: the action belongs to the bottom of the
       // sheet, and a stretched content pushes it past the frame.
-      enableContentPanningGesture={false}
+      enableContentPanningGesture={true}
       onDismiss={handleDismiss}
       backdropComponent={renderBackdrop}
       backgroundStyle={sheetSurfaceStyle}

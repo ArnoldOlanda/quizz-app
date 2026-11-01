@@ -81,6 +81,7 @@ export function DifficultySelector({
 const styles = StyleSheet.create({
   group: {
     gap: spacing.sm,
+    marginBottom: spacing.md,
   },
   label: {
     color: colors.textMuted,
