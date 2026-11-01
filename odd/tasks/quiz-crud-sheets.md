@@ -60,7 +60,7 @@ T8 [done] S6, S7, S8, S9, S10 — inline — seam checks, browser verification, 
 | 5 | `f03bdf3` | Shared questions screen. |
 | 6 | `58ebd51`, `1fc36c2` | The triggers and the two routes. |
 | 7 | `fd1897f`, `9ada81e` | The two defects the browser check found, and the design system. |
-| 8 | `8b4d0c1` | Post-close fix: the keyboard gives the sheets its room on Android. |
+| 8 | `494d827` | Post-close fix: the keyboard gives the sheets its room on Android. |
 
 ## Log
 
