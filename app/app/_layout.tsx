@@ -73,7 +73,7 @@ export default function RootLayout() {
               ) : (
                 <Slot />
               )}
-              <StatusBar style="light" />
+              <StatusBar style="auto" />
             </BottomSheetModalProvider>
           </ThemeProvider>
         </QueryClientProvider>
