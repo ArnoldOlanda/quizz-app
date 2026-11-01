@@ -304,6 +304,14 @@ The letter marker on an answer option is a 32px square outline with a neutral fi
 - A title, supporting copy, and one clear next action.
 - No icon bubble. A generic glyph in a colored square says nothing about the round, the library, or the room.
 
+### Bottom sheets
+
+- One chrome for every sheet: the desk surface, the 16px top radii, the hairline edge, the handle, the backdrop that closes on a press, and the header with the title, the subtitle and a written close action.
+- A sheet carries one task — the quiz data, a manual question, the AI generation — and the screen behind it keeps the list and the actions.
+- The action of a sheet belongs to the bottom of the sheet, inside its frame. A sheet never pushes its action past the frame.
+- A sheet that carries a form scrolls its body, and the sheet's pan gesture stays disabled so the content scrolls on Android (gorhom#1801).
+- Two sheets are never open at the same time: the one that opens closes the other, and a sheet presented from another one waits for the first to be dismissed.
+
 ### Navigation
 
 - A bottom tab bar on the surface color with a hairline top edge; the active tab carries the amber accent and the inactive one muted chalk.
@@ -325,7 +333,7 @@ The migration runs screen by screen. A screen counts as migrated when it consume
 - **Solo practice** — the position of the round through `RondaRail` with no time limit, the four answers through `AnswerOption`, the outcome written out with the correct answer named by its text, the figures of the round as value and label, the review naming both answers with their text, and the footer actions through `AppButton`.
 - **Question form** — the five fields through `TextField`, with the label above the field and the validation message under it, the correct answer chosen through four quiet letter controls that announce the selection, the choice written out as “Correcta: B”, and the submit through `AppButton`.
 - **AI generation modal** — the sheet painted with the token surface, the topic through `TextField`, the count stepper and the difficulty selector as named controls, the generate action as one `AppButton` with a single icon, and the generated questions marking the correct option with the written sign “Correcta”.
-- **Create and edit** — the two authoring steps behind a compact `ScreenHeader`, the quiz name through `TextField`, the difficulty through the shared `DifficultySelector`, the added and loaded questions as rows on a `Surface` separated by hairlines with the edited row marked in writing, the AI action without emoji, and the save actions through `AppButton`.
+- **Create and edit** — two surfaces. The quiz data (the name and the difficulty) in a bottom sheet that serves both directions and opens prefilled when editing; and the questions on one screen, shared by the create route and the edit route. The screen carries the questions as rows on a `Surface` with the "Eliminar" action, the "Tocá para editar" hint and the "Editando" sign, the two add actions — "Generar con IA" and "Agregar pregunta" — the AI sheet and the manual question sheet as siblings, and the save through `AppButton`.
 - **Profile** — the identity in the header with the initial in a square-cornered tile, the upcoming features on a `Surface`, and the sign-out through `AppButton` in its danger variant.
 - **Login and register** — the title and the subtitle through `ScreenHeader`, the fields through `TextField` and the shared password field, the API failure through the shared written note, the action through `AppButton`, and the navigation links as underlined written text.
 - **Forgot password and reset password** — the same form shape, plus the token validation as a written readout and the invalid token as an `EmptyState` that names the reason and offers a new link.
@@ -353,4 +361,5 @@ The migration runs screen by screen. A screen counts as migrated when it consume
 - **Don't** color options before there is an outcome to report.
 - **Don't** show invented progress. A real zero prints as zero.
 - **Don't** offer a button that does nothing. A read-only view uses the read-only variant of the primitive.
+- **Don't** keep a form in the screen body when the user opens it on demand. It belongs in a sheet, and the screen keeps the list.
 - **Don't** add a fourth radius or a seventh type size.
