@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -6,7 +6,6 @@ import {
   Pressable,
   ActivityIndicator,
 } from 'react-native';
-import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import {
   BottomSheetModal,
@@ -17,6 +16,7 @@ import {
 } from '@gorhom/bottom-sheet';
 
 import { useQuizzes } from '@/hooks/use-quiz';
+import { useQuizSheetStore } from '@/stores/quiz-sheet.store';
 import {
   colors,
   fontFamilies,
@@ -55,9 +55,14 @@ export function QuizPickerModal({
   title = 'Elegí un quiz',
   subtitle = 'Seleccioná el quiz para esta partida',
 }: QuizPickerModalProps) {
-  const router = useRouter();
   const { data: quizzes, isLoading } = useQuizzes();
   const sheetRef = useRef<BottomSheetModal>(null);
+  const openDetailsSheet = useQuizSheetStore((state) => state.openCreate);
+
+  // The create sheet is a modal of its own: the picker dismisses itself
+  // first and the sheet is presented once the picker is gone, so the two
+  // modals are never stacked.
+  const [pendingCreate, setPendingCreate] = useState(false);
 
   const snapPoints = useMemo(() => ['55%', '88%'], []);
 
@@ -90,9 +95,18 @@ export function QuizPickerModal({
   );
 
   const handleCreateQuiz = useCallback(() => {
+    setPendingCreate(true);
     onClose();
-    router.push('/(app)/quiz/create');
-  }, [onClose, router]);
+  }, [onClose]);
+
+  const handleDismiss = useCallback(() => {
+    onClose();
+
+    if (pendingCreate) {
+      setPendingCreate(false);
+      openDetailsSheet();
+    }
+  }, [onClose, openDetailsSheet, pendingCreate]);
 
   const hasQuizzes = (quizzes?.length ?? 0) > 0;
 
@@ -102,7 +116,7 @@ export function QuizPickerModal({
       index={0}
       snapPoints={snapPoints}
       enableDynamicSizing={false}
-      onDismiss={onClose}
+      onDismiss={handleDismiss}
       backdropComponent={renderBackdrop}
       backgroundStyle={styles.sheetBackground}
       handleIndicatorStyle={styles.handleIndicator}

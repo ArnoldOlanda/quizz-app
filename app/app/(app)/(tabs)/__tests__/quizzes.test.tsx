@@ -19,6 +19,8 @@ import { AnswerOption, Difficulty, type Question, type Quiz } from '@/types';
 const mockRouterPush = jest.fn();
 const mockMutate = jest.fn();
 const mockRefetch = jest.fn();
+const mockOpenCreate = jest.fn();
+const mockOpenEdit = jest.fn();
 const mockQuizzesState: { data: Quiz[]; isLoading: boolean } = {
   data: [],
   isLoading: false,
@@ -44,6 +46,21 @@ jest.mock('expo-router', () => ({
   // renderable so the assertions report the real behavior instead of a
   // crash while the screen is still on the frozen palette.
   Link: ({ children }: { children: ReactNode }) => children,
+}));
+
+// The quiz data is collected in a bottom sheet now, so the library opens
+// that sheet through the store instead of pushing the authoring route.
+jest.mock('@/stores/quiz-sheet.store', () => ({
+  useQuizSheetStore: (
+    selector: (state: {
+      openCreate: () => void;
+      openEdit: (quizId: string) => void;
+    }) => unknown
+  ) =>
+    selector({
+      openCreate: mockOpenCreate,
+      openEdit: mockOpenEdit,
+    }),
 }));
 
 jest.mock('react-native-safe-area-context', () => {
@@ -177,7 +194,8 @@ describe('QuizzesScreen', () => {
 
     fireEvent.press(screen.getByRole('button', { name: 'Crear quiz' }));
 
-    expect(mockRouterPush).toHaveBeenCalledWith('/(app)/quiz/create');
+    expect(mockOpenCreate).toHaveBeenCalledTimes(1);
+    expect(mockRouterPush).not.toHaveBeenCalled();
   });
 
   it('offers the four difficulty filters', () => {
@@ -233,7 +251,8 @@ describe('QuizzesScreen', () => {
     fireEvent.press(screen.getByLabelText('Más opciones de Trivia de Ada'));
     fireEvent.press(screen.getByRole('button', { name: 'Editar' }));
 
-    expect(mockRouterPush).toHaveBeenCalledWith('/(app)/quiz/edit/quiz-1');
+    expect(mockOpenEdit).toHaveBeenCalledWith('quiz-1');
+    expect(mockRouterPush).not.toHaveBeenCalled();
   });
 
   it('asks for confirmation before deleting the quiz', () => {
@@ -275,7 +294,8 @@ describe('QuizzesScreen', () => {
 
     fireEvent.press(screen.getByRole('button', { name: 'Crear mi primer quiz' }));
 
-    expect(mockRouterPush).toHaveBeenCalledWith('/(app)/quiz/create');
+    expect(mockOpenCreate).toHaveBeenCalledTimes(1);
+    expect(mockRouterPush).not.toHaveBeenCalled();
   });
 
   it('shows the filtered empty state when no quiz matches the filter', () => {

@@ -13,6 +13,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useQuizzes, useDeleteQuiz } from '@/hooks/use-quiz';
+import { useQuizSheetStore } from '@/stores/quiz-sheet.store';
 import { Difficulty, type Quiz } from '@/types';
 import {
   colors,
@@ -57,6 +58,9 @@ export default function QuizzesScreen() {
   const [filter, setFilter] = useState<DifficultyFilter>('all');
   const [openQuizId, setOpenQuizId] = useState<string | null>(null);
 
+  const openDetailsSheet = useQuizSheetStore((state) => state.openCreate);
+  const openEditSheet = useQuizSheetStore((state) => state.openEdit);
+
   const filteredQuizzes = useMemo(() => {
     if (!quizzes) return [];
     if (filter === 'all') return quizzes;
@@ -75,7 +79,7 @@ export default function QuizzesScreen() {
 
   const handleEdit = (quiz: Quiz) => {
     setOpenQuizId(null);
-    router.push(`/(app)/quiz/edit/${quiz.id}`);
+    openEditSheet(quiz.id);
   };
 
   const handleDelete = (quiz: Quiz) => {
@@ -102,7 +106,7 @@ export default function QuizzesScreen() {
             icon="add"
             variant="secondary"
             size="small"
-            onPress={() => router.push('/(app)/quiz/create')}
+            onPress={openDetailsSheet}
           />
         }
       />
@@ -169,7 +173,7 @@ export default function QuizzesScreen() {
                   <AppButton
                     label="Crear mi primer quiz"
                     icon="add"
-                    onPress={() => router.push('/(app)/quiz/create')}
+                    onPress={openDetailsSheet}
                   />
                 }
               />

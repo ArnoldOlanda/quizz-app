@@ -1,4 +1,5 @@
 import { Redirect, Stack } from 'expo-router';
+import { QuizDetailsSheet } from '@/components/quiz-details-sheet';
 import { useAuthStore } from '@/stores/auth.store';
 
 export default function AppLayout() {
@@ -9,15 +10,22 @@ export default function AppLayout() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="quiz/[id]" />
-      <Stack.Screen name="quiz/create" />
-      <Stack.Screen name="quiz/edit/[id]" />
-      <Stack.Screen name="room/lobby" />
-      <Stack.Screen name="game/play" />
-      <Stack.Screen name="game/practice/[quizId]" />
-      <Stack.Screen name="game/results" />
-    </Stack>
+    <>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="quiz/[id]" />
+        <Stack.Screen name="quiz/create" />
+        <Stack.Screen name="quiz/edit/[id]" />
+        <Stack.Screen name="room/lobby" />
+        <Stack.Screen name="game/play" />
+        <Stack.Screen name="game/practice/[quizId]" />
+        <Stack.Screen name="game/results" />
+      </Stack>
+
+      {/* The quiz data sheet is presented from one place, so the library
+          and the quiz picker open the same sheet. It lives above the stack
+          so it covers whichever screen opened it. */}
+      <QuizDetailsSheet />
+    </>
   );
 }
