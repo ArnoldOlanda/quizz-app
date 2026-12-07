@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -49,9 +50,8 @@ export default function PlayScreen() {
   const timeRemaining = useGameStore((s) => s.timeRemaining);
   const myAnswer = useGameStore((s) => s.myAnswer);
   const answerSubmitted = useGameStore((s) => s.answerSubmitted);
-  const isCorrect = useGameStore((s) => s.isCorrect);
-  const correctAnswer = useGameStore((s) => s.correctAnswer);
-  const leaderboard = useGameStore((s) => s.leaderboard);
+  const questionClosed = useGameStore((s) => s.questionClosed);
+  const positions = useGameStore((s) => s.positions);
 
   const insets = useSafeAreaInsets();
   const { on, emit } = useSocket();
@@ -86,17 +86,18 @@ export default function PlayScreen() {
       useGameStore.getState().updateTimer(data.timeRemaining);
     });
 
-    const unsubQuestionEnded = on('question-ended', (data: QuestionEndedEvent) => {
-      useGameStore.getState().revealAnswer(data.correctAnswer);
+    // The question only closes the input: correctness is shown at the end.
+    const unsubQuestionEnded = on('question-ended', (_data: QuestionEndedEvent) => {
+      useGameStore.getState().closeQuestion();
     });
 
     const unsubLeaderboard = on('leaderboard-update', (data: LeaderboardUpdateEvent) => {
-      useGameStore.getState().setLeaderboard(data.leaderboard);
+      useGameStore.getState().setPositions(data.leaderboard);
     });
 
     const unsubGameEnded = on('game-ended', (data: GameEndedEvent) => {
       useGameStore.getState().endGame(data.statistics);
-      useGameStore.getState().setLeaderboard(data.finalLeaderboard);
+      useGameStore.getState().setFinalLeaderboard(data.finalLeaderboard);
       router.push('/(app)/game/results');
     });
 
@@ -110,7 +111,9 @@ export default function PlayScreen() {
   }, [isFocused, room, gameId, on]);
 
   const handleAnswer = async (option: AnswerOptionValue) => {
-    if (!gameId || !currentQuestion || !user || answerSubmitted) return;
+    if (!gameId || !currentQuestion || !user || answerSubmitted || questionClosed) {
+      return;
+    }
 
     const timeElapsed = (Date.now() - questionStartTime) / 1000;
 
@@ -130,27 +133,16 @@ export default function PlayScreen() {
   };
 
   /**
-   * The state of one option. Options stay identical until there is an
-   * outcome to report, and every outcome is written out by the primitive.
+   * The state of one option. Options stay identical until the player picks
+   * one; the pick is marked as the player's own live choice and nothing says
+   * whether it was right until the final results.
    */
   const getOptionState = (option: AnswerOptionValue): AnswerOptionState => {
-    if (phase === 'answer-feedback') {
-      if (option === correctAnswer) {
-        return 'correct';
-      }
-
-      if (option === myAnswer && option !== correctAnswer) {
-        return 'incorrect';
-      }
-
-      return 'disabled';
-    }
-
-    if (phase === 'question' && answerSubmitted) {
+    if (answerSubmitted) {
       return option === myAnswer ? 'selected' : 'disabled';
     }
 
-    return 'idle';
+    return questionClosed ? 'disabled' : 'idle';
   };
 
   const options = currentQuestion
@@ -214,56 +206,29 @@ export default function PlayScreen() {
               ))}
             </View>
 
-            {answerSubmitted && (
-              <View testID="answer-submitted" style={styles.notice}>
-                <Text style={styles.noticeTitle}>Respuesta enviada</Text>
-                <Text style={styles.noticeText}>
-                  Esperando a que termine el tiempo para mostrar el resultado.
+            {answerSubmitted || questionClosed ? (
+              <View
+                testID="answer-submitted"
+                style={[styles.notice, answerSubmitted && styles.noticeSent]}
+              >
+                {answerSubmitted ? (
+                  <Ionicons
+                    testID="answer-submitted-check"
+                    name="checkmark-circle-outline"
+                    size={18}
+                    color={colors.success}
+                  />
+                ) : null}
+                <Text
+                  style={[
+                    styles.noticeTitle,
+                    answerSubmitted && styles.noticeTitleSent,
+                  ]}
+                >
+                  {answerSubmitted ? 'Respuesta enviada' : 'Tiempo agotado'}
                 </Text>
               </View>
-            )}
-          </>
-        )}
-
-        {phase === 'answer-feedback' && (
-          <>
-            <View style={styles.feedback}>
-              {myAnswer === null ? (
-                <>
-                  <Text style={[styles.feedbackTitle, styles.feedbackTimeout]}>
-                    Se acabó el tiempo
-                  </Text>
-                  <Text style={styles.correctAnswer}>
-                    La respuesta correcta era: {correctAnswer}
-                  </Text>
-                </>
-              ) : isCorrect ? (
-                <Text style={[styles.feedbackTitle, styles.feedbackCorrect]}>
-                  Correcto
-                </Text>
-              ) : (
-                <>
-                  <Text style={[styles.feedbackTitle, styles.feedbackIncorrect]}>
-                    Incorrecto
-                  </Text>
-                  <Text style={styles.correctAnswer}>
-                    La respuesta correcta era: {correctAnswer}
-                  </Text>
-                </>
-              )}
-            </View>
-
-            <View style={styles.options}>
-              {options.map(({ option, text }) => (
-                <AnswerOption
-                  key={option}
-                  letter={option}
-                  text={text}
-                  state={getOptionState(option)}
-                  onPress={() => handleAnswer(option)}
-                />
-              ))}
-            </View>
+            ) : null}
           </>
         )}
 
@@ -272,8 +237,8 @@ export default function PlayScreen() {
             <Text style={styles.sectionTitle}>Ranking</Text>
 
             <View style={styles.leaderboard}>
-              {[...leaderboard]
-                .sort((a, b) => a.rank - b.rank || b.points - a.points)
+              {[...positions]
+                .sort((a, b) => a.rank - b.rank)
                 .slice(0, 5)
                 .map((entry, index) => (
                   <View
@@ -286,17 +251,10 @@ export default function PlayScreen() {
                   >
                     <Text style={styles.leaderboardRank}>{`#${index + 1}`}</Text>
 
-                    <View style={styles.leaderboardInfo}>
-                      <Text style={styles.leaderboardName}>
-                        {entry.playerName}
-                        {entry.playerId === user?.id && ' (vos)'}
-                      </Text>
-                      <Text style={styles.leaderboardStats}>
-                        {entry.correctAnswers} correctas · {entry.points} pts
-                      </Text>
-                    </View>
-
-                    <Text style={styles.leaderboardPoints}>{entry.points}</Text>
+                    <Text style={styles.leaderboardName}>
+                      {entry.playerName}
+                      {entry.playerId === user?.id && ' (vos)'}
+                    </Text>
                   </View>
                 ))}
             </View>
@@ -342,12 +300,18 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   notice: {
+    flexDirection: 'row',
+    alignItems: 'center',
     padding: spacing.lg,
     borderRadius: radii.md,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    gap: spacing.xs,
+    gap: spacing.sm,
+  },
+  noticeSent: {
+    backgroundColor: colors.successSurface,
+    borderColor: colors.success,
   },
   noticeTitle: {
     color: colors.text,
@@ -355,37 +319,8 @@ const styles = StyleSheet.create({
     fontWeight: fontWeights.medium,
     fontSize: fontSizes.body,
   },
-  noticeText: {
-    color: colors.textMuted,
-    fontFamily: fontFamilies.regular,
-    fontWeight: fontWeights.regular,
-    fontSize: fontSizes.label,
-  },
-  feedback: {
-    gap: spacing.sm,
-    alignItems: 'center',
-  },
-  feedbackTitle: {
-    fontFamily: fontFamilies.semibold,
-    fontWeight: fontWeights.semibold,
-    fontSize: fontSizes.title,
-    textAlign: 'center',
-  },
-  feedbackCorrect: {
+  noticeTitleSent: {
     color: colors.success,
-  },
-  feedbackIncorrect: {
-    color: colors.danger,
-  },
-  feedbackTimeout: {
-    color: colors.warning,
-  },
-  correctAnswer: {
-    color: colors.textMuted,
-    fontFamily: fontFamilies.regular,
-    fontWeight: fontWeights.regular,
-    fontSize: fontSizes.body,
-    textAlign: 'center',
   },
   section: {
     gap: spacing.md,
@@ -420,26 +355,11 @@ const styles = StyleSheet.create({
     fontWeight: fontWeights.semibold,
     fontSize: fontSizes.body,
   },
-  leaderboardInfo: {
-    flex: 1,
-  },
   leaderboardName: {
+    flex: 1,
     color: colors.text,
     fontFamily: fontFamilies.regular,
     fontWeight: fontWeights.regular,
-    fontSize: fontSizes.body,
-  },
-  leaderboardStats: {
-    marginTop: spacing.xs,
-    color: colors.textMuted,
-    fontFamily: fontFamilies.regular,
-    fontWeight: fontWeights.regular,
-    fontSize: fontSizes.caption,
-  },
-  leaderboardPoints: {
-    color: colors.text,
-    fontFamily: fontFamilies.semibold,
-    fontWeight: fontWeights.semibold,
     fontSize: fontSizes.body,
   },
 });

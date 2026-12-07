@@ -11,8 +11,9 @@ const initialState = () => ({
   leaderboard: [],
   myAnswer: null,
   answerSubmitted: false,
-  isCorrect: null,
-  correctAnswer: null,
+  questionClosed: false,
+  positions: [],
+  gameQuestions: [],
   finalStats: null,
 });
 
@@ -20,11 +21,15 @@ const resetStore = () => {
   useGameStore.setState(initialState());
 };
 
-const makeQuestion = () =>
+const makeQuestion = (id = 'q1') =>
   ({
-    id: 'q1',
-    text: 'What is 2+2?',
-    options: ['3', '4', '5'],
+    id,
+    question: 'What is 2+2?',
+    optionA: '3',
+    optionB: '4',
+    optionC: '5',
+    optionD: '6',
+    answer: '',
   }) as never;
 
 describe('useGameStore', () => {
@@ -42,6 +47,18 @@ describe('useGameStore', () => {
     it('stores the game id', () => {
       useGameStore.getState().setGameId('game-123');
       expect(useGameStore.getState().gameId).toBe('game-123');
+    });
+  });
+
+  describe('setGameId questions', () => {
+    it('forgets the questions of a previous game when the game changes', () => {
+      useGameStore.getState().setGameId('g1');
+      useGameStore.getState().startQuestion(makeQuestion(), 0, 30);
+      useGameStore.getState().setGameId('g1');
+      expect(useGameStore.getState().gameQuestions).toHaveLength(1);
+
+      useGameStore.getState().setGameId('g2');
+      expect(useGameStore.getState().gameQuestions).toEqual([]);
     });
   });
 
@@ -67,8 +84,7 @@ describe('useGameStore', () => {
       useGameStore.setState({
         myAnswer: 'old-answer',
         answerSubmitted: true,
-        isCorrect: true,
-        correctAnswer: 'old',
+        questionClosed: true,
       });
 
       useGameStore.getState().startQuestion(makeQuestion(), 0, 20);
@@ -76,8 +92,19 @@ describe('useGameStore', () => {
       const s = useGameStore.getState();
       expect(s.myAnswer).toBeNull();
       expect(s.answerSubmitted).toBe(false);
-      expect(s.isCorrect).toBeNull();
-      expect(s.correctAnswer).toBeNull();
+      expect(s.questionClosed).toBe(false);
+    });
+
+    it('remembers every question of the game once, in order', () => {
+      const { startQuestion } = useGameStore.getState();
+      startQuestion(makeQuestion('q1'), 0, 30);
+      startQuestion(makeQuestion('q2'), 1, 30);
+      startQuestion(makeQuestion('q1'), 0, 30);
+
+      expect(useGameStore.getState().gameQuestions.map((q) => q.id)).toEqual([
+        'q1',
+        'q2',
+      ]);
     });
   });
 
@@ -98,40 +125,45 @@ describe('useGameStore', () => {
     });
   });
 
-  describe('revealAnswer', () => {
-    it('marks isCorrect=true when myAnswer equals correctAnswer', () => {
-      useGameStore.getState().submitAnswer('4');
-      useGameStore.getState().revealAnswer('4');
+  describe('closeQuestion', () => {
+    it('closes the input without revealing any outcome', () => {
+      useGameStore.getState().submitAnswer('B');
+      useGameStore.getState().closeQuestion();
 
       const s = useGameStore.getState();
-      expect(s.phase).toBe('answer-feedback');
-      expect(s.correctAnswer).toBe('4');
-      expect(s.isCorrect).toBe(true);
-    });
-
-    it('marks isCorrect=false when myAnswer differs from correctAnswer', () => {
-      useGameStore.getState().submitAnswer('3');
-      useGameStore.getState().revealAnswer('4');
-
-      expect(useGameStore.getState().isCorrect).toBe(false);
-    });
-
-    it('marks isCorrect=false when no answer was submitted (myAnswer is null)', () => {
-      // myAnswer defaults to null
-      useGameStore.getState().revealAnswer('4');
-
-      expect(useGameStore.getState().isCorrect).toBe(false);
+      expect(s.questionClosed).toBe(true);
+      expect(s.phase).toBe('waiting');
+      expect(s.myAnswer).toBe('B');
+      expect(s).not.toHaveProperty('isCorrect');
+      expect(s).not.toHaveProperty('correctAnswer');
+      expect(s).not.toHaveProperty('revealAnswer');
     });
   });
 
-  describe('setLeaderboard', () => {
-    it('transitions to the leaderboard phase and stores leaderboard data', () => {
-      const board = [{ id: 'p1', name: 'Alice', score: 100 }] as never;
+  describe('setPositions', () => {
+    it('transitions to the leaderboard phase and stores positions only', () => {
+      const positions = [{ playerId: 'p1', playerName: 'Alice', rank: 1 }];
 
-      useGameStore.getState().setLeaderboard(board);
+      useGameStore.getState().setPositions(positions);
 
       const s = useGameStore.getState();
       expect(s.phase).toBe('leaderboard');
+      expect(s.positions).toEqual(positions);
+      expect(s.leaderboard).toEqual([]);
+    });
+  });
+
+  describe('setFinalLeaderboard', () => {
+    it('stores the final leaderboard without changing the phase', () => {
+      const board = [
+        { playerId: 'p1', playerName: 'Alice', points: 10, correctAnswers: 1, rank: 1, medal: 'gold' },
+      ] as never;
+
+      useGameStore.getState().endGame({ totalQuestions: 1, averageScore: 10 });
+      useGameStore.getState().setFinalLeaderboard(board);
+
+      const s = useGameStore.getState();
+      expect(s.phase).toBe('ended');
       expect(s.leaderboard).toEqual(board);
     });
   });
@@ -157,6 +189,8 @@ describe('useGameStore', () => {
     it('returns the store to its initial state', () => {
       useGameStore.getState().setGameId('game-123');
       useGameStore.getState().setTotalQuestions(10);
+      useGameStore.getState().startQuestion(makeQuestion(), 0, 30);
+      useGameStore.getState().closeQuestion();
 
       useGameStore.getState().reset();
 

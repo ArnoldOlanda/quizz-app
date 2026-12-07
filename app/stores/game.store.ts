@@ -1,11 +1,14 @@
 import { create } from 'zustand';
-import type { LeaderboardEntry, GameQuestion } from '@/types';
+import type {
+  LeaderboardEntry,
+  LeaderboardPosition,
+  GameQuestion,
+} from '@/types';
 
 export type GamePhase =
   | 'waiting'
   | 'countdown'
   | 'question'
-  | 'answer-feedback'
   | 'leaderboard'
   | 'ended';
 
@@ -17,11 +20,16 @@ interface GameState {
   totalQuestions: number;
   questionTimeLimit: number;
   timeRemaining: number;
+  /** Live ranking: positions only, points are revealed at the end. */
+  positions: LeaderboardPosition[];
+  /** Final leaderboard, with points, set when the game ends. */
   leaderboard: LeaderboardEntry[];
   myAnswer: string | null;
   answerSubmitted: boolean;
-  isCorrect: boolean | null;
-  correctAnswer: string | null;
+  /** The question stopped accepting answers. No outcome is kept. */
+  questionClosed: boolean;
+  /** Every question of the game received so far, for the final review. */
+  gameQuestions: GameQuestion[];
   finalStats: {
     totalQuestions: number;
     averageScore: number;
@@ -32,8 +40,9 @@ interface GameState {
   startQuestion: (question: GameQuestion, index: number, timeLimit: number) => void;
   updateTimer: (timeRemaining: number) => void;
   submitAnswer: (answer: string) => void;
-  revealAnswer: (correctAnswer: string) => void;
-  setLeaderboard: (leaderboard: LeaderboardEntry[]) => void;
+  closeQuestion: () => void;
+  setPositions: (positions: LeaderboardPosition[]) => void;
+  setFinalLeaderboard: (leaderboard: LeaderboardEntry[]) => void;
   setPhase: (phase: GamePhase) => void;
   endGame: (stats: { totalQuestions: number; averageScore: number }) => void;
   reset: () => void;
@@ -47,19 +56,23 @@ export const useGameStore = create<GameState>((set) => ({
   totalQuestions: 0,
   questionTimeLimit: 0,
   timeRemaining: 0,
+  positions: [],
   leaderboard: [],
   myAnswer: null,
   answerSubmitted: false,
-  isCorrect: null,
-  correctAnswer: null,
+  questionClosed: false,
+  gameQuestions: [],
   finalStats: null,
 
-  setGameId: (gameId) => set({ gameId }),
+  setGameId: (gameId) =>
+    set((state) =>
+      state.gameId === gameId ? { gameId } : { gameId, gameQuestions: [] }
+    ),
 
   setTotalQuestions: (totalQuestions) => set({ totalQuestions }),
 
   startQuestion: (question, index, timeLimit) =>
-    set({
+    set((state) => ({
       phase: 'question',
       currentQuestion: question,
       currentQuestionIndex: index,
@@ -67,9 +80,11 @@ export const useGameStore = create<GameState>((set) => ({
       timeRemaining: timeLimit,
       myAnswer: null,
       answerSubmitted: false,
-      isCorrect: null,
-      correctAnswer: null,
-    }),
+      questionClosed: false,
+      gameQuestions: state.gameQuestions.some((q) => q.id === question.id)
+        ? state.gameQuestions
+        : [...state.gameQuestions, question],
+    })),
 
   updateTimer: (timeRemaining) => set({ timeRemaining }),
 
@@ -79,18 +94,15 @@ export const useGameStore = create<GameState>((set) => ({
       answerSubmitted: true,
     }),
 
-  revealAnswer: (correctAnswer) =>
-    set((state) => ({
-      phase: 'answer-feedback',
-      correctAnswer,
-      isCorrect: state.myAnswer ? state.myAnswer === correctAnswer : false,
-    })),
+  closeQuestion: () => set({ questionClosed: true }),
 
-  setLeaderboard: (leaderboard) =>
+  setPositions: (positions) =>
     set({
       phase: 'leaderboard',
-      leaderboard,
+      positions,
     }),
+
+  setFinalLeaderboard: (leaderboard) => set({ leaderboard }),
 
   setPhase: (phase) => set({ phase }),
 
@@ -109,11 +121,12 @@ export const useGameStore = create<GameState>((set) => ({
       totalQuestions: 0,
       questionTimeLimit: 0,
       timeRemaining: 0,
+      positions: [],
       leaderboard: [],
       myAnswer: null,
       answerSubmitted: false,
-      isCorrect: null,
-      correctAnswer: null,
+      questionClosed: false,
+      gameQuestions: [],
       finalStats: null,
     }),
 }));

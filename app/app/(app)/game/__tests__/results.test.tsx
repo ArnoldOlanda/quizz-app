@@ -10,6 +10,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { api } from '@/lib';
 
 import ResultsScreen from '../results';
 import { useAuthStore } from '@/stores/auth.store';
@@ -17,6 +19,14 @@ import { useRoomStore } from '@/stores/room.store';
 import { useGameStore } from '@/stores/game.store';
 import { RoomStatus } from '@/types';
 import { colors, fontFamilies, fontSizes } from '@/constants/design-system';
+
+jest.mock('@/lib', () => ({
+  api: {
+    get: jest.fn(),
+  },
+}));
+
+const mockedApi = jest.mocked(api);
 
 const mockCalls: string[] = [];
 const mockRouterReplace = jest.fn((...args: unknown[]) => {
@@ -88,11 +98,96 @@ const LEADERBOARD = [
 ];
 
 function renderResults() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  });
+
   return render(
-    <SafeAreaProvider initialMetrics={METRICS}>
-      <ResultsScreen />
-    </SafeAreaProvider>
+    <QueryClientProvider client={client}>
+      <SafeAreaProvider initialMetrics={METRICS}>
+        <ResultsScreen />
+      </SafeAreaProvider>
+    </QueryClientProvider>
   );
+}
+
+const GAME_QUESTIONS = [
+  {
+    id: 'q1',
+    question: '¿Capital de Francia?',
+    optionA: 'París',
+    optionB: 'Lyon',
+    optionC: 'Marsella',
+    optionD: 'Niza',
+    answer: '',
+  },
+  {
+    id: 'q2',
+    question: '¿Capital de Italia?',
+    optionA: 'Milán',
+    optionB: 'Roma',
+    optionC: 'Turín',
+    optionD: 'Nápoles',
+    answer: '',
+  },
+  {
+    id: 'q3',
+    question: '¿Capital de España?',
+    optionA: 'Madrid',
+    optionB: 'Sevilla',
+    optionC: 'Bilbao',
+    optionD: 'Vigo',
+    answer: '',
+  },
+];
+
+function resultsResponse(
+  players: { playerId: string; answers: unknown[] }[] = [
+    {
+      playerId: 'user-2',
+      answers: [
+        {
+          questionId: 'q1',
+          questionText: '¿Capital de Francia?',
+          playerAnswer: 'B',
+          correctAnswer: 'A',
+          isCorrect: false,
+          responseTime: 4,
+          pointsEarned: 0,
+        },
+      ],
+    },
+    {
+      playerId: 'user-1',
+      answers: [
+        {
+          questionId: 'q2',
+          questionText: '¿Capital de Italia?',
+          playerAnswer: 'A',
+          correctAnswer: 'B',
+          isCorrect: false,
+          responseTime: 6,
+          pointsEarned: 0,
+        },
+        {
+          questionId: 'q1',
+          questionText: '¿Capital de Francia?',
+          playerAnswer: 'A',
+          correctAnswer: 'A',
+          isCorrect: true,
+          responseTime: 3,
+          pointsEarned: 1450,
+        },
+      ],
+    },
+  ]
+) {
+  return { data: { data: { gameId: 'game-1', players } } } as never;
+}
+
+async function expandReview() {
+  fireEvent.press(screen.getByRole('button', { name: 'Ver mis respuestas' }));
+  await screen.findByTestId('results-review-list');
 }
 
 function styleOf(element: ReactTestInstance): ViewStyle & TextStyle {
@@ -131,7 +226,9 @@ describe('ResultsScreen', () => {
       gameId: 'game-1',
       leaderboard: LEADERBOARD,
       finalStats: { totalQuestions: 10, averageScore: 70 },
+      gameQuestions: GAME_QUESTIONS,
     });
+    mockedApi.get.mockResolvedValue(resultsResponse());
   });
 
   it('announces the winner in writing and gives the name the display scale', () => {
@@ -224,6 +321,120 @@ describe('ResultsScreen', () => {
     act(() => {
       useRoomStore.setState({ clearRoom: realClearRoom });
       useGameStore.setState({ reset: realReset });
+    });
+  });
+
+  describe('answer review', () => {
+    it('is collapsed by default and does not fetch anything yet', () => {
+      renderResults();
+
+      const toggle = screen.getByRole('button', { name: 'Ver mis respuestas' });
+      expect(toggle.props.accessibilityState).toMatchObject({ expanded: false });
+      expect(screen.queryByTestId('results-review-list')).toBeNull();
+      expect(screen.queryByText('Tu respuesta', { exact: false })).toBeNull();
+      expect(mockedApi.get).not.toHaveBeenCalled();
+    });
+
+    it('expands on press, announces it and fetches the game results', async () => {
+      renderResults();
+
+      await expandReview();
+
+      const toggle = screen.getByRole('button', { name: 'Ver mis respuestas' });
+      expect(toggle.props.accessibilityState).toMatchObject({ expanded: true });
+      expect(mockedApi.get).toHaveBeenCalledWith('/answers/game/game-1/results');
+    });
+
+    it('collapses again on a second press', async () => {
+      renderResults();
+      await expandReview();
+
+      fireEvent.press(screen.getByRole('button', { name: 'Ver mis respuestas' }));
+
+      expect(screen.queryByTestId('results-review-list')).toBeNull();
+      expect(
+        screen.getByRole('button', { name: 'Ver mis respuestas' }).props
+          .accessibilityState
+      ).toMatchObject({ expanded: false });
+    });
+
+    it('lists every question in game order with the written mark of the player own answers', async () => {
+      renderResults();
+      await expandReview();
+
+      const first = screen.getByTestId('results-review-0');
+      expect(within(first).getByText('¿Capital de Francia?')).toBeTruthy();
+      expect(within(first).getByText('Correcta')).toBeTruthy();
+      expect(within(first).getByText('Tu respuesta: A — París')).toBeTruthy();
+      expect(within(first).getByText('Correcta: A — París')).toBeTruthy();
+      expect(within(first).getByText('1450 pts')).toBeTruthy();
+
+      const second = screen.getByTestId('results-review-1');
+      expect(within(second).getByText('¿Capital de Italia?')).toBeTruthy();
+      expect(within(second).getByText('Incorrecta')).toBeTruthy();
+      expect(within(second).getByText('Tu respuesta: A — Milán')).toBeTruthy();
+      expect(within(second).getByText('Correcta: B — Roma')).toBeTruthy();
+
+      expect(screen.getAllByTestId(/^results-review-\d+$/)).toHaveLength(3);
+    });
+
+    it('lists a question the player did not answer as Sin respuesta', async () => {
+      renderResults();
+      await expandReview();
+
+      const third = screen.getByTestId('results-review-2');
+      expect(within(third).getByText('¿Capital de España?')).toBeTruthy();
+      expect(within(third).getByText('Sin respuesta')).toBeTruthy();
+      expect(within(third).queryByText('Correcta')).toBeNull();
+      expect(within(third).queryByText('Incorrecta')).toBeNull();
+      expect(within(third).queryByText(/^Tu respuesta/)).toBeNull();
+    });
+
+    it('lists every question as Sin respuesta when the player has no answers saved', async () => {
+      mockedApi.get.mockResolvedValue(
+        resultsResponse([{ playerId: 'user-2', answers: [] }])
+      );
+
+      renderResults();
+      await expandReview();
+
+      expect(screen.getAllByText('Sin respuesta')).toHaveLength(3);
+    });
+
+    it('writes a loading state while the answers load', async () => {
+      mockedApi.get.mockReturnValue(new Promise(() => undefined) as never);
+
+      renderResults();
+      fireEvent.press(screen.getByRole('button', { name: 'Ver mis respuestas' }));
+
+      expect(await screen.findByText('Cargando tus respuestas...')).toBeTruthy();
+    });
+
+    it('writes an error state and retries from its action', async () => {
+      mockedApi.get.mockRejectedValueOnce(new Error('network'));
+
+      renderResults();
+      fireEvent.press(screen.getByRole('button', { name: 'Ver mis respuestas' }));
+
+      expect(
+        await screen.findByText('No pudimos cargar tus respuestas.')
+      ).toBeTruthy();
+
+      fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+
+      expect(await screen.findByTestId('results-review-list')).toBeTruthy();
+      expect(mockedApi.get).toHaveBeenCalledTimes(2);
+    });
+
+    it('colors the marks with status tones and always writes them', async () => {
+      renderResults();
+      await expandReview();
+
+      const ok = within(screen.getByTestId('results-review-0')).getByText('Correcta');
+      const bad = within(screen.getByTestId('results-review-1')).getByText('Incorrecta');
+
+      expect(styleOf(ok).color).toBe(colors.success);
+      expect(styleOf(bad).color).toBe(colors.danger);
     });
   });
 

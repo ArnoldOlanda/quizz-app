@@ -84,15 +84,21 @@ export interface QuestionStartedEvent {
   timeRemaining: number;
 }
 
+/** The question closed. Correctness is only revealed when the game ends. */
 export interface QuestionEndedEvent {
   questionNumber: number;
-  correctAnswer: string;
-  explanation: string;
+}
+
+/** Position in the live ranking: no points, no correct counts. */
+export interface LeaderboardPosition {
+  playerId: string;
+  playerName: string;
+  rank: number;
 }
 
 export interface LeaderboardUpdateEvent {
   questionNumber: number;
-  leaderboard: LeaderboardEntry[];
+  leaderboard: LeaderboardPosition[];
 }
 
 export interface GameStartedEvent {

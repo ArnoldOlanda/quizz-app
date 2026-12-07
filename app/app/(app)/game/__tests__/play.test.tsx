@@ -105,7 +105,12 @@ const QUESTION = {
   answer: '',
 };
 
-const LEADERBOARD = [
+const POSITIONS = [
+  { playerId: 'user-1', playerName: 'Ana', rank: 1 },
+  { playerId: 'user-2', playerName: 'Beto', rank: 2 },
+];
+
+const FINAL_LEADERBOARD = [
   {
     playerId: 'user-1',
     playerName: 'Ana',
@@ -130,6 +135,20 @@ function renderPlay() {
       <PlayScreen />
     </SafeAreaProvider>
   );
+}
+
+/** Nothing on the live round may say whether an answer was right or wrong. */
+function expectNoOutcome() {
+  for (const text of [
+    'Correcto',
+    'Incorrecto',
+    'Correcta',
+    'Incorrecta',
+    'Se acabó el tiempo',
+  ]) {
+    expect(screen.queryByText(text)).toBeNull();
+  }
+  expect(screen.queryByText(/La respuesta correcta era/)).toBeNull();
 }
 
 function styleOf(element: ReactTestInstance): ViewStyle & TextStyle {
@@ -164,9 +183,10 @@ describe('PlayScreen', () => {
       timeRemaining: 12,
       myAnswer: null,
       answerSubmitted: false,
-      isCorrect: null,
-      correctAnswer: null,
+      questionClosed: false,
+      positions: [],
       leaderboard: [],
+      gameQuestions: [],
     });
   });
 
@@ -263,7 +283,7 @@ describe('PlayScreen', () => {
     expect(screen.getByText('Preparando pregunta...')).toBeTruthy();
   });
 
-  it('confirms the submitted answer while the round waits for the outcome', () => {
+  it('confirms the submitted answer without revealing any outcome', () => {
     useGameStore.setState({ answerSubmitted: true, myAnswer: AnswerOptionValue.A });
 
     renderPlay();
@@ -271,72 +291,143 @@ describe('PlayScreen', () => {
     const notice = screen.getByTestId('answer-submitted');
     expect(within(notice).getByText('Respuesta enviada')).toBeTruthy();
     expect(
-      within(notice).getByText(
-        'Esperando a que termine el tiempo para mostrar el resultado.'
+      within(notice).queryByText(
+        'Los resultados se muestran al final de la partida.'
       )
+    ).toBeNull();
+    expectNoOutcome();
+  });
+
+  it('marks the submitted answer with a check on the success surface', () => {
+    useGameStore.setState({ answerSubmitted: true, myAnswer: AnswerOptionValue.A });
+
+    renderPlay();
+
+    const notice = screen.getByTestId('answer-submitted');
+    expect(within(notice).getByTestId('answer-submitted-check')).toBeTruthy();
+    expect(StyleSheet.flatten(notice.props.style)).toMatchObject({
+      backgroundColor: colors.successSurface,
+    });
+  });
+
+  it('keeps the time-out notice neutral, without the check', () => {
+    useGameStore.setState({
+      answerSubmitted: false,
+      questionClosed: true,
+      myAnswer: null,
+    });
+
+    renderPlay();
+
+    const notice = screen.getByTestId('answer-submitted');
+    expect(within(notice).getByText('Tiempo agotado')).toBeTruthy();
+    expect(within(notice).queryByTestId('answer-submitted-check')).toBeNull();
+    expect(StyleSheet.flatten(notice.props.style)).toMatchObject({
+      backgroundColor: colors.surface,
+    });
+  });
+
+  it('keeps the options neutral after answering: only the pick is marked', () => {
+    useGameStore.setState({ answerSubmitted: true, myAnswer: AnswerOptionValue.B });
+
+    renderPlay();
+
+    expect(screen.queryByText('Correcta')).toBeNull();
+    expect(screen.queryByText('Incorrecta')).toBeNull();
+    expect(
+      screen.getByRole('button', { name: /Opción B: Lyon/ })
     ).toBeTruthy();
   });
 
-  it('writes the correct outcome and marks the correct option', () => {
-    useGameStore.setState({
-      phase: 'answer-feedback',
-      answerSubmitted: true,
-      myAnswer: AnswerOptionValue.A,
-      isCorrect: true,
-      correctAnswer: AnswerOptionValue.A,
+  it('stores the question it receives for the final review', () => {
+    renderPlay();
+
+    act(() => {
+      mockSocketHandlers['question-started']?.({
+        questionNumber: 3,
+        question: {
+          id: 'question-9',
+          text: '¿2+2?',
+          options: ['3', '4', '5', '6'],
+          timeLimit: 30,
+        },
+        timeRemaining: 30,
+      });
     });
 
-    renderPlay();
-
-    expect(screen.getByText('Correcto')).toBeTruthy();
-    expect(screen.getByText('Correcta')).toBeTruthy();
+    expect(useGameStore.getState().gameQuestions).toEqual([
+      {
+        id: 'question-9',
+        question: '¿2+2?',
+        optionA: '3',
+        optionB: '4',
+        optionC: '5',
+        optionD: '6',
+        answer: '',
+      },
+    ]);
   });
 
-  it('writes the wrong outcome and marks the wrong option', () => {
-    useGameStore.setState({
-      phase: 'answer-feedback',
-      answerSubmitted: true,
-      myAnswer: AnswerOptionValue.B,
-      isCorrect: false,
-      correctAnswer: AnswerOptionValue.A,
+  it('ends the input on question-ended without revealing the outcome', () => {
+    useGameStore.setState({ answerSubmitted: true, myAnswer: AnswerOptionValue.B });
+
+    renderPlay();
+
+    act(() => {
+      mockSocketHandlers['question-ended']?.({ questionNumber: 2 });
     });
 
-    renderPlay();
-
-    expect(screen.getByText('Incorrecto')).toBeTruthy();
-    expect(screen.getByText('Incorrecta')).toBeTruthy();
-    expect(screen.getByText('La respuesta correcta era: A')).toBeTruthy();
+    expect(useGameStore.getState().questionClosed).toBe(true);
+    expect(useGameStore.getState().phase).toBe('question');
+    expect(screen.getByText('Respuesta enviada')).toBeTruthy();
+    expectNoOutcome();
   });
 
-  it('writes the timeout outcome when the player did not answer', () => {
-    useGameStore.setState({
-      phase: 'answer-feedback',
-      answerSubmitted: false,
-      myAnswer: null,
-      isCorrect: false,
-      correctAnswer: AnswerOptionValue.A,
+  it('writes a neutral timeout when the question closed without an answer', () => {
+    renderPlay();
+
+    act(() => {
+      mockSocketHandlers['question-ended']?.({ questionNumber: 2 });
     });
 
-    renderPlay();
-
-    expect(screen.getByText('Se acabó el tiempo')).toBeTruthy();
-    expect(screen.getByText('La respuesta correcta era: A')).toBeTruthy();
+    expect(screen.getByText('Tiempo agotado')).toBeTruthy();
+    expectNoOutcome();
   });
 
-  it('shows the leaderboard with written positions and no medals', () => {
-    useGameStore.setState({ phase: 'leaderboard', leaderboard: LEADERBOARD });
+  it('does not emit an answer once the question closed', async () => {
+    useGameStore.setState({ questionClosed: true });
 
     renderPlay();
+
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: /Opción B: Lyon/ }));
+      await Promise.resolve();
+    });
+
+    expect(mockEmit).not.toHaveBeenCalled();
+  });
+
+  it('shows the live ranking with written positions only: no points, no correct counts, no medals', () => {
+    renderPlay();
+
+    act(() => {
+      mockSocketHandlers['leaderboard-update']?.({
+        questionNumber: 2,
+        leaderboard: POSITIONS,
+      });
+    });
 
     expect(screen.getByText('#1')).toBeTruthy();
     expect(screen.getByText('#2')).toBeTruthy();
     expect(screen.getByText('Ana (vos)')).toBeTruthy();
-    expect(screen.getByText('3 correctas · 40 pts')).toBeTruthy();
-    expect(screen.getByText('40')).toBeTruthy();
+    expect(screen.getByText('Beto')).toBeTruthy();
+    expect(screen.queryByText(/pts/)).toBeNull();
+    expect(screen.queryByText(/correctas/)).toBeNull();
+    expect(screen.queryByText('40')).toBeNull();
   });
 
   it('marks the player own row with the accent zone', () => {
-    useGameStore.setState({ phase: 'leaderboard', leaderboard: LEADERBOARD });
+    useGameStore.setState({ phase: 'leaderboard', positions: POSITIONS });
 
     renderPlay();
 
@@ -354,12 +445,14 @@ describe('PlayScreen', () => {
       mockSocketHandlers['game-ended']?.({
         gameId: 'game-1',
         endedAt: '2026-01-01T00:00:00.000Z',
-        finalLeaderboard: LEADERBOARD,
+        finalLeaderboard: FINAL_LEADERBOARD,
         statistics: { totalQuestions: 10, averageScore: 70 },
       });
     });
 
     expect(mockRouterPush).toHaveBeenCalledWith('/(app)/game/results');
+    expect(useGameStore.getState().phase).toBe('ended');
+    expect(useGameStore.getState().leaderboard).toEqual(FINAL_LEADERBOARD);
   });
 
   it('leaves the round when there is no room or no game to play', () => {

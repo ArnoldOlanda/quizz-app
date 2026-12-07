@@ -26,6 +26,7 @@ export type {
   Game,
   GameQuestion,
   LeaderboardEntry,
+  LeaderboardPosition,
   CreateRoomRequest,
   JoinRoomRequest,
   SubmitAnswerRequest,
@@ -35,3 +36,4 @@ export type {
   GameStartedEvent,
   GameEndedEvent,
 } from './room';
+export type { AnswerDetail, PlayerResult, GameResults } from './answer';
