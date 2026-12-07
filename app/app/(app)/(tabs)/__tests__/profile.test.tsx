@@ -14,6 +14,17 @@ jest.mock('@/stores/auth.store', () => ({
   ) => selector({ ...mockAuthState, logout: mockLogout }),
 }));
 
+const mockRefetch = jest.fn();
+const mockStatsState: {
+  data: unknown;
+  isLoading: boolean;
+  isError: boolean;
+} = { data: undefined, isLoading: false, isError: false };
+
+jest.mock('@/services/answer.service', () => ({
+  useMyStatistics: () => ({ ...mockStatsState, refetch: mockRefetch }),
+}));
+
 jest.mock('react-native-safe-area-context', () => {
   const safeAreaMock = jest.requireActual<{ default: unknown }>(
     'react-native-safe-area-context/jest/mock'
@@ -123,9 +134,25 @@ function renderProfile() {
   );
 }
 
+const STATS = {
+  totalGames: 12,
+  totalAnswers: 60,
+  correctAnswers: 45,
+  incorrectAnswers: 15,
+  accuracy: 75,
+  averageScore: 4310,
+  averageResponseTime: 1400,
+  fastestResponse: 400,
+  slowestResponse: 9000,
+};
+
 beforeEach(() => {
   mockLogout.mockClear();
+  mockRefetch.mockClear();
   mockAuthState.user = USER;
+  mockStatsState.data = STATS;
+  mockStatsState.isLoading = false;
+  mockStatsState.isError = false;
 });
 
 describe('ProfileScreen', () => {
@@ -143,7 +170,7 @@ describe('ProfileScreen', () => {
 
     expect(screen.getByText('Próximamente')).toBeTruthy();
     expect(
-      screen.getByText('Historial de partidas, estadísticas, configuración y más.')
+      screen.getByText('Historial de partidas, configuración y más.')
     ).toBeTruthy();
   });
 
@@ -186,5 +213,60 @@ describe('ProfileScreen', () => {
 
     expect(screen.getByText('Usuario')).toBeTruthy();
     expect(screen.getByText('?')).toBeTruthy();
+  });
+
+  describe('statistics', () => {
+    it('shows the figures of the player', () => {
+      renderProfile();
+
+      expect(screen.getByText('Tus estadísticas')).toBeTruthy();
+      expect(screen.getByText('12')).toBeTruthy();
+      expect(screen.getByText('Partidas')).toBeTruthy();
+      expect(screen.getByText('75 %')).toBeTruthy();
+      expect(screen.getByText('Precisión')).toBeTruthy();
+      expect(screen.getByText('4310')).toBeTruthy();
+      expect(screen.getByText('Puntaje promedio')).toBeTruthy();
+      expect(screen.getByText('1,4 s')).toBeTruthy();
+      expect(screen.getByText('Tiempo promedio')).toBeTruthy();
+    });
+
+    it('rounds the accuracy to a whole percentage', () => {
+      mockStatsState.data = { ...STATS, accuracy: 66.6666 };
+
+      renderProfile();
+
+      expect(screen.getByText('67 %')).toBeTruthy();
+    });
+
+    it('says so while the figures load', () => {
+      mockStatsState.data = undefined;
+      mockStatsState.isLoading = true;
+
+      renderProfile();
+
+      expect(screen.getByText('Cargando estadísticas...')).toBeTruthy();
+    });
+
+    it('invites the player to play when there are no games yet', () => {
+      mockStatsState.data = { ...STATS, totalGames: 0, totalAnswers: 0 };
+
+      renderProfile();
+
+      expect(screen.getByText('Todavía no jugaste ninguna partida.')).toBeTruthy();
+      expect(screen.queryByText('Precisión')).toBeNull();
+    });
+
+    it('offers a retry when the figures fail to load', () => {
+      mockStatsState.data = undefined;
+      mockStatsState.isError = true;
+
+      renderProfile();
+
+      expect(screen.getByText('No pudimos cargar tus estadísticas.')).toBeTruthy();
+
+      fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+
+      expect(mockRefetch).toHaveBeenCalledTimes(1);
+    });
   });
 });

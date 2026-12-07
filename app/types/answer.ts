@@ -32,3 +32,38 @@ export interface GameResults {
   endedAt: string;
   players: PlayerResult[];
 }
+
+/** The signed-in player's figures across every game. */
+export interface PlayerStatistics {
+  totalGames: number;
+  totalAnswers: number;
+  correctAnswers: number;
+  incorrectAnswers: number;
+  /** Percentage, 0-100. */
+  accuracy: number;
+  /** Average of the points earned per game. */
+  averageScore: number;
+  /** Milliseconds. */
+  averageResponseTime: number;
+  fastestResponse: number;
+  slowestResponse: number;
+}
+
+/** One game of the personal history. */
+export interface PlayerGameSummary {
+  gameId: string;
+  quizName: string;
+  endedAt: string | null;
+  rank: number;
+  totalPlayers: number;
+  points: number;
+  correctAnswers: number;
+  totalQuestions: number;
+}
+
+export interface PlayerGamesPage {
+  items: PlayerGameSummary[];
+  total: number;
+  page: number;
+  limit: number;
+}

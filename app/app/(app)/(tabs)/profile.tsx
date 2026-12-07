@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { useAuthStore } from '@/stores/auth.store';
+import { useMyStatistics } from '@/services/answer.service';
 import {
   colors,
   fontFamilies,
@@ -13,6 +14,20 @@ import { AppButton } from '@/components/ui/app-button';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Surface } from '@/components/ui/surface';
 
+/** "1,4 s" from milliseconds, with the decimal comma of the audience. */
+function formatSeconds(milliseconds: number): string {
+  return `${(milliseconds / 1000).toFixed(1).replace('.', ',')} s`;
+}
+
+function Figure({ value, label }: { value: string; label: string }) {
+  return (
+    <View style={styles.figure}>
+      <Text style={styles.figureValue}>{value}</Text>
+      <Text style={styles.figureLabel}>{label}</Text>
+    </View>
+  );
+}
+
 /**
  * Profile tab of the "Mesa de ronda" direction.
  *
@@ -24,6 +39,7 @@ import { Surface } from '@/components/ui/surface';
 export default function ProfileScreen() {
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
+  const { data: stats, isLoading, isError, refetch } = useMyStatistics();
 
   const name = user?.name ?? 'Usuario';
   const email = user?.email ?? '';
@@ -42,11 +58,50 @@ export default function ProfileScreen() {
           <Text style={styles.email}>{email}</Text>
         </Surface>
 
+        <Surface testID="profile-statistics" style={styles.stats}>
+          <Text style={styles.upcomingTitle}>Tus estadísticas</Text>
+
+          {isLoading ? (
+            <View style={styles.statsState}>
+              <ActivityIndicator color={colors.text} />
+              <Text style={styles.upcomingText}>Cargando estadísticas...</Text>
+            </View>
+          ) : isError || !stats ? (
+            <View style={styles.statsState}>
+              <Text style={styles.upcomingText}>
+                No pudimos cargar tus estadísticas.
+              </Text>
+              <AppButton
+                label="Reintentar"
+                variant="secondary"
+                size="small"
+                onPress={() => {
+                  void refetch();
+                }}
+              />
+            </View>
+          ) : stats.totalGames === 0 ? (
+            <Text style={styles.upcomingText}>
+              Todavía no jugaste ninguna partida.
+            </Text>
+          ) : (
+            <View style={styles.figures}>
+              <Figure value={String(stats.totalGames)} label="Partidas" />
+              <Figure value={`${Math.round(stats.accuracy)} %`} label="Precisión" />
+              <Figure value={String(stats.averageScore)} label="Puntaje promedio" />
+              <Figure
+                value={formatSeconds(stats.averageResponseTime)}
+                label="Tiempo promedio"
+              />
+            </View>
+          )}
+        </Surface>
+
         <Surface style={styles.upcoming}>
           <Text style={styles.upcomingTitle}>Próximamente</Text>
 
           <Text style={styles.upcomingText}>
-            Historial de partidas, estadísticas, configuración y más.
+            Historial de partidas, configuración y más.
           </Text>
         </Surface>
       </View>
@@ -99,6 +154,34 @@ const styles = StyleSheet.create({
   email: {
     color: colors.textMuted,
     flexShrink: 1,
+    fontFamily: fontFamilies.regular,
+    fontSize: fontSizes.body,
+    fontWeight: fontWeights.regular,
+  },
+  stats: {
+    gap: spacing.md,
+  },
+  statsState: {
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+  },
+  figures: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.lg,
+  },
+  figure: {
+    gap: spacing.xs,
+    minWidth: '40%',
+  },
+  figureValue: {
+    color: colors.text,
+    fontFamily: fontFamilies.semibold,
+    fontSize: fontSizes.title,
+    fontWeight: fontWeights.semibold,
+  },
+  figureLabel: {
+    color: colors.textMuted,
     fontFamily: fontFamilies.regular,
     fontSize: fontSizes.body,
     fontWeight: fontWeights.regular,

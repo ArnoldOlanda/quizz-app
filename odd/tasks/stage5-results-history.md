@@ -23,7 +23,7 @@ S7. Frontend: statistics card in the profile (games, accuracy, average score, av
 ## Tasks
 
 - [x] T1 (S2, S3, S4, S5, S6) API: statistics fix, `me/statistics`, `me/games`, access control — inline
-- [ ] T2 (S7) App: answer service hooks + statistics card in profile — inline
+- [x] T2 (S7) App: answer service hooks + statistics card in profile — inline
 - [ ] T3 (S7) App: history screen + open a game's results — inline
 
 ## Log
