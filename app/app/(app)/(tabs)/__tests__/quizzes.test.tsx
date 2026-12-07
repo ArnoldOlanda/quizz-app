@@ -236,20 +236,19 @@ describe('QuizzesScreen', () => {
     expect(refreshControl.props.refreshing).toBe(false);
   });
 
-  it('opens the action menu from the trailing action of a row', () => {
+  it('shows the edit and delete actions inline on every row', () => {
     renderQuizzes();
 
-    fireEvent.press(screen.getByLabelText('Más opciones de Trivia de Ada'));
-
-    expect(screen.getByRole('button', { name: 'Editar' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Eliminar' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Editar Trivia de Ada' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Eliminar Trivia de Ada' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Editar Historia del arte' })).toBeTruthy();
+    expect(screen.queryByLabelText(/Más opciones/)).toBeNull();
   });
 
-  it('edits the quiz from the action menu', () => {
+  it('edits the quiz from its inline action', () => {
     renderQuizzes();
 
-    fireEvent.press(screen.getByLabelText('Más opciones de Trivia de Ada'));
-    fireEvent.press(screen.getByRole('button', { name: 'Editar' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Editar Trivia de Ada' }));
 
     expect(mockOpenEdit).toHaveBeenCalledWith('quiz-1');
     expect(mockRouterPush).not.toHaveBeenCalled();
@@ -260,8 +259,7 @@ describe('QuizzesScreen', () => {
 
     renderQuizzes();
 
-    fireEvent.press(screen.getByLabelText('Más opciones de Trivia de Ada'));
-    fireEvent.press(screen.getByRole('button', { name: 'Eliminar' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Eliminar Trivia de Ada' }));
 
     expect(alertSpy).toHaveBeenCalledWith(
       'Eliminar quiz',

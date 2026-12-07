@@ -27,7 +27,6 @@ import { DIFFICULTY_LABELS } from '@/components/ui/difficulty-tag';
 import { EmptyState } from '@/components/ui/empty-state';
 import { QuizRow } from '@/components/ui/quiz-row';
 import { ScreenHeader } from '@/components/ui/screen-header';
-import { Surface } from '@/components/ui/surface';
 
 type DifficultyFilter = Difficulty | 'all';
 
@@ -43,7 +42,7 @@ const FILTERS: { value: DifficultyFilter; label: string }[] = [
  *
  * The screen is quiet: a compact header on the app ground with the real
  * count, a written filter control, flat quiz rows separated by hairlines and
- * a raised action panel that carries the two quiz actions. No hero slab, no
+ * inline icon actions (edit, delete) on each row. No hero slab, no
  * pill badges, no resting shadow and no amber — the accent belongs to the
  * live round.
  *
@@ -56,7 +55,6 @@ export default function QuizzesScreen() {
   const deleteQuiz = useDeleteQuiz();
 
   const [filter, setFilter] = useState<DifficultyFilter>('all');
-  const [openQuizId, setOpenQuizId] = useState<string | null>(null);
 
   const openDetailsSheet = useQuizSheetStore((state) => state.openCreate);
   const openEditSheet = useQuizSheetStore((state) => state.openEdit);
@@ -73,17 +71,11 @@ export default function QuizzesScreen() {
     ? `${quizzes.length} ${quizzes.length === 1 ? 'quiz' : 'quizzes'} en tu biblioteca`
     : 'Tu biblioteca de juegos';
 
-  const toggleMenu = (id: string) => {
-    setOpenQuizId((prev) => (prev === id ? null : id));
-  };
-
   const handleEdit = (quiz: Quiz) => {
-    setOpenQuizId(null);
     openEditSheet(quiz.id);
   };
 
   const handleDelete = (quiz: Quiz) => {
-    setOpenQuizId(null);
     Alert.alert('Eliminar quiz', `¿Seguro que quieres eliminar "${quiz.name}"?`, [
       { text: 'Cancelar', style: 'cancel' },
       {
@@ -184,33 +176,9 @@ export default function QuizzesScreen() {
               <QuizRow
                 quiz={item}
                 onPress={() => router.push(`/(app)/quiz/${item.id}`)}
-                onTrailingPress={() => toggleMenu(item.id)}
-                trailingActionLabel={`Más opciones de ${item.name}`}
+                onEdit={() => handleEdit(item)}
+                onDelete={() => handleDelete(item)}
               />
-
-              {openQuizId === item.id ? (
-                <Surface tone="raised" style={styles.menu}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Editar"
-                    onPress={() => handleEdit(item)}
-                    style={styles.menuItem}
-                  >
-                    <Text style={styles.menuItemLabel}>Editar</Text>
-                  </Pressable>
-
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Eliminar"
-                    onPress={() => handleDelete(item)}
-                    style={styles.menuItem}
-                  >
-                    <Text style={[styles.menuItemLabel, styles.menuItemDanger]}>
-                      Eliminar
-                    </Text>
-                  </Pressable>
-                </Surface>
-              ) : null}
             </View>
           )}
         />
@@ -263,24 +231,5 @@ const styles = StyleSheet.create({
     height: 2,
     width: '100%',
     backgroundColor: colors.text,
-  },
-  menu: {
-    marginTop: spacing.sm,
-    paddingVertical: spacing.xs,
-    paddingHorizontal: spacing.sm,
-  },
-  menuItem: {
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.sm,
-  },
-  menuItemLabel: {
-    color: colors.text,
-    fontFamily: fontFamilies.medium,
-    fontWeight: fontWeights.medium,
-    fontSize: fontSizes.label,
-  },
-  menuItemDanger: {
-    color: colors.danger,
   },
 });

@@ -114,34 +114,39 @@ describe('QuizRow', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('names the trailing action and keeps it apart from the row', () => {
+  it('names the inline actions and keeps them apart from the row', () => {
     const onPress = jest.fn();
-    const onTrailingPress = jest.fn();
+    const onEdit = jest.fn();
+    const onDelete = jest.fn();
 
     const { getByRole } = render(
       <QuizRow
         quiz={createQuiz()}
         onPress={onPress}
-        onTrailingPress={onTrailingPress}
+        onEdit={onEdit}
+        onDelete={onDelete}
       />
     );
 
-    const trailing = getByRole('button', {
-      name: 'Más opciones de Historia de Argentina',
-    });
-    expect(trailing).toBeTruthy();
+    fireEvent.press(
+      getByRole('button', { name: 'Editar Historia de Argentina' })
+    );
+    expect(onEdit).toHaveBeenCalledTimes(1);
 
-    fireEvent.press(trailing);
-    expect(onTrailingPress).toHaveBeenCalledTimes(1);
+    fireEvent.press(
+      getByRole('button', { name: 'Eliminar Historia de Argentina' })
+    );
+    expect(onDelete).toHaveBeenCalledTimes(1);
     expect(onPress).not.toHaveBeenCalled();
   });
 
-  it('omits the trailing action when no handler is given', () => {
+  it('omits the inline actions when no handler is given', () => {
     const { queryByRole } = render(
       <QuizRow quiz={createQuiz()} onPress={() => {}} />
     );
 
-    expect(queryByRole('button', { name: /Más opciones/ })).toBeNull();
+    expect(queryByRole('button', { name: /^Editar/ })).toBeNull();
+    expect(queryByRole('button', { name: /^Eliminar/ })).toBeNull();
   });
 
   it('stays a flat row without a card or a shadow', () => {
