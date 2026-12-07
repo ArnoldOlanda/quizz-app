@@ -16,7 +16,7 @@ jest.mock('uuid', () => ({
 }));
 
 // Mock HandlebarsAdapter to avoid native module loading issues
-jest.mock('@nestjs-modules/mailer/dist/adapters/handlebars.adapter', () => ({
+jest.mock('@nestjs-modules/mailer/adapters/handlebars.adapter', () => ({
   HandlebarsAdapter: jest.fn().mockImplementation(() => ({
     compile: jest.fn(),
   })),
