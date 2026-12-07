@@ -135,7 +135,7 @@ export default function LobbyScreen() {
 
     Alert.alert(
       'Cerrar sala',
-      '¿Seguro que querés cerrar la sala? Todos los jugadores serán expulsados.',
+      '¿Seguro que quieres cerrar la sala? Todos los jugadores serán expulsados.',
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -158,7 +158,7 @@ export default function LobbyScreen() {
   const subtitle = selectedQuiz
     ? selectedQuiz.name
     : isHost
-      ? 'Esperá a que se sumen jugadores'
+      ? 'Espera a que se sumen jugadores'
       : 'Esperando a que el host arranque';
 
   return (
@@ -202,7 +202,7 @@ export default function LobbyScreen() {
                 <View style={styles.playerInfo}>
                   <Text style={styles.playerName}>
                     {player.name}
-                    {player.id === user?.id && ' (vos)'}
+                    {player.id === user?.id && ' (tú)'}
                   </Text>
                 </View>
 

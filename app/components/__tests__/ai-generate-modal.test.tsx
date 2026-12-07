@@ -133,7 +133,7 @@ jest.mock('react-native-gesture-handler', () => ({
 }));
 
 const TOPIC_PLACEHOLDER = 'Ej: Capitales del mundo, Física cuántica...';
-const TOPIC_ERROR = 'Ingresá un tema para generar preguntas';
+const TOPIC_ERROR = 'Ingresa un tema para generar preguntas';
 
 const EMOJI_PATTERN =
   /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/u;

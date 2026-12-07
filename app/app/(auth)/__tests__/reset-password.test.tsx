@@ -224,7 +224,7 @@ describe('ResetPasswordScreen', () => {
       expect(screen.getByRole('header')).toHaveTextContent('Nueva Contraseña');
     });
 
-    expect(screen.getByText('Ingresá tu nueva contraseña')).toBeTruthy();
+    expect(screen.getByText('Ingresa tu nueva contraseña')).toBeTruthy();
   });
 
   it('reserves the top safe area inset instead of hardcoding a top padding', async () => {

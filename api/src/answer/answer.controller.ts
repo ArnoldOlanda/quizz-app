@@ -1,21 +1,50 @@
-import { Controller, Get, Param, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  DefaultValuePipe,
+  Get,
+  Param,
+  ParseIntPipe,
+  Query,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AnswerService } from './answer.service';
 import { Auth } from '../auth/decorators/auth.decorator';
+import { User } from '../auth/decorators/user.decorator';
+
+/** Largest page the personal history serves in one request. */
+export const MAX_HISTORY_PAGE_SIZE = 50;
 
 @ApiTags('answers')
+@ApiBearerAuth()
+@Auth()
 @Controller('answers')
 export class AnswerController {
   constructor(private readonly answerService: AnswerService) {}
 
-  @Get('game/:gameId')
+  @Get('me/statistics')
   @ApiResponse({
     status: 200,
-    description: 'Returns all answers for a specific game',
+    description: 'Returns the statistics of the signed-in player across all games',
   })
-  @ApiResponse({ status: 404, description: 'Game not found' })
-  async getGameAnswers(@Param('gameId') gameId: string) {
-    return this.answerService.findByGame(gameId);
+  async getMyStatistics(@User('id') userId: string) {
+    return this.answerService.getPlayerStatistics(userId);
+  }
+
+  @Get('me/games')
+  @ApiResponse({
+    status: 200,
+    description: 'Returns the signed-in player\'s game history, newest first',
+  })
+  async getMyGames(
+    @User('id') userId: string,
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+  ) {
+    return this.answerService.getPlayerGames(
+      userId,
+      Math.max(1, page),
+      Math.min(MAX_HISTORY_PAGE_SIZE, Math.max(1, limit)),
+    );
   }
 
   @Get('game/:gameId/results')
@@ -23,45 +52,13 @@ export class AnswerController {
     status: 200,
     description: 'Returns complete game results with player statistics',
   })
+  @ApiResponse({ status: 403, description: 'The user did not take part' })
   @ApiResponse({ status: 404, description: 'Game not found' })
-  async getGameResults(@Param('gameId') gameId: string) {
-    return this.answerService.getGameResults(gameId);
-  }
-
-  @ApiBearerAuth()
-  @Auth()
-  @Get('player/:playerId')
-  @ApiResponse({
-    status: 200,
-    description: 'Returns all answers from a specific player',
-  })
-  @ApiResponse({ status: 404, description: 'Player not found' })
-  async getPlayerAnswers(@Param('playerId') playerId: string) {
-    return this.answerService.findByPlayer(playerId);
-  }
-
-  @ApiBearerAuth()
-  @Auth()
-  @Get('player/:playerId/statistics')
-  @ApiResponse({
-    status: 200,
-    description: 'Returns player statistics across all games',
-  })
-  @ApiResponse({ status: 404, description: 'Player not found' })
-  async getPlayerStatistics(@Param('playerId') playerId: string) {
-    return this.answerService.getPlayerStatistics(playerId);
-  }
-
-  @Get('game/:gameId/player/:playerId')
-  @ApiResponse({
-    status: 200,
-    description: 'Returns a player\'s answers in a specific game',
-  })
-  @ApiResponse({ status: 404, description: 'Game or player not found' })
-  async getGamePlayerAnswers(
+  async getGameResults(
     @Param('gameId') gameId: string,
-    @Param('playerId') playerId: string,
+    @User('id') userId: string,
   ) {
-    return this.answerService.findByGameAndPlayer(gameId, playerId);
+    await this.answerService.assertParticipant(gameId, userId);
+    return this.answerService.getGameResults(gameId);
   }
 }

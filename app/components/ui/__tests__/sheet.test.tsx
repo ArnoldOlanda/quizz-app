@@ -7,14 +7,14 @@ describe('SheetHeader', () => {
     render(
       <SheetHeader
         title="Agregar pregunta"
-        subtitle="Escribí la pregunta y sus cuatro opciones"
+        subtitle="Escribe la pregunta y sus cuatro opciones"
         onClose={jest.fn()}
       />
     );
 
     expect(screen.getByText('Agregar pregunta')).toBeTruthy();
     expect(
-      screen.getByText('Escribí la pregunta y sus cuatro opciones')
+      screen.getByText('Escribe la pregunta y sus cuatro opciones')
     ).toBeTruthy();
   });
 

@@ -84,7 +84,7 @@ export default function QuizzesScreen() {
 
   const handleDelete = (quiz: Quiz) => {
     setOpenQuizId(null);
-    Alert.alert('Eliminar quiz', `¿Seguro que querés eliminar "${quiz.name}"?`, [
+    Alert.alert('Eliminar quiz', `¿Seguro que quieres eliminar "${quiz.name}"?`, [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Eliminar',
@@ -163,12 +163,12 @@ export default function QuizzesScreen() {
             hasQuizzes ? (
               <EmptyState
                 title="Nada en este filtro"
-                description="Probá con otra dificultad."
+                description="Prueba con otra dificultad."
               />
             ) : (
               <EmptyState
                 title="Tu biblioteca está vacía"
-                description='Tocá "Crear quiz" para crear tu primer quiz.'
+                description='Toca "Crear quiz" para crear tu primer quiz.'
                 action={
                   <AppButton
                     label="Crear mi primer quiz"

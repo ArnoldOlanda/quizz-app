@@ -49,7 +49,7 @@ import { Surface } from './ui/surface';
  * never open at the same time.
  *
  * The screen keeps the rules the flow stated before: the "Eliminar" action,
- * the "Tocá para editar" hint, the "Editando" sign, the save labels, the
+ * the "Toca para editar" hint, the "Editando" sign, the save labels, the
  * guards and the written API failure. The accent stays out of the screen:
  * it is not live-round state.
  *
@@ -292,7 +292,7 @@ export function QuizAuthoringScreen({
                       {index + 1}. {question.question}
                     </Text>
 
-                    <Text style={styles.editHint}>Tocá para editar</Text>
+                    <Text style={styles.editHint}>Toca para editar</Text>
 
                     {editingQuestion === question ? (
                       <Text style={styles.editingSign}>Editando</Text>

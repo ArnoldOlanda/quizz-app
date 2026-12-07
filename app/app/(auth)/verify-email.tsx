@@ -69,7 +69,7 @@ export default function VerifyEmailScreen() {
             ) : resendMutation.error ? (
               <StatusNote
                 testID="verify-email-resend-error"
-                message="Error al reenviar el email. Intentá de nuevo."
+                message="Error al reenviar el email. Intenta de nuevo."
               />
             ) : null
           }

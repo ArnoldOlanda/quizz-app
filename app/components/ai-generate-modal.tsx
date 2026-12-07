@@ -114,7 +114,7 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
 
   const handleGenerate = () => {
     if (!topic.trim()) {
-      setLocalError('Ingresá un tema para generar preguntas');
+      setLocalError('Ingresa un tema para generar preguntas');
       return;
     }
     setLocalError(null);

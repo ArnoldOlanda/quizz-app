@@ -192,7 +192,7 @@ export function QuizDetailsSheet() {
             subtitle={
               isEdit
                 ? 'Actualizá el nombre y la dificultad del quiz'
-                : 'Escribí el nombre y elegí la dificultad del quiz'
+                : 'Escribe el nombre y elige la dificultad del quiz'
             }
             onClose={handleClose}
           />

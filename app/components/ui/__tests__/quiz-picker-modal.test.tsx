@@ -110,7 +110,7 @@ describe('QuizPickerModal', () => {
   it('offers the create action when the library is empty', () => {
     renderPicker();
 
-    expect(screen.getByText('No tenés quizzes todavía')).toBeTruthy();
+    expect(screen.getByText('No tienes quizzes todavía')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Crear quiz' })).toBeTruthy();
   });
 

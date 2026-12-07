@@ -75,10 +75,10 @@ function mockQuizPickerStub({
     <Pressable
       testID="quiz-picker-modal"
       accessibilityRole="button"
-      accessibilityLabel="Elegí un quiz"
+      accessibilityLabel="Elige un quiz"
       onPress={() => onSelect('quiz-1')}
     >
-      <Text>Elegí un quiz</Text>
+      <Text>Elige un quiz</Text>
     </Pressable>
   );
 }

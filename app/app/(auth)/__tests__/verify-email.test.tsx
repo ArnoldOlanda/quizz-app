@@ -173,7 +173,7 @@ describe('VerifyEmailScreen', () => {
 
     expect(screen.queryByText('Email reenviado correctamente')).toBeNull();
     expect(
-      screen.queryByText('Error al reenviar el email. Intentá de nuevo.')
+      screen.queryByText('Error al reenviar el email. Intenta de nuevo.')
     ).toBeNull();
   });
 
@@ -197,7 +197,7 @@ describe('VerifyEmailScreen', () => {
 
     renderScreen();
 
-    const message = 'Error al reenviar el email. Intentá de nuevo.';
+    const message = 'Error al reenviar el email. Intenta de nuevo.';
 
     expect(screen.getByText(message)).toBeTruthy();
     expect(screen.getByRole('alert')).toBeTruthy();

@@ -175,7 +175,7 @@ describe('LobbyScreen', () => {
     renderLobby();
 
     expect(screen.getAllByTestId(/^player-row-/)).toHaveLength(2);
-    expect(screen.getByText('Ana (vos)')).toBeTruthy();
+    expect(screen.getByText('Ana (tú)')).toBeTruthy();
     expect(screen.getByText('Beto')).toBeTruthy();
 
     const hostRow = screen.getByTestId('player-row-user-1');

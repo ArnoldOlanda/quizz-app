@@ -145,7 +145,7 @@ describe('ForgotPasswordScreen', () => {
     expect(screen.getByRole('header')).toHaveTextContent('Recuperar Contraseña');
     expect(
       screen.getByText(
-        'Ingresá tu email y te enviaremos un link para restablecer tu contraseña'
+        'Ingresa tu email y te enviaremos un link para restablecer tu contraseña'
       )
     ).toBeTruthy();
   });

@@ -52,8 +52,8 @@ export function QuizPickerModal({
   visible,
   onClose,
   onSelect,
-  title = 'Elegí un quiz',
-  subtitle = 'Seleccioná el quiz para esta partida',
+  title = 'Elige un quiz',
+  subtitle = 'Selecciona el quiz para esta partida',
 }: QuizPickerModalProps) {
   const { data: quizzes, isLoading } = useQuizzes();
   const sheetRef = useRef<BottomSheetModal>(null);
@@ -150,8 +150,8 @@ export function QuizPickerModal({
           </View>
         ) : !hasQuizzes ? (
           <EmptyState
-            title="No tenés quizzes todavía"
-            description="Creá tu primer quiz para empezar a jugar."
+            title="No tienes quizzes todavía"
+            description="Crea tu primer quiz para empezar a jugar."
             action={
               <AppButton
                 label="Crear quiz"

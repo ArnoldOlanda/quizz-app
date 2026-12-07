@@ -139,7 +139,7 @@ export function QuestionFormSheet({
             subtitle={
               isEdit
                 ? 'Actualizá la pregunta y sus cuatro opciones'
-                : 'Escribí la pregunta y sus cuatro opciones'
+                : 'Escribe la pregunta y sus cuatro opciones'
             }
             onClose={handleClose}
           />

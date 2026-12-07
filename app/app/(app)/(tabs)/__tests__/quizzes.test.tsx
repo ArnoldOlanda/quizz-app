@@ -304,7 +304,7 @@ describe('QuizzesScreen', () => {
     fireEvent.press(screen.getByLabelText('Difícil'));
 
     expect(screen.getByText('Nada en este filtro')).toBeTruthy();
-    expect(screen.getByText('Probá con otra dificultad.')).toBeTruthy();
+    expect(screen.getByText('Prueba con otra dificultad.')).toBeTruthy();
   });
 
   it('reads every color and type value from the design tokens', () => {

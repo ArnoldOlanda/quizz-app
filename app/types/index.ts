@@ -36,4 +36,11 @@ export type {
   GameStartedEvent,
   GameEndedEvent,
 } from './room';
-export type { AnswerDetail, PlayerResult, GameResults } from './answer';
+export type {
+  AnswerDetail,
+  PlayerResult,
+  GameResults,
+  PlayerStatistics,
+  PlayerGameSummary,
+  PlayerGamesPage,
+} from './answer';

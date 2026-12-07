@@ -268,7 +268,7 @@ describe('ResultsScreen', () => {
     expect(within(first).getByText('30')).toBeTruthy();
 
     const own = screen.getByTestId('results-row-user-1');
-    expect(within(own).getByText('Ana (vos)')).toBeTruthy();
+    expect(within(own).getByText('Ana (tú)')).toBeTruthy();
     expect(within(own).getByText('#2')).toBeTruthy();
 
     expect(styleOf(own).backgroundColor).toBe(colors.accentSurface);

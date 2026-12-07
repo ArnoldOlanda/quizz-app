@@ -292,7 +292,7 @@ describe('LoginScreen', () => {
 
     expect(screen.getByRole('link', { name: 'Registrate' })).toBeTruthy();
     expect(mockLinkHrefs).toContain('/(auth)/register');
-    expect(screen.getByText('¿No tenés cuenta?')).toBeTruthy();
+    expect(screen.getByText('¿No tienes cuenta?')).toBeTruthy();
   });
 
   it('uses no emoji on the screen', () => {
