@@ -1,3 +1,4 @@
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -336,6 +337,111 @@ describe('AnswerService unit test', () => {
       expect(stats.incorrectAnswers).toBe(0);
       expect(stats.accuracy).toBe(0);
       expect(stats.averageScore).toBe(0);
+    });
+  });
+
+  describe('getPlayerStatistics average score', () => {
+    it('should average the persisted points earned per game', async () => {
+      const answers = await service.findByPlayer(testUser1.id);
+      const games = new Set(answers.map((a) => a.game.id)).size;
+      const total = answers.reduce((sum, a) => sum + a.pointsEarned, 0);
+
+      const stats = await service.getPlayerStatistics(testUser1.id);
+
+      expect(total).toBeGreaterThan(0);
+      expect(stats.averageScore).toBe(Math.round(total / games));
+    });
+  });
+
+  describe('getPlayerGames', () => {
+    it('should summarise each game the player took part in', async () => {
+      await service.create({
+        gameId: testGame.id,
+        questionId: testQuestion1.id,
+        userId: testUser2.id,
+        answer: AnswerEnum.A,
+        isCorrect: false,
+        responseTime: 3000,
+      });
+
+      const page = await service.getPlayerGames(testUser1.id);
+      const mine = await service.findByGameAndPlayer(testGame.id, testUser1.id);
+      const theirs = await service.findByGameAndPlayer(testGame.id, testUser2.id);
+      const myPoints = mine.reduce((sum, a) => sum + a.pointsEarned, 0);
+      const theirPoints = theirs.reduce((sum, a) => sum + a.pointsEarned, 0);
+
+      expect(page.total).toBe(1);
+      expect(page.page).toBe(1);
+      expect(page.items).toHaveLength(1);
+      const entry = page.items[0];
+      expect(entry.gameId).toBe(testGame.id);
+      expect(entry.quizName).toBe('Test Quiz for Answers');
+      expect(entry.totalPlayers).toBe(2);
+      expect(entry.correctAnswers).toBe(mine.filter((a) => a.isCorrect).length);
+      expect(entry.totalQuestions).toBe(2);
+      expect(entry.points).toBe(myPoints);
+      expect(myPoints).toBeGreaterThan(theirPoints);
+      expect(entry.rank).toBe(1);
+      expect(entry).toHaveProperty('endedAt');
+    });
+
+    it('should rank the other player behind', async () => {
+      const page = await service.getPlayerGames(testUser2.id);
+      const theirs = await service.findByGameAndPlayer(testGame.id, testUser2.id);
+
+      expect(page.items[0].rank).toBe(2);
+      expect(page.items[0].points).toBe(
+        theirs.reduce((sum, a) => sum + a.pointsEarned, 0),
+      );
+    });
+
+    it('should return an empty page for a player with no games', async () => {
+      const page = await service.getPlayerGames(
+        '00000000-0000-0000-0000-000000000000',
+      );
+
+      expect(page).toEqual({ items: [], total: 0, page: 1, limit: 10 });
+    });
+
+    it('should paginate with the requested limit', async () => {
+      const page = await service.getPlayerGames(testUser1.id, 2, 1);
+
+      expect(page.items).toEqual([]);
+      expect(page.total).toBe(1);
+      expect(page.page).toBe(2);
+      expect(page.limit).toBe(1);
+    });
+  });
+
+  describe('assertParticipant', () => {
+    it('should accept a player of the game', async () => {
+      await expect(
+        service.assertParticipant(testGame.id, testUser1.id),
+      ).resolves.toBeUndefined();
+    });
+
+    it('should reject a user who did not take part', async () => {
+      const outsider = await dataSource.getRepository(User).save(
+        dataSource.getRepository(User).create({
+          name: 'Outsider',
+          email: 'outsider@example.com',
+          password: 'password123',
+          isActive: true,
+        }),
+      );
+
+      await expect(
+        service.assertParticipant(testGame.id, outsider.id),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('should throw NotFoundException for an unknown game', async () => {
+      await expect(
+        service.assertParticipant(
+          '00000000-0000-0000-0000-000000000000',
+          testUser1.id,
+        ),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
