@@ -5,7 +5,7 @@ jest.mock('@/lib', () => ({
 }));
 
 import { api } from '@/lib';
-import { answerService } from '../answer.service';
+import { answerService, nextHistoryPage } from '../answer.service';
 import type {
   GameResults,
   PlayerGamesPage,
@@ -72,6 +72,22 @@ describe('answerService', () => {
       mockedApi.get.mockRejectedValueOnce(new Error('network'));
 
       await expect(answerService.getMyGames(1, 10)).rejects.toThrow('network');
+    });
+  });
+
+  describe('nextHistoryPage', () => {
+    const page = (n: number, total: number) =>
+      ({ items: [], total, page: n, limit: 10 }) as PlayerGamesPage;
+
+    it('asks for the following page while games remain', () => {
+      expect(nextHistoryPage(page(1, 25))).toBe(2);
+      expect(nextHistoryPage(page(2, 25))).toBe(3);
+    });
+
+    it('stops at the last page', () => {
+      expect(nextHistoryPage(page(3, 25))).toBeUndefined();
+      expect(nextHistoryPage(page(1, 10))).toBeUndefined();
+      expect(nextHistoryPage(page(1, 0))).toBeUndefined();
     });
   });
 });

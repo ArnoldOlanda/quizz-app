@@ -14,12 +14,17 @@ jest.mock('@/stores/auth.store', () => ({
   ) => selector({ ...mockAuthState, logout: mockLogout }),
 }));
 
+const mockPush = jest.fn();
 const mockRefetch = jest.fn();
 const mockStatsState: {
   data: unknown;
   isLoading: boolean;
   isError: boolean;
 } = { data: undefined, isLoading: false, isError: false };
+
+jest.mock('expo-router', () => ({
+  router: { push: (...args: unknown[]) => mockPush(...args) },
+}));
 
 jest.mock('@/services/answer.service', () => ({
   useMyStatistics: () => ({ ...mockStatsState, refetch: mockRefetch }),
@@ -149,6 +154,7 @@ const STATS = {
 beforeEach(() => {
   mockLogout.mockClear();
   mockRefetch.mockClear();
+  mockPush.mockClear();
   mockAuthState.user = USER;
   mockStatsState.data = STATS;
   mockStatsState.isLoading = false;
@@ -170,7 +176,7 @@ describe('ProfileScreen', () => {
 
     expect(screen.getByText('Próximamente')).toBeTruthy();
     expect(
-      screen.getByText('Historial de partidas, configuración y más.')
+      screen.getByText('Configuración y más.')
     ).toBeTruthy();
   });
 
@@ -213,6 +219,14 @@ describe('ProfileScreen', () => {
 
     expect(screen.getByText('Usuario')).toBeTruthy();
     expect(screen.getByText('?')).toBeTruthy();
+  });
+
+  it('opens the game history', () => {
+    renderProfile();
+
+    fireEvent.press(screen.getByRole('button', { name: 'Historial de partidas' }));
+
+    expect(mockPush).toHaveBeenCalledWith('/(app)/game/history');
   });
 
   describe('statistics', () => {

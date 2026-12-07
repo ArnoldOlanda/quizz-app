@@ -24,7 +24,7 @@ S7. Frontend: statistics card in the profile (games, accuracy, average score, av
 
 - [x] T1 (S2, S3, S4, S5, S6) API: statistics fix, `me/statistics`, `me/games`, access control — inline
 - [x] T2 (S7) App: answer service hooks + statistics card in profile — inline
-- [ ] T3 (S7) App: history screen + open a game's results — inline
+- [x] T3 (S7) App: history screen + open a game's results — inline
 
 ## Log
 
@@ -32,3 +32,4 @@ L1. que hicimos ultimo? arranqeumos con la etapa 5 que propusiste
 L2. dale
 L3. SI
 L4. (verifier finding, parent decision) `GET /answers/game/:gameId` and `GET /answers/game/:gameId/player/:playerId` returned raw `User` entities, including the `password` hash and email, and were public before this stage. The app does not call them, so they are removed (extends S4). Native review for T1 was declined for this candidate; an independent `gentle-ai-verify` ran instead and found no blocking defect.
+L5. Slice boundary: T1 (API) is commits b325eac + 2c4f710; T2 (profile statistics) is 9d8be7d; T3 (history screens, profile entry) is the last commit. Each is its own reviewable slice.

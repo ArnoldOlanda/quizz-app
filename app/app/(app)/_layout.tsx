@@ -20,6 +20,8 @@ export default function AppLayout() {
         <Stack.Screen name="game/play" />
         <Stack.Screen name="game/practice/[quizId]" />
         <Stack.Screen name="game/results" />
+        <Stack.Screen name="game/history/index" />
+        <Stack.Screen name="game/history/[gameId]" />
       </Stack>
 
       {/* The quiz data sheet is presented from one place, so the library

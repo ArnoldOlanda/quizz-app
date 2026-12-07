@@ -1,4 +1,5 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 
 import { useAuthStore } from '@/stores/auth.store';
 import { useMyStatistics } from '@/services/answer.service';
@@ -97,11 +98,20 @@ export default function ProfileScreen() {
           )}
         </Surface>
 
+        <AppButton
+          label="Historial de partidas"
+          variant="secondary"
+          fullWidth
+          onPress={() => {
+            router.push('/(app)/game/history');
+          }}
+        />
+
         <Surface style={styles.upcoming}>
           <Text style={styles.upcomingTitle}>Próximamente</Text>
 
           <Text style={styles.upcomingText}>
-            Historial de partidas, configuración y más.
+            Configuración y más.
           </Text>
         </Surface>
       </View>
