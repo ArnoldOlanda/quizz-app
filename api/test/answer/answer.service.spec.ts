@@ -142,6 +142,38 @@ describe('AnswerService unit test', () => {
       expect(answer.responseTime).toBe(1500);
     });
 
+    it('should persist the points earned by a correct answer', async () => {
+      const answer = await service.create({
+        gameId: testGame.id,
+        questionId: testQuestion1.id,
+        userId: testUser1.id,
+        answer: AnswerEnum.B,
+        isCorrect: true,
+        responseTime: 1500,
+      });
+
+      const stored = await dataSource
+        .getRepository(Answer)
+        .findOneByOrFail({ id: answer.id });
+      expect(stored.pointsEarned).toBe(1425);
+    });
+
+    it('should persist zero points for an incorrect answer', async () => {
+      const answer = await service.create({
+        gameId: testGame.id,
+        questionId: testQuestion1.id,
+        userId: testUser1.id,
+        answer: AnswerEnum.A,
+        isCorrect: false,
+        responseTime: 1500,
+      });
+
+      const stored = await dataSource
+        .getRepository(Answer)
+        .findOneByOrFail({ id: answer.id });
+      expect(stored.pointsEarned).toBe(0);
+    });
+
     it('should throw NotFoundException for invalid game ID', async () => {
       await expect(
         service.create({
@@ -340,6 +372,34 @@ describe('AnswerService unit test', () => {
       expect(results.players[0]).toHaveProperty('totalPoints');
       expect(results.players[0]).toHaveProperty('accuracy');
       expect(results.players[0]).toHaveProperty('answers');
+    });
+
+    it('should report the persisted points instead of recomputing them', async () => {
+      const first = await service.create({
+        gameId: testGame.id,
+        questionId: testQuestion1.id,
+        userId: testUser1.id,
+        answer: AnswerEnum.B,
+        isCorrect: true,
+        responseTime: 1000,
+      });
+      const second = await service.create({
+        gameId: testGame.id,
+        questionId: testQuestion2.id,
+        userId: testUser1.id,
+        answer: AnswerEnum.B,
+        isCorrect: true,
+        responseTime: 1000,
+      });
+      await dataSource.getRepository(Answer).update(first.id, { pointsEarned: 777 });
+      await dataSource.getRepository(Answer).update(second.id, { pointsEarned: 223 });
+
+      const results = await service.getGameResults(testGame.id);
+      const player = results.players.find((p) => p.playerId === testUser1.id)!;
+
+      const reported = player.answers.map((a) => a.pointsEarned);
+      expect(reported).toEqual(expect.arrayContaining([777, 223]));
+      expect(player.totalPoints).toBe(reported.reduce((sum, p) => sum + p, 0));
     });
 
     it('should throw NotFoundException for invalid game ID', async () => {

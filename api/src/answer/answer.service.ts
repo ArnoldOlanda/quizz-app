@@ -9,6 +9,7 @@ import { Question } from '../question/entities/question.entity';
 import { User } from '../users/entities/user.entity';
 import { AnswerStatisticsDto } from './dto/answer-statistics.dto';
 import { GameResultsDto, PlayerResultDto, AnswerDetailDto } from './dto/game-results.dto';
+import { calculatePoints } from '../game/scoring';
 
 @Injectable()
 export class AnswerService {
@@ -60,6 +61,10 @@ export class AnswerService {
       answer: createAnswerDto.answer,
       isCorrect: createAnswerDto.isCorrect,
       responseTime: createAnswerDto.responseTime,
+      pointsEarned: calculatePoints(
+        createAnswerDto.isCorrect,
+        createAnswerDto.responseTime,
+      ),
     });
 
     return this.answerRepository.save(answer);
@@ -185,15 +190,7 @@ export class AnswerService {
       const correctAnswers = playerAnswers.filter(a => a.isCorrect).length;
       const totalResponseTime = playerAnswers.reduce((sum, a) => sum + a.responseTime, 0);
       
-      // Calculate total points (simplified - you might want to use actual game logic)
-      const totalPoints = playerAnswers.reduce((sum, a) => {
-        if (a.isCorrect) {
-          const basePoints = 1000;
-          const speedBonus = Math.max(0, 500 - (a.responseTime / 20));
-          return sum + basePoints + speedBonus;
-        }
-        return sum;
-      }, 0);
+      const totalPoints = playerAnswers.reduce((sum, a) => sum + a.pointsEarned, 0);
 
       const answerDetails: AnswerDetailDto[] = playerAnswers.map(a => ({
         questionId: a.question.id,
@@ -202,9 +199,7 @@ export class AnswerService {
         correctAnswer: a.question.answer,
         isCorrect: a.isCorrect,
         responseTime: a.responseTime,
-        pointsEarned: a.isCorrect
-          ? Math.round(1000 + Math.max(0, 500 - (a.responseTime / 20)))
-          : 0,
+        pointsEarned: a.pointsEarned,
       }));
 
       players.push({
@@ -213,7 +208,7 @@ export class AnswerService {
         totalAnswers: playerAnswers.length,
         correctAnswers,
         incorrectAnswers: playerAnswers.length - correctAnswers,
-        totalPoints: Math.round(totalPoints),
+        totalPoints,
         accuracy: (correctAnswers / playerAnswers.length) * 100,
         averageResponseTime: Math.round(totalResponseTime / playerAnswers.length),
         rank: 0, // Will be set after sorting

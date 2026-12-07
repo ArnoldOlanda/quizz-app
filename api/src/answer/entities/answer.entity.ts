@@ -37,6 +37,9 @@ export class Answer {
   @Column({ type: 'integer', name: 'response_time' })
   responseTime!: number;
 
+  @Column({ type: 'integer', name: 'points_earned', default: 0 })
+  pointsEarned!: number;
+
   @CreateDateColumn({ type: 'timestamp', name: 'created_at' })
   createdAt!: Date;
 

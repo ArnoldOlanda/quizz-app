@@ -1,3 +1,4 @@
+import { calculatePoints } from './scoring';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateGameDto } from './dto/create-game.dto';
 import { UpdateGameDto } from './dto/update-game.dto';
@@ -94,15 +95,7 @@ export class GameService {
 
     const isCorrect = question.answer === selectedOption;
     
-    // Calculate points based on correctness and speed
-    let points = 0;
-    if (isCorrect) {
-      // Base points for correct answer
-      const basePoints = 1000;
-      // Bonus points for speed (max 500 points)
-      const speedBonus = Math.max(0, 500 - (timeElapsed / 20));
-      points = Math.round(basePoints + speedBonus);
-    }
+    const points = calculatePoints(isCorrect, timeElapsed);
 
     return {
       isCorrect,
