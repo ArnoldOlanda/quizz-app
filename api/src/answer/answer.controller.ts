@@ -47,21 +47,6 @@ export class AnswerController {
     );
   }
 
-  @Get('game/:gameId')
-  @ApiResponse({
-    status: 200,
-    description: 'Returns all answers for a game the user took part in',
-  })
-  @ApiResponse({ status: 403, description: 'The user did not take part' })
-  @ApiResponse({ status: 404, description: 'Game not found' })
-  async getGameAnswers(
-    @Param('gameId') gameId: string,
-    @User('id') userId: string,
-  ) {
-    await this.answerService.assertParticipant(gameId, userId);
-    return this.answerService.findByGame(gameId);
-  }
-
   @Get('game/:gameId/results')
   @ApiResponse({
     status: 200,
@@ -75,21 +60,5 @@ export class AnswerController {
   ) {
     await this.answerService.assertParticipant(gameId, userId);
     return this.answerService.getGameResults(gameId);
-  }
-
-  @Get('game/:gameId/player/:playerId')
-  @ApiResponse({
-    status: 200,
-    description: 'Returns a player\'s answers in a game the user took part in',
-  })
-  @ApiResponse({ status: 403, description: 'The user did not take part' })
-  @ApiResponse({ status: 404, description: 'Game not found' })
-  async getGamePlayerAnswers(
-    @Param('gameId') gameId: string,
-    @Param('playerId') playerId: string,
-    @User('id') userId: string,
-  ) {
-    await this.answerService.assertParticipant(gameId, userId);
-    return this.answerService.findByGameAndPlayer(gameId, playerId);
   }
 }

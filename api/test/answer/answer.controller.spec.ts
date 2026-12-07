@@ -11,8 +11,6 @@ describe('AnswerController', () => {
       AnswerService,
       | 'assertParticipant'
       | 'getGameResults'
-      | 'findByGame'
-      | 'findByGameAndPlayer'
       | 'getPlayerStatistics'
       | 'getPlayerGames'
     >
@@ -23,8 +21,6 @@ describe('AnswerController', () => {
     service = {
       assertParticipant: jest.fn().mockResolvedValue(undefined),
       getGameResults: jest.fn().mockResolvedValue({ gameId: 'g1' }),
-      findByGame: jest.fn().mockResolvedValue([]),
-      findByGameAndPlayer: jest.fn().mockResolvedValue([]),
       getPlayerStatistics: jest.fn().mockResolvedValue({ totalGames: 3 }),
       getPlayerGames: jest.fn().mockResolvedValue({ items: [] }),
     };
@@ -61,19 +57,26 @@ describe('AnswerController', () => {
     expect(service.assertParticipant).toHaveBeenCalledWith('g1', 'u1');
   });
 
-  it.each([
-    ['results', (c: AnswerController) => c.getGameResults('g1', 'x')],
-    ['answers', (c: AnswerController) => c.getGameAnswers('g1', 'x')],
-    [
-      'player answers',
-      (c: AnswerController) => c.getGamePlayerAnswers('g1', 'u1', 'x'),
-    ],
-  ])('refuses the %s of a game to a non-participant', async (_n, call) => {
+  it('refuses the results of a game to a non-participant', async () => {
     service.assertParticipant.mockRejectedValue(new ForbiddenException());
 
-    await expect(call(controller)).rejects.toThrow(ForbiddenException);
+    await expect(controller.getGameResults('g1', 'x')).rejects.toThrow(
+      ForbiddenException,
+    );
     expect(service.getGameResults).not.toHaveBeenCalled();
-    expect(service.findByGame).not.toHaveBeenCalled();
-    expect(service.findByGameAndPlayer).not.toHaveBeenCalled();
+  });
+
+  it('does not expose routes that return raw user entities', () => {
+    const paths = Object.getOwnPropertyNames(AnswerController.prototype)
+      .filter((name) => name !== 'constructor')
+      .map((name) =>
+        Reflect.getMetadata(
+          'path',
+          AnswerController.prototype[name as keyof AnswerController],
+        ),
+      )
+      .sort();
+
+    expect(paths).toEqual(['game/:gameId/results', 'me/games', 'me/statistics']);
   });
 });

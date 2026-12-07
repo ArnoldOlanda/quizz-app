@@ -31,3 +31,4 @@ S7. Frontend: statistics card in the profile (games, accuracy, average score, av
 L1. que hicimos ultimo? arranqeumos con la etapa 5 que propusiste
 L2. dale
 L3. SI
+L4. (verifier finding, parent decision) `GET /answers/game/:gameId` and `GET /answers/game/:gameId/player/:playerId` returned raw `User` entities, including the `password` hash and email, and were public before this stage. The app does not call them, so they are removed (extends S4). Native review for T1 was declined for this candidate; an independent `gentle-ai-verify` ran instead and found no blocking defect.
