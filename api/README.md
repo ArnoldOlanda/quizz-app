@@ -205,7 +205,7 @@ Edita el archivo `.env` con tus configuraciones (ver sección [Variables de Ento
 docker-compose up -d
 ```
 
-5. **Ejecutar migraciones (si aplica)**
+5. **Ejecutar migraciones** (obligatorio: `synchronize` está desactivado en todos los entornos)
 ```bash
 pnpm run migration:run
 ```
@@ -299,10 +299,14 @@ pnpm run format         # Formatear código con Prettier
 
 ### Migraciones
 ```bash
-pnpm run migration:generate   # Generar migración
+pnpm run migration:generate src/migrations/NombreDelCambio   # Generar migración desde las entidades
 pnpm run migration:run        # Ejecutar migraciones
 pnpm run migration:rollback   # Revertir última migración
 ```
+
+Todo cambio de esquema pasa por una migración (`synchronize` siempre está en `false`).
+Flujo: modificar la entidad → `migration:run` (la base debe estar al día) → `migration:generate src/migrations/Nombre` → revisar el SQL generado → `migration:run`.
+Los comandos usan el entorno de `NODE_ENV` (por defecto `dev`) y nunca borran el esquema. En `NODE_ENV=test` la app arranca desde un esquema vacío y lo construye con las migraciones.
 
 ### Testing
 ```bash

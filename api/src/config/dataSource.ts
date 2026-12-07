@@ -18,10 +18,15 @@ export const dataSource: DataSourceOptions = {
   database: configService.get('DB_NAME'),
   entities: [__dirname + '/../**/*.entity{.ts,.js}'],
   migrations: [__dirname + '/../migrations/*.{ts,js}'],
-  synchronize: process.env.NODE_ENV === 'prod' ? false : true,
-  // synchronize: true,
-  dropSchema: process.env.NODE_ENV === 'test' ? true : false,
+  // Schema changes only go through migrations, in every environment.
+  synchronize: false,
+  // Tests start from an empty schema and build it from the migrations, so the
+  // suite also proves that the migrations match the entities.
+  dropSchema: process.env.NODE_ENV === 'test',
+  migrationsRun: process.env.NODE_ENV === 'test',
   logging: false,
 };
 
-export const AppDataSource = new DataSource(dataSource);
+// Used by the TypeORM CLI. It never drops the schema: `dropSchema` runs on
+// initialize, so migration:generate would diff against an empty database.
+export const AppDataSource = new DataSource({ ...dataSource, dropSchema: false });
