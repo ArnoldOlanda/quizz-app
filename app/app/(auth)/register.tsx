@@ -150,7 +150,7 @@ export default function RegisterScreen() {
           />
 
           <View style={styles.footer}>
-            <Text style={styles.footerText}>¿Ya tenés cuenta? </Text>
+            <Text style={styles.footerText}>¿Ya tienes cuenta? </Text>
 
             <Link href="/(auth)/login" asChild>
               <Text style={styles.linkText}>Iniciá sesión</Text>

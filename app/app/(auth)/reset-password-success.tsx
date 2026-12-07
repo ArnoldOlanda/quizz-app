@@ -36,7 +36,7 @@ export default function ResetPasswordSuccessScreen() {
         <EmptyState
           testID="reset-password-success"
           title="Contraseña Actualizada"
-          description="Tu contraseña fue restablecida exitosamente. Ya podés iniciar sesión con tu nueva contraseña."
+          description="Tu contraseña fue restablecida exitosamente. Ya puedes iniciar sesión con tu nueva contraseña."
           action={
             <AppButton
               label="Iniciar Sesión"

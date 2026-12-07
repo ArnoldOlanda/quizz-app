@@ -177,7 +177,7 @@ export default function ResultsScreen() {
                 <View style={styles.rowInfo}>
                   <Text style={styles.rowName}>
                     {entry.playerName}
-                    {entry.playerId === user?.id && ' (vos)'}
+                    {entry.playerId === user?.id && ' (tú)'}
                   </Text>
                   <Text style={styles.rowStats}>
                     {entry.correctAnswers} correctas

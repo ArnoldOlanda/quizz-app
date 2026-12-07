@@ -126,7 +126,7 @@ export default function ResetPasswordScreen() {
       <ScreenHeader
         testID="reset-password-header"
         title="Nueva Contraseña"
-        subtitle="Ingresá tu nueva contraseña"
+        subtitle="Ingresa tu nueva contraseña"
       />
 
       <KeyboardAvoidingView

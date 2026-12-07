@@ -253,7 +253,7 @@ export default function PlayScreen() {
 
                     <Text style={styles.leaderboardName}>
                       {entry.playerName}
-                      {entry.playerId === user?.id && ' (vos)'}
+                      {entry.playerId === user?.id && ' (tú)'}
                     </Text>
                   </View>
                 ))}

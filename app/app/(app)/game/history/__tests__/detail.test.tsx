@@ -1,5 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { colors } from '@/constants/design-system';
 
 import GameDetailScreen from '../[gameId]';
 import type { GameResults } from '@/types';
@@ -130,19 +133,37 @@ describe('GameDetailScreen', () => {
 
     expect(screen.getByText('Ranking')).toBeTruthy();
     expect(screen.getByText('Grace')).toBeTruthy();
-    expect(screen.getByText('Ada (vos)')).toBeTruthy();
+    expect(screen.getByText('Ada (tú)')).toBeTruthy();
     expect(screen.getByText('2800')).toBeTruthy();
     expect(screen.getByText('1450')).toBeTruthy();
   });
 
-  it('reviews the answers of the player with a written verdict', () => {
+  it('marks a correct answer with a written verdict and a check', () => {
     renderDetail();
 
     expect(screen.getByText('Tus respuestas')).toBeTruthy();
     expect(screen.getByText('¿Capital de Francia?')).toBeTruthy();
     expect(screen.getByText('Correcta')).toBeTruthy();
+    expect(screen.getByTestId('answer-verdict-q1-check')).toBeTruthy();
+  });
+
+  it('marks a wrong answer and shows the correct one, without echoing the pick', () => {
+    renderDetail();
+
     expect(screen.getByText('¿Capital de Italia?')).toBeTruthy();
-    expect(screen.getByText('Incorrecta · respondiste B, era C')).toBeTruthy();
+    expect(screen.getByText('Incorrecta')).toBeTruthy();
+    expect(screen.getByText('Respuesta correcta: C')).toBeTruthy();
+    expect(screen.queryByText(/respondiste/i)).toBeNull();
+  });
+
+  it('colors the verdicts with the success and danger tones', () => {
+    renderDetail();
+
+    const ok = StyleSheet.flatten(screen.getByTestId('answer-verdict-q1').props.style);
+    const ko = StyleSheet.flatten(screen.getByTestId('answer-verdict-q2').props.style);
+
+    expect(ok.backgroundColor).toBe(colors.successSurface);
+    expect(ko.backgroundColor).toBe(colors.dangerSurface);
   });
 
   it('says so while the results load', () => {
@@ -167,8 +188,11 @@ describe('GameDetailScreen', () => {
     expect(mockRefetch).toHaveBeenCalledTimes(1);
   });
 
-  it('goes back', () => {
+  it('goes back with an arrow icon and no text label', () => {
     renderDetail();
+
+    expect(screen.getByTestId('back-arrow')).toBeTruthy();
+    expect(screen.queryByText('Volver')).toBeNull();
 
     fireEvent.press(screen.getByRole('button', { name: 'Volver' }));
 

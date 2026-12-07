@@ -1,4 +1,5 @@
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,14 +15,47 @@ import {
   spacing,
 } from '@/constants/design-system';
 import { AppButton } from '@/components/ui/app-button';
+import { BackArrowButton } from '@/components/ui/back-arrow-button';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Surface } from '@/components/ui/surface';
 
-/** The verdict of one answer, written out. */
-function verdict(answer: AnswerDetail): string {
-  return answer.isCorrect
-    ? 'Correcta'
-    : `Incorrecta · respondiste ${answer.playerAnswer}, era ${answer.correctAnswer}`;
+/**
+ * The verdict of one answer: a written sentence on a tinted surface, with a
+ * check when it was right. A wrong answer also names the correct option.
+ */
+function Verdict({ answer }: { answer: AnswerDetail }) {
+  const tone = answer.isCorrect ? 'success' : 'danger';
+  const surface = answer.isCorrect ? colors.successSurface : colors.dangerSurface;
+  const ink = answer.isCorrect ? colors.success : colors.danger;
+
+  return (
+    <View
+      testID={`answer-verdict-${answer.questionId}`}
+      accessibilityLabel={
+        answer.isCorrect
+          ? 'Correcta'
+          : `Incorrecta. Respuesta correcta: ${answer.correctAnswer}`
+      }
+      style={[styles.verdict, { backgroundColor: surface, borderColor: ink }]}
+    >
+      <Ionicons
+        testID={`answer-verdict-${answer.questionId}-${tone === 'success' ? 'check' : 'cross'}`}
+        name={answer.isCorrect ? 'checkmark-circle-outline' : 'close-circle-outline'}
+        size={18}
+        color={ink}
+      />
+      <View style={styles.verdictText}>
+        <Text style={[styles.verdictTitle, { color: ink }]}>
+          {answer.isCorrect ? 'Correcta' : 'Incorrecta'}
+        </Text>
+        {answer.isCorrect ? null : (
+          <Text style={[styles.verdictDetail, { color: ink }]}>
+            {`Respuesta correcta: ${answer.correctAnswer}`}
+          </Text>
+        )}
+      </View>
+    </View>
+  );
 }
 
 /*
@@ -35,10 +69,7 @@ export default function GameDetailScreen() {
   const { data, isLoading, isError, refetch } = useGameResults(gameId ?? null);
 
   const back = (
-    <AppButton
-      label="Volver"
-      variant="secondary"
-      size="small"
+    <BackArrowButton
       onPress={() => {
         router.back();
       }}
@@ -101,7 +132,7 @@ export default function GameDetailScreen() {
               <Text style={styles.rowRank}>{`#${player.rank}`}</Text>
               <Text style={styles.rowName}>
                 {player.playerId === user?.id
-                  ? `${player.playerName} (vos)`
+                  ? `${player.playerName} (tú)`
                   : player.playerName}
               </Text>
               <Text style={styles.rowPoints}>{String(player.totalPoints)}</Text>
@@ -116,7 +147,7 @@ export default function GameDetailScreen() {
             {mine.answers.map((answer) => (
               <View key={answer.questionId} style={styles.answer}>
                 <Text style={styles.answerQuestion}>{answer.questionText}</Text>
-                <Text style={styles.answerVerdict}>{verdict(answer)}</Text>
+                <Verdict answer={answer} />
               </View>
             ))}
           </Surface>
@@ -194,8 +225,24 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.body,
     fontWeight: fontWeights.regular,
   },
-  answerVerdict: {
-    color: colors.textMuted,
+  verdict: {
+    alignItems: 'center',
+    borderRadius: radii.md,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: spacing.sm,
+    padding: spacing.md,
+  },
+  verdictText: {
+    flex: 1,
+    gap: spacing.xs,
+  },
+  verdictTitle: {
+    fontFamily: fontFamilies.medium,
+    fontSize: fontSizes.body,
+    fontWeight: fontWeights.medium,
+  },
+  verdictDetail: {
     fontFamily: fontFamilies.regular,
     fontSize: fontSizes.body,
     fontWeight: fontWeights.regular,

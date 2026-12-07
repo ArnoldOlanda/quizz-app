@@ -62,7 +62,7 @@ const EMOJI_PATTERN =
   /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/u;
 
 const COPY =
-  'Tu contraseña fue restablecida exitosamente. Ya podés iniciar sesión con tu nueva contraseña.';
+  'Tu contraseña fue restablecida exitosamente. Ya puedes iniciar sesión con tu nueva contraseña.';
 
 function styleOf(element: ReactTestInstance): ViewStyle {
   return (StyleSheet.flatten(element.props.style as StyleProp<ViewStyle>) ??

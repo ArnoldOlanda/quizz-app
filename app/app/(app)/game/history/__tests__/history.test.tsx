@@ -161,8 +161,22 @@ describe('HistoryScreen', () => {
     expect(screen.queryByRole('button', { name: 'Ver más' })).toBeNull();
   });
 
-  it('goes back', () => {
+  it('enriches each row with icons for position, hits, date and the way in', () => {
     renderHistory();
+
+    expect(screen.getByTestId('history-g1-rank-icon')).toBeTruthy();
+    expect(screen.getByTestId('history-g1-hits-icon')).toBeTruthy();
+    expect(screen.getByTestId('history-g1-date-icon')).toBeTruthy();
+    expect(screen.getByTestId('history-g1-open-icon')).toBeTruthy();
+    // g2 has no end date, so it shows no date icon
+    expect(screen.queryByTestId('history-g2-date-icon')).toBeNull();
+  });
+
+  it('goes back with an arrow icon and no text label', () => {
+    renderHistory();
+
+    expect(screen.getByTestId('back-arrow')).toBeTruthy();
+    expect(screen.queryByText('Volver')).toBeNull();
 
     fireEvent.press(screen.getByRole('button', { name: 'Volver' }));
 

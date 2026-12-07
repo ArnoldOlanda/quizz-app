@@ -462,7 +462,7 @@ describe('QuizAuthoringScreen', () => {
     it('offers the edit hint in the edit mode', () => {
       renderScreen('edit');
 
-      expect(screen.getAllByText('Tocá para editar')).toHaveLength(2);
+      expect(screen.getAllByText('Toca para editar')).toHaveLength(2);
     });
 
     it('keeps the edit hint out of the create mode', () => {
@@ -470,7 +470,7 @@ describe('QuizAuthoringScreen', () => {
 
       renderScreen('create');
 
-      expect(screen.queryByText('Tocá para editar')).toBeNull();
+      expect(screen.queryByText('Toca para editar')).toBeNull();
     });
 
     it('removes a question with the Eliminar action and counts it', () => {

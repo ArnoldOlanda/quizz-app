@@ -1,4 +1,5 @@
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,6 +14,7 @@ import {
   spacing,
 } from '@/constants/design-system';
 import { AppButton } from '@/components/ui/app-button';
+import { BackArrowButton } from '@/components/ui/back-arrow-button';
 import { ScreenHeader } from '@/components/ui/screen-header';
 
 /** "1 dic" from an ISO date, or an empty string when the game has none. */
@@ -44,16 +46,52 @@ function GameRow({ game }: { game: PlayerGameSummary }) {
     >
       <View style={styles.rowInfo}>
         <Text style={styles.rowTitle}>{game.quizName}</Text>
-        <Text style={styles.rowMeta}>
-          {`Puesto ${game.rank} de ${game.totalPlayers}`}
-        </Text>
-        <Text style={styles.rowMeta}>
-          {`${game.correctAnswers} de ${game.totalQuestions} correctas`}
-        </Text>
-        {date ? <Text style={styles.rowMeta}>{date}</Text> : null}
+
+        <View style={styles.metaLine}>
+          <Ionicons
+            testID={`history-${game.gameId}-rank-icon`}
+            name="trophy-outline"
+            size={16}
+            color={colors.textMuted}
+          />
+          <Text style={styles.rowMeta}>
+            {`Puesto ${game.rank} de ${game.totalPlayers}`}
+          </Text>
+        </View>
+
+        <View style={styles.metaLine}>
+          <Ionicons
+            testID={`history-${game.gameId}-hits-icon`}
+            name="checkmark-circle-outline"
+            size={16}
+            color={colors.textMuted}
+          />
+          <Text style={styles.rowMeta}>
+            {`${game.correctAnswers} de ${game.totalQuestions} correctas`}
+          </Text>
+        </View>
+
+        {date ? (
+          <View style={styles.metaLine}>
+            <Ionicons
+              testID={`history-${game.gameId}-date-icon`}
+              name="calendar-outline"
+              size={16}
+              color={colors.textMuted}
+            />
+            <Text style={styles.rowMeta}>{date}</Text>
+          </View>
+        ) : null}
       </View>
 
       <Text style={styles.rowPoints}>{`${game.points} pts`}</Text>
+
+      <Ionicons
+        testID={`history-${game.gameId}-open-icon`}
+        name="chevron-forward"
+        size={20}
+        color={colors.textMuted}
+      />
     </Pressable>
   );
 }
@@ -81,10 +119,7 @@ export default function HistoryScreen() {
       <ScreenHeader
         title="Historial"
         action={
-          <AppButton
-            label="Volver"
-            variant="secondary"
-            size="small"
+          <BackArrowButton
             onPress={() => {
               router.back();
             }}
@@ -175,6 +210,11 @@ const styles = StyleSheet.create({
   },
   rowPressed: {
     opacity: 0.8,
+  },
+  metaLine: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.xs,
   },
   rowInfo: {
     flex: 1,

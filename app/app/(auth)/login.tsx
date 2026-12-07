@@ -131,7 +131,7 @@ export default function LoginScreen() {
           />
 
           <View style={styles.footer}>
-            <Text style={styles.footerText}>¿No tenés cuenta? </Text>
+            <Text style={styles.footerText}>¿No tienes cuenta? </Text>
 
             <Link href="/(auth)/register" asChild>
               <Text style={styles.linkText}>Registrate</Text>

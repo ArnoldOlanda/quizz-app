@@ -61,7 +61,7 @@ export default function ForgotPasswordScreen() {
       <ScreenHeader
         testID="forgot-password-header"
         title="Recuperar Contraseña"
-        subtitle="Ingresá tu email y te enviaremos un link para restablecer tu contraseña"
+        subtitle="Ingresa tu email y te enviaremos un link para restablecer tu contraseña"
       />
 
       <KeyboardAvoidingView

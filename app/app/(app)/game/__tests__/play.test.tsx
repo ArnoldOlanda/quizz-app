@@ -419,7 +419,7 @@ describe('PlayScreen', () => {
 
     expect(screen.getByText('#1')).toBeTruthy();
     expect(screen.getByText('#2')).toBeTruthy();
-    expect(screen.getByText('Ana (vos)')).toBeTruthy();
+    expect(screen.getByText('Ana (tú)')).toBeTruthy();
     expect(screen.getByText('Beto')).toBeTruthy();
     expect(screen.queryByText(/pts/)).toBeNull();
     expect(screen.queryByText(/correctas/)).toBeNull();
