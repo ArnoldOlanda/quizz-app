@@ -13,6 +13,12 @@ import { SubmitAnswerDto } from './dto/submit-answer.dto';
 import { ReconnectGameDto } from './dto/reconnect-game.dto';
 import { Logger } from '@nestjs/common';
 import { AnswerService } from '../answer/answer.service';
+import {
+  toGameStateSyncPayload,
+  toPositionsLeaderboard,
+  toQuestionEndedPayload,
+} from './live-payloads';
+import { PendingAnswers } from './pending-answers';
 
 @WebSocketGateway()
 export class GameGateway implements OnGatewayDisconnect {
@@ -29,6 +35,9 @@ export class GameGateway implements OnGatewayDisconnect {
     answeredPlayers: Set<string>;
     timerInterval?: NodeJS.Timeout;
   }>();
+
+  // Answer saves still in flight, awaited before the game is closed
+  private readonly pendingAnswers = new PendingAnswers();
 
   constructor(
     private readonly gameService: GameService,
@@ -162,17 +171,21 @@ export class GameGateway implements OnGatewayDisconnect {
       }
     }
 
-    // Persist answer to database (async, non-blocking)
-    this.answerService.create({
+    // Persist answer to database (non-blocking for the player, but tracked so
+    // the end of the game waits for it)
+    this.pendingAnswers.track(
       gameId,
-      questionId,
-      userId: playerId,
-      answer: selectedOption,
-      isCorrect: result.isCorrect,
-      responseTime: timeElapsed,
-    }).catch(error => {
-      this.logger.error(`Failed to save answer: ${error.message}`, error.stack);
-    });
+      this.answerService.create({
+        gameId,
+        questionId,
+        userId: playerId,
+        answer: selectedOption,
+        isCorrect: result.isCorrect,
+        responseTime: timeElapsed,
+      }).catch(error => {
+        this.logger.error(`Failed to save answer: ${error.message}`, error.stack);
+      }),
+    );
 
     // Emit answer received confirmation to the player
     socket.emit('answer-received', {
@@ -196,12 +209,10 @@ export class GameGateway implements OnGatewayDisconnect {
     const game = await this.gameService.getGameState(gameId);
     const question = game.quiz.questions[gameState.currentQuestionIndex];
 
-    // Emit question ended with results
-    this.server.to(roomCode).emit('question-ended', {
-      questionNumber: gameState.currentQuestionIndex + 1,
-      correctAnswer: question.answer,
-      explanation: `The correct answer is ${question.answer}`,
-    });
+    // Emit question ended: no correctness is revealed until the game ends
+    this.server
+      .to(roomCode)
+      .emit('question-ended', toQuestionEndedPayload(gameState.currentQuestionIndex + 1));
 
     // Calculate and emit leaderboard
     const leaderboard = await this.gameService.calculateLeaderboard(
@@ -211,7 +222,7 @@ export class GameGateway implements OnGatewayDisconnect {
 
     this.server.to(roomCode).emit('leaderboard-update', {
       questionNumber: gameState.currentQuestionIndex + 1,
-      leaderboard,
+      leaderboard: toPositionsLeaderboard(leaderboard),
     });
 
     // Move to next question or end game
@@ -234,6 +245,9 @@ export class GameGateway implements OnGatewayDisconnect {
     if (gameState.timerInterval) {
       clearInterval(gameState.timerInterval);
     }
+
+    // Make sure every answer is persisted before the results can be fetched
+    await this.pendingAnswers.settle(gameId);
 
     // End the game in database
     const game = await this.gameService.endGame(gameId);
@@ -279,7 +293,6 @@ export class GameGateway implements OnGatewayDisconnect {
     }
 
     const game = await this.gameService.getGameState(gameId);
-    const playerStats = gameState.playerAnswers.get(playerId);
 
     // Join the room
     socket.join(game.room.roomCode);
@@ -291,12 +304,14 @@ export class GameGateway implements OnGatewayDisconnect {
     );
 
     // Send current game state
-    socket.emit('game-state-sync', {
-      currentQuestion: gameState.currentQuestionIndex + 1,
-      totalQuestions: game.quiz.questions.length,
-      yourScore: playerStats?.points || 0,
-      leaderboard,
-    });
+    socket.emit(
+      'game-state-sync',
+      toGameStateSyncPayload({
+        currentQuestion: gameState.currentQuestionIndex + 1,
+        totalQuestions: game.quiz.questions.length,
+        leaderboard,
+      }),
+    );
 
     return { success: true };
   }
