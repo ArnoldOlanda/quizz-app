@@ -8,7 +8,10 @@ import {
   Delete,
   Query,
   ParseUUIDPipe,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -16,12 +19,41 @@ import { PaginationDto } from './dto/pagination.dto';
 import { Auth } from 'src/auth/decorators/auth.decorator';
 import { Role } from 'src/auth/enums/validRoles.enum';
 import { Permission } from 'src/auth/enums/permissions.enum';
-import { ApiBearerAuth, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiResponse } from '@nestjs/swagger';
+import { User } from 'src/auth/decorators/user.decorator';
+import { AVATAR_MAX_BYTES, FilesService } from 'src/files/files.service';
 
 @ApiBearerAuth()
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly filesService: FilesService,
+  ) {}
+
+  @Post('me/avatar')
+  @Auth()
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: AVATAR_MAX_BYTES } }),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  @ApiResponse({ status: 201, description: 'Avatar actualizado.' })
+  @ApiResponse({ status: 400, description: 'Archivo ausente o de tipo no permitido.' })
+  @ApiResponse({ status: 413, description: 'La imagen supera los 2 MB.' })
+  async uploadAvatar(
+    @User('id') userId: string,
+    @UploadedFile() file: Express.Multer.File | undefined,
+  ) {
+    const avatar = await this.filesService.uploadAvatar(userId, file);
+    await this.usersService.setAvatar(userId, avatar);
+    return { avatar };
+  }
 
   @Post()
   @Auth({permissions: [Permission.CREATE_USER]})

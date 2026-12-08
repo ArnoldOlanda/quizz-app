@@ -114,6 +114,19 @@ class EnvironmentVariables {
   @IsOptional()
   AI_TIMEOUT_MS?: number;
 
+  // Cloudinary (avatar uploads)
+  @IsString()
+  @IsOptional()
+  CLOUDINARY_NAME?: string;
+
+  @IsString()
+  @IsOptional()
+  CLOUDINARY_API_KEY?: string;
+
+  @IsString()
+  @IsOptional()
+  CLOUDINARY_API_SECRET?: string;
+
   // Google OAuth (Optional)
   @IsString()
   @IsOptional()

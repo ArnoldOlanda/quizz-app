@@ -19,6 +19,16 @@ export class UsersService {
     private readonly roleRepository: Repository<Role>,
   ) {}
 
+  /** Stores the avatar URL of one user; touches no other column. */
+  async setAvatar(userId: string, avatarUrl: string): Promise<void> {
+    const result = await this.userRepository.update(userId, {
+      avatar: avatarUrl,
+    });
+    if (!result.affected) {
+      throw new NotFoundException(`User with id ${userId} not found`);
+    }
+  }
+
   async create(createUserDto: CreateUserDto) {
     try {
       const { password, ...rest } = createUserDto;
