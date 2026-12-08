@@ -1,8 +1,12 @@
+import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 
 import { useAuthStore } from '@/stores/auth.store';
 import { useMyStatistics } from '@/services/answer.service';
+import { useUploadAvatar } from '@/services/user.service';
 import {
   colors,
   fontFamilies,
@@ -46,6 +50,33 @@ export default function ProfileScreen() {
   const email = user?.email ?? '';
   const initial = user?.name?.charAt(0).toUpperCase() ?? '?';
 
+  const upload = useUploadAvatar();
+  const [uploadFailed, setUploadFailed] = useState(false);
+
+  const changePhoto = async () => {
+    if (upload.isPending) {
+      return;
+    }
+
+    const picked = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+    const asset = picked.canceled ? null : picked.assets?.[0];
+
+    if (!asset) {
+      return;
+    }
+
+    setUploadFailed(false);
+    upload.mutate(
+      { uri: asset.uri, mimeType: asset.mimeType, fileName: asset.fileName },
+      { onError: () => setUploadFailed(true) }
+    );
+  };
+
   return (
     <View style={styles.container}>
       <ScreenHeader title="Perfil" subtitle={name} />
@@ -53,10 +84,32 @@ export default function ProfileScreen() {
       <View style={styles.content}>
         <Surface tone="raised" style={styles.identity}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{initial}</Text>
+            {user?.avatar ? (
+              <Image
+                testID="profile-avatar-image"
+                source={{ uri: user.avatar }}
+                style={styles.avatarImage}
+                contentFit="cover"
+              />
+            ) : (
+              <Text style={styles.avatarText}>{initial}</Text>
+            )}
           </View>
 
-          <Text style={styles.email}>{email}</Text>
+          <View style={styles.identityText}>
+            <Text style={styles.email}>{email}</Text>
+            <AppButton
+              label={upload.isPending ? 'Subiendo foto...' : 'Cambiar foto'}
+              variant="secondary"
+              size="small"
+              onPress={() => {
+                void changePhoto();
+              }}
+            />
+            {uploadFailed ? (
+              <Text style={styles.uploadError}>No pudimos subir la foto.</Text>
+            ) : null}
+          </View>
         </Surface>
 
         <Surface testID="profile-statistics" style={styles.stats}>
@@ -153,7 +206,22 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     height: 56,
     justifyContent: 'center',
+    overflow: 'hidden',
     width: 56,
+  },
+  avatarImage: {
+    height: '100%',
+    width: '100%',
+  },
+  identityText: {
+    flexShrink: 1,
+    gap: spacing.sm,
+  },
+  uploadError: {
+    color: colors.danger,
+    fontFamily: fontFamilies.regular,
+    fontSize: fontSizes.body,
+    fontWeight: fontWeights.regular,
   },
   avatarText: {
     color: colors.text,

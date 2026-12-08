@@ -16,7 +16,7 @@ A4 — Profile shows the photo with `expo-image`, the initial stays as fallback.
 ## Tasks
 
 T1 [done] S1, S2, A1-A3 — inline — API: files module (Cloudinary provider + service), `POST /users/me/avatar`, env validation, tests (jest@29 binary, mocked Cloudinary); commit: see git log (feat(api): upload the profile avatar)
-T2 [pending] S1, S2, A4 — inline — App: `expo-image-picker`, upload service, profile avatar with change action, tests; commit: -
+T2 [done] S1, S2, A4 — inline — App: `expo-image-picker`, upload service, profile avatar with change action, tests; commit: see git log (feat(app): change the profile photo from the gallery)
 
 ## Log
 
