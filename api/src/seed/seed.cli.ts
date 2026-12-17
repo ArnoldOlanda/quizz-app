@@ -11,13 +11,21 @@ import { SeedService } from './seed.service';
  * It runs as a command on the server, not as an HTTP route.
  */
 async function run() {
-  const credentials = parseAdminCredentials(process.env);
   const app = await NestFactory.createApplicationContext(AppModule, {
     logger: ['error', 'warn'],
   });
 
   try {
-    const result = await app.get(SeedService).seedDataBase(credentials);
+    const seed = app.get(SeedService);
+
+    // An already-seeded database is a no-op, so a repeated deploy script does
+    // not need the credentials in its environment.
+    if (await seed.isSeeded()) {
+      console.log('Database already seeded');
+      return;
+    }
+
+    const result = await seed.seedDataBase(parseAdminCredentials(process.env));
     console.log(result.message);
   } finally {
     await app.close();

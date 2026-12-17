@@ -700,8 +700,11 @@ Para más información, consulta la [documentación en inglés](./README.en.md).
 El seed ya no es una ruta HTTP. Se corre como comando en el servidor y crea los roles, los permisos y el primer admin con tus credenciales (no hay contraseña por defecto):
 
 ```bash
-SEED_ADMIN_EMAIL=vos@ejemplo.com SEED_ADMIN_PASSWORD='una-clave-de-12+-caracteres' pnpm seed
-# en Docker: docker compose exec -e SEED_ADMIN_EMAIL=... -e SEED_ADMIN_PASSWORD=... app pnpm seed
+read -rsp 'Clave del admin: ' SEED_ADMIN_PASSWORD && export SEED_ADMIN_PASSWORD
+SEED_ADMIN_EMAIL=vos@ejemplo.com pnpm seed
+# en Docker: docker compose exec -e SEED_ADMIN_EMAIL -e SEED_ADMIN_PASSWORD app pnpm seed
 ```
 
-Si la base ya tiene el rol `admin`, no hace nada.
+Leé la clave con `read -s` (como arriba) o desde un archivo de entorno: así no queda escrita en el historial del shell ni en la lista de procesos.
+
+Si la base ya tiene el rol `admin`, no hace nada (y no pide las variables). **Ojo:** una base sembrada con la ruta `POST /seed` anterior conserva un admin `admin@gmail.com` con la clave `password`. El comando no lo rota: cambiá esa clave o borrá ese usuario a mano.

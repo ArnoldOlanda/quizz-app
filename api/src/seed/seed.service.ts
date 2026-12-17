@@ -19,10 +19,14 @@ export class SeedService {
         private readonly permissionRepository: Repository<Permission>,
     ){}
 
+    async isSeeded(): Promise<boolean>{
+        const adminRole = await this.roleRepository.findOne({where: {name: 'admin'}});
+        return adminRole !== null;
+    }
+
     async seedDataBase(credentials: AdminCredentials){
 
-		const alreadySeeded = await this.roleRepository.findOne({where: {name: 'admin'}});
-		if(alreadySeeded){
+		if(await this.isSeeded()){
 			return {
 				message: 'Database already seeded',
 			}
