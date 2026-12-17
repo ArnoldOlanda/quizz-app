@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
@@ -9,7 +10,13 @@ import { HttpExceptionFilter } from './exceptionFilters/httpException.filter';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // In production the API sits behind a reverse proxy: trust its first hop so
+  // req.ip (and with it the rate limiting) is the client's address, not the proxy's.
+  if (process.env.NODE_ENV === 'production') {
+    app.set('trust proxy', 1);
+  }
 
   app.use(morgan('dev'));
   app.useGlobalPipes(

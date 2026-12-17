@@ -1,0 +1,68 @@
+import 'reflect-metadata';
+import { validate } from '../../src/config/env.validation';
+
+const STRONG_SECRET = 'a'.repeat(32);
+
+const baseEnv = (overrides: Record<string, unknown> = {}) => ({
+  PORT: '3000',
+  DB_HOST: 'localhost',
+  DB_PORT: '5432',
+  DB_USER: 'user',
+  DB_PASSWORD: 'password',
+  DB_NAME: 'db',
+  JWT_SECRET: STRONG_SECRET,
+  REFRESH_TOKEN_SECRET: 'b'.repeat(32),
+  FRONTEND_URL: 'https://quiz.example.com',
+  MAIL_HOST: 'smtp.example.com',
+  MAIL_PORT: '587',
+  MAIL_USER: 'mailer',
+  MAIL_PASS: 'mailer-pass',
+  THROTTLE_TTL: '60000',
+  THROTTLE_LIMIT: '10',
+  ...overrides,
+});
+
+describe('validate (environment)', () => {
+  it('accepts a complete production environment with strong secrets', () => {
+    expect(() => validate(baseEnv({ NODE_ENV: 'production' }))).not.toThrow();
+  });
+
+  it.each(['JWT_SECRET', 'REFRESH_TOKEN_SECRET'])(
+    'rejects a production %s shorter than 32 characters',
+    (name) => {
+      expect(() =>
+        validate(baseEnv({ NODE_ENV: 'production', [name]: 'short-secret' })),
+      ).toThrow(name);
+    },
+  );
+
+  it('rejects a production environment that reuses one secret for both tokens', () => {
+    expect(() =>
+      validate(
+        baseEnv({
+          NODE_ENV: 'production',
+          JWT_SECRET: STRONG_SECRET,
+          REFRESH_TOKEN_SECRET: STRONG_SECRET,
+        }),
+      ),
+    ).toThrow('REFRESH_TOKEN_SECRET');
+  });
+
+  it('keeps short secrets valid outside production', () => {
+    expect(() =>
+      validate(
+        baseEnv({
+          NODE_ENV: 'dev',
+          JWT_SECRET: 'dev',
+          REFRESH_TOKEN_SECRET: 'dev-refresh',
+        }),
+      ),
+    ).not.toThrow();
+  });
+
+  it('still rejects a missing JWT_SECRET', () => {
+    expect(() => validate(baseEnv({ JWT_SECRET: undefined }))).toThrow(
+      'JWT_SECRET',
+    );
+  });
+});

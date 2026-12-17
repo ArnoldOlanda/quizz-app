@@ -8,7 +8,13 @@ import {
   IsUrl,
 } from 'class-validator';
 
+const MIN_PRODUCTION_SECRET_LENGTH = 32;
+
 class EnvironmentVariables {
+  @IsString()
+  @IsOptional()
+  NODE_ENV?: string;
+
   @IsNumber()
   PORT!: number;
 
@@ -160,5 +166,40 @@ export function validate(config: Record<string, unknown>) {
     );
   }
 
+  const productionErrors = validateProductionSecrets(validatedConfig);
+  if (productionErrors.length > 0) {
+    throw new Error(
+      `Environment validation failed:\n${productionErrors.join('\n')}`,
+    );
+  }
+
   return validatedConfig;
+}
+
+/**
+ * Production signs sessions with these secrets, so a guessable or shared value
+ * is rejected at boot instead of silently weakening every token.
+ */
+function validateProductionSecrets(config: EnvironmentVariables): string[] {
+  if (config.NODE_ENV !== 'production') {
+    return [];
+  }
+
+  const errors: string[] = [];
+
+  for (const name of ['JWT_SECRET', 'REFRESH_TOKEN_SECRET'] as const) {
+    if (config[name].length < MIN_PRODUCTION_SECRET_LENGTH) {
+      errors.push(
+        `${name}: must be at least ${MIN_PRODUCTION_SECRET_LENGTH} characters in production`,
+      );
+    }
+  }
+
+  if (config.JWT_SECRET === config.REFRESH_TOKEN_SECRET) {
+    errors.push(
+      'REFRESH_TOKEN_SECRET: must differ from JWT_SECRET in production',
+    );
+  }
+
+  return errors;
 }
