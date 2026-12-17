@@ -48,7 +48,7 @@ export class RoomService {
   /**
    * Crear una nueva sala con código generado automáticamente
    */
-  async create(createRoomDto: CreateRoomDto): Promise<Room> {
+  async create(createRoomDto: CreateRoomDto, hostId?: string): Promise<Room> {
     // Generar código único para la sala
     const roomCode = await this.generateUniqueRoomCode();
 
@@ -57,15 +57,15 @@ export class RoomService {
       status: RoomStatus.WAITING,
     });
 
-    // Asignar host si se proporciona
-    if (createRoomDto.hostId) {
+    // El host viene del usuario autenticado, nunca del body
+    if (hostId) {
       const host = await this.userRepository.findOne({
-        where: { id: createRoomDto.hostId },
+        where: { id: hostId },
       });
 
       if (!host) {
         throw new NotFoundException(
-          `Usuario con ID ${createRoomDto.hostId} no encontrado`,
+          `Usuario con ID ${hostId} no encontrado`,
         );
       }
 
@@ -134,7 +134,8 @@ export class RoomService {
   /**
    * Actualizar una sala
    */
-  async update(id: string, updateRoomDto: UpdateRoomDto): Promise<Room> {
+  async update(id: string, updateRoomDto: UpdateRoomDto & { hostId?: string | null },
+  ): Promise<Room> {
     const room = await this.roomRepository.preload({
       id,
       ...updateRoomDto,

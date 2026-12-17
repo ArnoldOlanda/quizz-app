@@ -10,6 +10,7 @@ import { Quiz } from './entities/quiz.entity';
 import { QuizCategory } from './entities/quizCategory.entity';
 import { User } from '../users/entities/user.entity';
 import { Question } from '../question/entities/question.entity';
+import { assertCanModifyQuiz, OwnershipActor } from './quiz-ownership';
 
 @Injectable()
 export class QuizService {
@@ -28,7 +29,7 @@ export class QuizService {
   /**
    * Create a new quiz
    */
-  async create(createQuizDto: CreateQuizDto): Promise<Quiz> {
+  async create(createQuizDto: CreateQuizDto, userId?: string): Promise<Quiz> {
 
     const quiz = this.quizRepository.create({
       name: createQuizDto.name,
@@ -50,16 +51,14 @@ export class QuizService {
       quiz.category = category;
     }
 
-    // Set user if provided
-    if (createQuizDto.userId) {
+    // Owner is the authenticated user, never taken from the body
+    if (userId) {
       const user = await this.userRepository.findOne({
-        where: { id: createQuizDto.userId },
+        where: { id: userId },
       });
 
       if (!user) {
-        throw new NotFoundException(
-          `User with ID ${createQuizDto.userId} not found`,
-        );
+        throw new NotFoundException(`User with ID ${userId} not found`);
       }
 
       quiz.user = user;
@@ -131,7 +130,14 @@ export class QuizService {
   /**
    * Update a quiz
    */
-  async update(id: string, updateQuizDto: UpdateQuizDto): Promise<Quiz> {
+  async update(
+    id: string,
+    updateQuizDto: UpdateQuizDto,
+    actor: OwnershipActor,
+  ): Promise<Quiz> {
+    const existing = await this.findOne(id);
+    assertCanModifyQuiz(existing, actor);
+
     const quiz = await this.quizRepository.preload({
       id,
       ...updateQuizDto,
@@ -160,25 +166,6 @@ export class QuizService {
       }
     }
 
-    // Update user if provided
-    if (updateQuizDto.userId !== undefined) {
-      if (updateQuizDto.userId === null) {
-        quiz.user = null;
-      } else {
-        const user = await this.userRepository.findOne({
-          where: { id: updateQuizDto.userId },
-        });
-
-        if (!user) {
-          throw new NotFoundException(
-            `User with ID ${updateQuizDto.userId} not found`,
-          );
-        }
-
-        quiz.user = user;
-      }
-    }
-
     const updatedQuiz = await this.quizRepository.save(quiz);
     return updatedQuiz;
   }
@@ -186,8 +173,9 @@ export class QuizService {
   /**
    * Soft delete a quiz and its questions (cascade)
    */
-  async remove(id: string): Promise<void> {
+  async remove(id: string, actor: OwnershipActor): Promise<void> {
     const quiz = await this.findOne(id);
+    assertCanModifyQuiz(quiz, actor);
 
     // Soft delete all questions belonging to this quiz (manual cascade)
     await this.questionRepository.softDelete({ quiz: { id } });

@@ -36,12 +36,4 @@ export class CreateQuizDto {
   @IsUUID()
   @IsOptional()
   categoryId?: string | null;
-
-  @ApiPropertyOptional({
-    description: 'User ID who created the quiz',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  @IsUUID()
-  @IsOptional()
-  userId?: string;
 }

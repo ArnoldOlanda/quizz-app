@@ -13,9 +13,5 @@ export class CreateRoomDto {
 
   @IsOptional()
   @IsUUID('4')
-  hostId?: string | null;
-
-  @IsOptional()
-  @IsUUID('4')
   quizId?: string | null;
 }

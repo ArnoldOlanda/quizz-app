@@ -68,9 +68,7 @@ describe('RoomService unit test', () => {
 
   describe('create', () => {
     it('should create a room with unique code', async () => {
-      const room = await service.create({
-        hostId: testUser1.id,
-      });
+      const room = await service.create({}, testUser1.id);
 
       expect(room).toBeDefined();
       expect(room.id).toBeDefined();
@@ -90,15 +88,22 @@ describe('RoomService unit test', () => {
 
     it('should throw NotFoundException for invalid host ID', async () => {
       await expect(
-        service.create({
-          hostId: '00000000-0000-0000-0000-000000000000',
-        }),
+        service.create({}, '00000000-0000-0000-0000-000000000000'),
       ).rejects.toThrow('Usuario con ID');
     });
 
+    it('should take the host from the argument, not from the body', async () => {
+      const room = await service.create(
+        { hostId: testUser2.id } as any,
+        testUser1.id,
+      );
+
+      expect(room.host?.id).toBe(testUser1.id);
+    });
+
     it('should generate unique room codes', async () => {
-      const room1 = await service.create({ hostId: testUser1.id });
-      const room2 = await service.create({ hostId: testUser1.id });
+      const room1 = await service.create({}, testUser1.id);
+      const room2 = await service.create({}, testUser1.id);
 
       expect(room1.roomCode).not.toBe(room2.roomCode);
     });
@@ -106,8 +111,8 @@ describe('RoomService unit test', () => {
 
   describe('findAll', () => {
     it('should return all rooms', async () => {
-      await service.create({ hostId: testUser1.id });
-      await service.create({ hostId: testUser2.id });
+      await service.create({}, testUser1.id);
+      await service.create({}, testUser2.id);
 
       const rooms = await service.findAll();
 
@@ -120,7 +125,7 @@ describe('RoomService unit test', () => {
 
   describe('findOne', () => {
     it('should find a room by ID', async () => {
-      const createdRoom = await service.create({ hostId: testUser1.id });
+      const createdRoom = await service.create({}, testUser1.id);
       const foundRoom = await service.findOne(createdRoom.id);
 
       expect(foundRoom).toBeDefined();
@@ -137,7 +142,7 @@ describe('RoomService unit test', () => {
 
   describe('findByCode', () => {
     it('should find a room by code', async () => {
-      const createdRoom = await service.create({ hostId: testUser1.id });
+      const createdRoom = await service.create({}, testUser1.id);
       const foundRoom = await service.findByCode(createdRoom.roomCode);
 
       expect(foundRoom).toBeDefined();
@@ -152,7 +157,7 @@ describe('RoomService unit test', () => {
 
   describe('update', () => {
     it('should update room status', async () => {
-      const room = await service.create({ hostId: testUser1.id });
+      const room = await service.create({}, testUser1.id);
 
       const updatedRoom = await service.update(room.id, {
         status: RoomStatus.IN_PROGRESS,
@@ -162,7 +167,7 @@ describe('RoomService unit test', () => {
     });
 
     it('should update room host', async () => {
-      const room = await service.create({ hostId: testUser1.id });
+      const room = await service.create({}, testUser1.id);
 
       const updatedRoom = await service.update(room.id, {
         hostId: testUser2.id,
@@ -172,7 +177,7 @@ describe('RoomService unit test', () => {
     });
 
     it('should set host to null', async () => {
-      const room = await service.create({ hostId: testUser1.id });
+      const room = await service.create({}, testUser1.id);
 
       const updatedRoom = await service.update(room.id, {
         hostId: null,
@@ -190,7 +195,7 @@ describe('RoomService unit test', () => {
     });
 
     it('should throw NotFoundException for invalid host ID', async () => {
-      const room = await service.create({ hostId: testUser1.id });
+      const room = await service.create({}, testUser1.id);
 
       await expect(
         service.update(room.id, {
@@ -202,7 +207,7 @@ describe('RoomService unit test', () => {
 
   describe('remove', () => {
     it('should soft delete a room', async () => {
-      const room = await service.create({ hostId: testUser1.id });
+      const room = await service.create({}, testUser1.id);
 
       await service.remove(room.id);
 
@@ -218,7 +223,7 @@ describe('RoomService unit test', () => {
 
   describe('restore', () => {
     it('should restore a soft-deleted room', async () => {
-      const room = await service.create({ hostId: testUser1.id });
+      const room = await service.create({}, testUser1.id);
       await service.remove(room.id);
 
       const restoredRoom = await service.restore(room.id);
@@ -230,7 +235,7 @@ describe('RoomService unit test', () => {
 
   describe('permanentlyDelete', () => {
     it('should permanently delete a room', async () => {
-      const room = await service.create({ hostId: testUser1.id });
+      const room = await service.create({}, testUser1.id);
       await service.remove(room.id);
 
       await service.permanentlyDelete(room.id);
@@ -253,7 +258,7 @@ describe('RoomService unit test', () => {
 
   describe('joinRoom', () => {
     it('should allow a user to join a room', async () => {
-      const room = await service.create({ hostId: testUser1.id });
+      const room = await service.create({}, testUser1.id);
 
       const updatedRoom = await service.joinRoom({
         roomId: room.id,
@@ -277,7 +282,7 @@ describe('RoomService unit test', () => {
     });
 
     it('should throw NotFoundException for invalid user ID', async () => {
-      const room = await service.create({ hostId: testUser1.id });
+      const room = await service.create({}, testUser1.id);
 
       await expect(
         service.joinRoom({
@@ -289,7 +294,7 @@ describe('RoomService unit test', () => {
     });
 
     it('should throw BadRequestException if room is not in WAITING status', async () => {
-      const room = await service.create({ hostId: testUser1.id });
+      const room = await service.create({}, testUser1.id);
       await service.update(room.id, { status: RoomStatus.IN_PROGRESS });
 
       await expect(
@@ -304,7 +309,7 @@ describe('RoomService unit test', () => {
 
   describe('leaveRoom', () => {
     it('should allow a user to leave a room', async () => {
-      const room = await service.create({ hostId: testUser1.id });
+      const room = await service.create({}, testUser1.id);
       await service.joinRoom({
         roomId: room.id,
         userId: testUser2.id,
@@ -331,7 +336,7 @@ describe('RoomService unit test', () => {
     });
 
     it('should throw NotFoundException for invalid user ID', async () => {
-      const room = await service.create({ hostId: testUser1.id });
+      const room = await service.create({}, testUser1.id);
 
       await expect(
         service.leaveRoom({
@@ -343,7 +348,7 @@ describe('RoomService unit test', () => {
     });
 
     it('should throw BadRequestException if room is not in WAITING status', async () => {
-      const room = await service.create({ hostId: testUser1.id });
+      const room = await service.create({}, testUser1.id);
       await service.update(room.id, { status: RoomStatus.IN_PROGRESS });
 
       await expect(
