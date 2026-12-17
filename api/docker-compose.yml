@@ -51,7 +51,7 @@ services:
       - JWT_SECRET=${JWT_SECRET}
       - REFRESH_TOKEN_SECRET=${REFRESH_TOKEN_SECRET}
       - FRONTEND_URL=${FRONTEND_URL:-http://localhost:3000}
-      - APP_LINK_BASE=${APP_LINK_BASE:-com.arnoldolanda.app://}
+      - APP_LINK_BASE=${APP_LINK_BASE:-com.arnoldolanda.quizzapp://}
       - CORS_ORIGINS=${CORS_ORIGINS:-}
       - MAIL_HOST=${MAIL_HOST}
       - MAIL_PORT=${MAIL_PORT}

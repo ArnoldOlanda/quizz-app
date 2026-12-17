@@ -17,7 +17,7 @@ import {
 /**
  * Activate account — "Mesa de ronda".
  *
- * Receives the activation deep link (`com.arnoldolanda.app://activate?token=...`), consumes the
+ * Receives the activation deep link (`com.arnoldolanda.quizzapp://activate?token=...`), consumes the
  * token once and writes the outcome: loading, success or a written reason.
  */
 
