@@ -38,6 +38,12 @@ export const useValidateResetToken = () => {
   });
 };
 
+export const useActivateAccount = () => {
+  return useMutation({
+    mutationFn: (token: string) => authService.activateAccount(token),
+  });
+};
+
 export const useResendVerificationEmail = () => {
   return useMutation({
     mutationFn: (email: string) => authService.resendVerificationEmail(email),

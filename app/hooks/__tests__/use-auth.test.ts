@@ -31,6 +31,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { authService } from '@/services/auth.service';
 import { useAuthStore } from '@/stores/auth.store';
 import {
+  useActivateAccount,
   useForgotPassword,
   useLogin,
   useRegister,
@@ -161,6 +162,20 @@ describe('use-auth hooks', () => {
       });
 
       expect(mockedAuthService.validateResetToken).toHaveBeenCalledWith('valid-token');
+    });
+  });
+
+  describe('useActivateAccount', () => {
+    it('delegates the mutation to authService.activateAccount', async () => {
+      mockedAuthService.activateAccount.mockResolvedValueOnce({} as never);
+
+      const { result } = renderHook(() => useActivateAccount(), { wrapper });
+
+      await act(async () => {
+        await result.current.mutateAsync('act-token');
+      });
+
+      expect(mockedAuthService.activateAccount).toHaveBeenCalledWith('act-token');
     });
   });
 
