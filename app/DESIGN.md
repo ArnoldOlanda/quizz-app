@@ -254,6 +254,7 @@ The letter marker on an answer option is a 32px square outline with a neutral fi
 - **Primary:** white fill (`#FFFFFF`) with ink text (`#0A0A0A`). The only inverted control in the product.
 - **Secondary:** raised surface (`#151518`) with a hairline edge and chalk text.
 - **Ghost:** no fill, muted text, for tertiary actions.
+- **Emphasis between sibling actions:** when two actions compete on one screen, the one the product wants chosen takes Primary and the other drops to Ghost. In quiz authoring, "Generar con IA" is Primary and "Agregar pregunta" is Ghost.
 - **Danger:** the red zone surface with a red hairline edge and red text, for destructive actions only.
 - **Press:** a restrained scale to 0.97. **Focus and disabled** are explicit states, and loading exposes a busy accessibility state while blocking presses.
 - Icons are 16–18px, one set, never inside a colored square.
@@ -271,12 +272,13 @@ The letter marker on an answer option is a 32px square outline with a neutral fi
 - **Label:** always visible above the field at 14px. It never floats into the input.
 - **Focus:** the border steps up to the focused edge color. No glow.
 - **Error:** the border turns danger red and a visible message with an alert role appears directly beneath the field.
-- **Password:** the field keeps the secure entry and its reveal control names the action in writing — "Mostrar" / "Ocultar". A glyph-only toggle hides its own state.
+- **Password:** the field keeps the secure entry and its reveal control is an eye icon (`eye-outline` / `eye-off-outline`) whose state is announced through the accessibility label ("Mostrar contraseña" / "Ocultar contraseña"). The icon replaces the written "Mostrar" / "Ocultar" because that text was clipped on Android.
 
 ### Chips / Tags
 
 - **Style:** square-cornered (8px radius), pale status surface, matching status ink, sentence case, 12px text.
 - Difficulty owns the only three status tones: easy is green, medium is yellow, hard is red.
+- The difficulty selector keeps neutral options (no status fill) and pairs each written label with an emoji: 😌 Fácil, 🤔 Media, 🔥 Difícil. The emoji is decorative and hidden from assistive technology.
 
 ### Answer options
 
@@ -319,7 +321,7 @@ The letter marker on an answer option is a 32px square outline with a neutral fi
 
 ## Migrated screens
 
-The migration runs screen by screen. A screen counts as migrated when it consumes only the semantic tokens and the shared primitives, and when its layout no longer carries a hero slab, a per-option rainbow, a pill badge, an emoji, an icon inside a colored square, a gradient or a resting shadow.
+The migration runs screen by screen. A screen counts as migrated when it consumes only the semantic tokens and the shared primitives, and when its layout no longer carries a hero slab, a per-option rainbow, a pill badge, a decorative emoji, an icon inside a colored square, a gradient or a resting shadow.
 
 **On the system:**
 
@@ -332,8 +334,8 @@ The migration runs screen by screen. A screen counts as migrated when it consume
 - **Quiz detail** — a read-only view of the answer key: the quiz name through `ScreenHeader`, the difficulty through `DifficultyTag`, every question on a `Surface` and its four options through the read-only `AnswerOption`, which names the correct one with the sign "Correcta".
 - **Solo practice** — the position of the round through `RondaRail` with no time limit, the four answers through `AnswerOption`, the outcome written out with the correct answer named by its text, the figures of the round as value and label, the review naming both answers with their text, and the footer actions through `AppButton`.
 - **Question form** — the five fields through `TextField`, with the label above the field and the validation message under it, the correct answer chosen through four quiet letter controls that announce the selection, the choice written out as “Correcta: B”, and the submit through `AppButton`.
-- **AI generation modal** — the sheet painted with the token surface, the topic through `TextField`, the count stepper and the difficulty selector as named controls, the generate action as one `AppButton` with a single icon, and the generated questions marking the correct option with the written sign “Correcta”.
-- **Create and edit** — two surfaces. The quiz data (the name and the difficulty) in a bottom sheet that serves both directions and opens prefilled when editing; and the questions on one screen, shared by the create route and the edit route. The screen carries the questions as rows on a `Surface` with the "Eliminar" action, the "Tocá para editar" hint and the "Editando" sign, the two add actions — "Generar con IA" and "Agregar pregunta" — the AI sheet and the manual question sheet as siblings, and the save through `AppButton`.
+- **AI generation modal** — the sheet painted with the token surface, an optional multiline description through `TextField` (the quiz name travels as the topic and the quiz difficulty is inherited, so the sheet asks for neither), the count stepper as a named control, the generate action as one `AppButton` with a single icon, a generating state that is a spinning sparkle icon with pulsing "Generando preguntas…" text on the short sheet instead of a skeleton, and the generated questions marking the correct option with the written sign “Correcta”.
+- **Create and edit** — two surfaces. The quiz data (the name and the difficulty) in a bottom sheet that serves both directions and opens prefilled when editing; and the questions on one screen, shared by the create route and the edit route. The screen carries the questions as rows on a `Surface` with the "Eliminar" action, the "Tocá para editar" hint and the "Editando" sign, the two add actions — "Generar con IA" as the Primary action and "Agregar pregunta" as a Ghost action — the AI sheet and the manual question sheet as siblings, and the save through `AppButton`.
 - **Profile** — the identity in the header with the initial in a square-cornered tile, the upcoming features on a `Surface`, and the sign-out through `AppButton` in its danger variant.
 - **Login and register** — the title and the subtitle through `ScreenHeader`, the fields through `TextField` and the shared password field, the API failure through the shared written note, the action through `AppButton`, and the navigation links as underlined written text.
 - **Forgot password and reset password** — the same form shape, plus the token validation as a written readout and the invalid token as an `EmptyState` that names the reason and offers a new link.
@@ -355,7 +357,7 @@ The migration runs screen by screen. A screen counts as migrated when it consume
 ### Don't:
 
 - **Don't** build a screen out of identical icon-plus-title cards. Nested cards are always wrong.
-- **Don't** use emoji as iconography, or a generic glyph in a tinted square.
+- **Don't** use emoji as iconography, or a generic glyph in a tinted square. The one exception is the difficulty selector, where an emoji sits beside the written label (😌 Fácil, 🤔 Media, 🔥 Difícil) as a hidden-from-assistive-tech accent; the word still carries the meaning.
 - **Don't** put a colored hero slab at the top of a screen.
 - **Don't** use gradients, glass, blur, or resting shadows.
 - **Don't** color options before there is an outcome to report.
