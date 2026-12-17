@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { StyleSheet, type ViewStyle } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -28,6 +28,20 @@ jest.mock('expo-router', () => ({
 
 jest.mock('@/services/answer.service', () => ({
   useMyStatistics: () => ({ ...mockStatsState, refetch: mockRefetch }),
+}));
+
+const mockPickImage = jest.fn();
+jest.mock('expo-image-picker', () => ({
+  launchImageLibraryAsync: (...args: unknown[]) => mockPickImage(...args),
+}));
+
+const mockUploadAvatar = jest.fn();
+const mockUploadState = { isPending: false };
+jest.mock('@/services/user.service', () => ({
+  useUploadAvatar: () => ({
+    mutate: (...args: unknown[]) => mockUploadAvatar(...args),
+    isPending: mockUploadState.isPending,
+  }),
 }));
 
 jest.mock('react-native-safe-area-context', () => {
@@ -155,6 +169,9 @@ beforeEach(() => {
   mockLogout.mockClear();
   mockRefetch.mockClear();
   mockPush.mockClear();
+  mockPickImage.mockReset();
+  mockUploadAvatar.mockReset();
+  mockUploadState.isPending = false;
   mockAuthState.user = USER;
   mockStatsState.data = STATS;
   mockStatsState.isLoading = false;
@@ -281,6 +298,108 @@ describe('ProfileScreen', () => {
       fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
 
       expect(mockRefetch).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('avatar', () => {
+    const PICKED = {
+      canceled: false,
+      assets: [
+        { uri: 'file:///pick/me.jpg', mimeType: 'image/jpeg', fileName: 'me.jpg' },
+      ],
+    };
+
+    it('centers a circular avatar', () => {
+      renderProfile();
+
+      const style = StyleSheet.flatten(
+        screen.getByTestId('profile-avatar').props.style
+      ) as ViewStyle;
+
+      expect(style.width).toBe(style.height);
+      expect(style.borderRadius).toBe(Number(style.width) / 2);
+      expect(style.alignSelf).toBe('center');
+    });
+
+    it('offers the edit as a pencil button over the avatar corner', () => {
+      renderProfile();
+
+      const edit = screen.getByRole('button', { name: 'Cambiar foto' });
+      const style = StyleSheet.flatten(edit.props.style) as ViewStyle;
+
+      expect(screen.getByTestId('profile-avatar-edit-icon')).toBeTruthy();
+      expect(style.position).toBe('absolute');
+      expect(style.top).toBeDefined();
+      expect(style.right).toBeDefined();
+    });
+
+    it('shows the initial when the user has no photo', () => {
+      renderProfile();
+
+      expect(screen.queryByTestId('profile-avatar-image')).toBeNull();
+      expect(screen.getByText('A')).toBeTruthy();
+    });
+
+    it('shows the photo instead of the initial when the user has one', () => {
+      mockAuthState.user = { ...USER, avatar: 'https://cdn.example/ada.png' };
+
+      renderProfile();
+
+      expect(screen.getByTestId('profile-avatar-image')).toBeTruthy();
+      expect(screen.queryByText('A')).toBeNull();
+    });
+
+    it('opens the gallery only, square-cropped, and uploads the chosen image', async () => {
+      mockPickImage.mockResolvedValueOnce(PICKED);
+
+      renderProfile();
+      fireEvent.press(screen.getByRole('button', { name: 'Cambiar foto' }));
+
+      await waitFor(() => expect(mockUploadAvatar).toHaveBeenCalledTimes(1));
+      expect(mockPickImage).toHaveBeenCalledWith(
+        expect.objectContaining({
+          mediaTypes: ['images'],
+          allowsEditing: true,
+          aspect: [1, 1],
+        })
+      );
+      expect(mockUploadAvatar.mock.calls[0][0]).toEqual({
+        uri: 'file:///pick/me.jpg',
+        mimeType: 'image/jpeg',
+        fileName: 'me.jpg',
+      });
+    });
+
+    it('uploads nothing when the gallery is dismissed', async () => {
+      mockPickImage.mockResolvedValueOnce({ canceled: true, assets: null });
+
+      renderProfile();
+      fireEvent.press(screen.getByRole('button', { name: 'Cambiar foto' }));
+
+      await waitFor(() => expect(mockPickImage).toHaveBeenCalledTimes(1));
+      expect(mockUploadAvatar).not.toHaveBeenCalled();
+    });
+
+    it('says so when the upload fails', async () => {
+      mockPickImage.mockResolvedValueOnce(PICKED);
+      mockUploadAvatar.mockImplementation(
+        (_asset: unknown, options: { onError: () => void }) => options.onError()
+      );
+
+      renderProfile();
+      fireEvent.press(screen.getByRole('button', { name: 'Cambiar foto' }));
+
+      expect(await screen.findByText('No pudimos subir la foto.')).toBeTruthy();
+    });
+
+    it('locks the action while a photo is uploading', () => {
+      mockUploadState.isPending = true;
+
+      renderProfile();
+
+      expect(screen.getByText('Subiendo foto...')).toBeTruthy();
+      fireEvent.press(screen.getByRole('button', { name: 'Subiendo foto...' }));
+      expect(mockPickImage).not.toHaveBeenCalled();
     });
   });
 });

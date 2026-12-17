@@ -1,19 +1,32 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 
 import { useAuthStore } from '@/stores/auth.store';
 import { useMyStatistics } from '@/services/answer.service';
+import { useUploadAvatar } from '@/services/user.service';
 import {
   colors,
   fontFamilies,
   fontSizes,
   fontWeights,
-  radii,
   spacing,
 } from '@/constants/design-system';
 import { AppButton } from '@/components/ui/app-button';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Surface } from '@/components/ui/surface';
+
+const AVATAR_SIZE = 112;
+const EDIT_SIZE = 36;
 
 /** "1,4 s" from milliseconds, with the decimal comma of the audience. */
 function formatSeconds(milliseconds: number): string {
@@ -46,15 +59,84 @@ export default function ProfileScreen() {
   const email = user?.email ?? '';
   const initial = user?.name?.charAt(0).toUpperCase() ?? '?';
 
+  const upload = useUploadAvatar();
+  const [uploadFailed, setUploadFailed] = useState(false);
+
+  const changePhoto = async () => {
+    if (upload.isPending) {
+      return;
+    }
+
+    const picked = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+    const asset = picked.canceled ? null : picked.assets?.[0];
+
+    if (!asset) {
+      return;
+    }
+
+    setUploadFailed(false);
+    upload.mutate(
+      { uri: asset.uri, mimeType: asset.mimeType, fileName: asset.fileName },
+      { onError: () => setUploadFailed(true) }
+    );
+  };
+
   return (
     <View style={styles.container}>
       <ScreenHeader title="Perfil" subtitle={name} />
 
       <View style={styles.content}>
         <Surface tone="raised" style={styles.identity}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{initial}</Text>
+          <View style={styles.avatarFrame}>
+            <View testID="profile-avatar" style={styles.avatar}>
+              {user?.avatar ? (
+                <Image
+                  testID="profile-avatar-image"
+                  source={{ uri: user.avatar }}
+                  style={styles.avatarImage}
+                  contentFit="cover"
+                />
+              ) : (
+                <Text style={styles.avatarText}>{initial}</Text>
+              )}
+            </View>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                upload.isPending ? 'Subiendo foto...' : 'Cambiar foto'
+              }
+              accessibilityState={{ disabled: upload.isPending }}
+              hitSlop={8}
+              style={styles.editButton}
+              onPress={() => {
+                void changePhoto();
+              }}
+            >
+              {upload.isPending ? (
+                <ActivityIndicator size="small" color={colors.text} />
+              ) : (
+                <Ionicons
+                  testID="profile-avatar-edit-icon"
+                  name="pencil"
+                  size={16}
+                  color={colors.text}
+                />
+              )}
+            </Pressable>
           </View>
+
+          {upload.isPending ? (
+            <Text style={styles.uploadNote}>Subiendo foto...</Text>
+          ) : null}
+          {uploadFailed ? (
+            <Text style={styles.uploadError}>No pudimos subir la foto.</Text>
+          ) : null}
 
           <Text style={styles.email}>{email}</Text>
         </Surface>
@@ -142,24 +224,59 @@ const styles = StyleSheet.create({
   },
   identity: {
     alignItems: 'center',
-    flexDirection: 'row',
     gap: spacing.md,
+  },
+  avatarFrame: {
+    alignSelf: 'center',
+    height: AVATAR_SIZE,
+    width: AVATAR_SIZE,
   },
   avatar: {
     alignItems: 'center',
+    alignSelf: 'center',
     backgroundColor: colors.surface,
     borderColor: colors.border,
-    borderRadius: radii.md,
+    borderRadius: AVATAR_SIZE / 2,
     borderWidth: 1,
-    height: 56,
+    height: AVATAR_SIZE,
     justifyContent: 'center',
-    width: 56,
+    overflow: 'hidden',
+    width: AVATAR_SIZE,
+  },
+  avatarImage: {
+    height: '100%',
+    width: '100%',
   },
   avatarText: {
     color: colors.text,
     fontFamily: fontFamilies.semibold,
-    fontSize: fontSizes.heading,
+    fontSize: fontSizes.title,
     fontWeight: fontWeights.semibold,
+  },
+  editButton: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: EDIT_SIZE / 2,
+    borderWidth: 1,
+    height: EDIT_SIZE,
+    justifyContent: 'center',
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    width: EDIT_SIZE,
+  },
+  uploadNote: {
+    color: colors.textMuted,
+    fontFamily: fontFamilies.regular,
+    fontSize: fontSizes.body,
+    fontWeight: fontWeights.regular,
+  },
+  uploadError: {
+    color: colors.danger,
+    fontFamily: fontFamilies.regular,
+    fontSize: fontSizes.body,
+    fontWeight: fontWeights.regular,
   },
   email: {
     color: colors.textMuted,

@@ -5,11 +5,13 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
 import { AuthModule } from 'src/auth/auth.module';
 import { Role } from 'src/auth/entities/role.entity';
+import { FilesModule } from 'src/files/files.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([User,Role]),
-    AuthModule
+    AuthModule,
+    FilesModule,
   ],
   controllers: [UsersController],
   providers: [UsersService],
