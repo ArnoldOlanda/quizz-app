@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { colors } from '@/constants/design-system';
+import { ProfileTabIcon } from '@/components/ui/profile-tab-icon';
 
 export default function TabsLayout() {
   return (
@@ -39,8 +40,8 @@ export default function TabsLayout() {
         name="profile"
         options={{
           title: 'Perfil',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" size={size} color={color} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <ProfileTabIcon color={color} size={size} focused={focused} />
           ),
         }}
       />

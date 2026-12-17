@@ -309,6 +309,30 @@ describe('ProfileScreen', () => {
       ],
     };
 
+    it('centers a circular avatar', () => {
+      renderProfile();
+
+      const style = StyleSheet.flatten(
+        screen.getByTestId('profile-avatar').props.style
+      ) as ViewStyle;
+
+      expect(style.width).toBe(style.height);
+      expect(style.borderRadius).toBe(Number(style.width) / 2);
+      expect(style.alignSelf).toBe('center');
+    });
+
+    it('offers the edit as a pencil button over the avatar corner', () => {
+      renderProfile();
+
+      const edit = screen.getByRole('button', { name: 'Cambiar foto' });
+      const style = StyleSheet.flatten(edit.props.style) as ViewStyle;
+
+      expect(screen.getByTestId('profile-avatar-edit-icon')).toBeTruthy();
+      expect(style.position).toBe('absolute');
+      expect(style.top).toBeDefined();
+      expect(style.right).toBeDefined();
+    });
+
     it('shows the initial when the user has no photo', () => {
       renderProfile();
 
