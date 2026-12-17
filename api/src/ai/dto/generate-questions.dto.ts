@@ -7,6 +7,7 @@ import {
   Max,
   IsOptional,
   IsEnum,
+  MaxLength,
 } from 'class-validator';
 import { Difficulty } from '../../quiz/enums/difficulty.enum';
 
@@ -18,6 +19,17 @@ export class GenerateQuestionsDto {
   @IsString()
   @IsNotEmpty()
   topic: string;
+
+  @ApiProperty({
+    description: 'Detailed description of what the quiz should cover',
+    example: 'Capitales de Europa y Asia, con foco en las menos conocidas',
+    required: false,
+    maxLength: 500,
+  })
+  @IsString()
+  @IsOptional()
+  @MaxLength(500)
+  description?: string;
 
   @ApiProperty({
     description: 'Number of questions to generate',

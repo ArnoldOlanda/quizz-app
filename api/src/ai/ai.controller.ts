@@ -12,6 +12,7 @@ export class AiController {
       generateQuestionsDto.topic,
       generateQuestionsDto.count,
       generateQuestionsDto.difficulty,
+      generateQuestionsDto.description,
     );
   }
 }
