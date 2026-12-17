@@ -4,7 +4,9 @@ import {
   MessageBody,
   ConnectedSocket,
   WebSocketServer,
+  OnGatewayConnection,
   OnGatewayDisconnect,
+  WsException,
 } from '@nestjs/websockets';
 import { RoomService } from './room.service';
 import { JoinRoomDto } from './dto/join-room.dto';
@@ -13,9 +15,11 @@ import { CreateGameDto } from 'src/game/dto/create-game.dto';
 import { GameService } from 'src/game/game.service';
 import { CloseRoomDto } from './dto/close-room.dto';
 import { Logger } from '@nestjs/common';
+import { WsAuthService } from 'src/auth/ws/ws-auth.service';
+import { getSocketUser } from 'src/auth/ws/socket-user';
 
 @WebSocketGateway()
-export class RoomGateway implements OnGatewayDisconnect {
+export class RoomGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
   server!: Server;
 
@@ -27,19 +31,42 @@ export class RoomGateway implements OnGatewayDisconnect {
   constructor(
     private readonly roomService: RoomService,
     private readonly gameService: GameService,
+    private readonly wsAuth: WsAuthService,
   ) {}
+
+  async handleConnection(client: Socket) {
+    try {
+      if (await this.wsAuth.authenticate(client)) return;
+    } catch (error) {
+      this.logger.warn(`Socket auth failed: ${(error as Error).message}`);
+    }
+    client.disconnect(true);
+  }
+
+  private requireUserId(socket: Socket): string {
+    const user = getSocketUser(socket);
+    if (!user) throw new WsException('Unauthorized');
+    return user.id;
+  }
+
+  private assertHost(hostId: string | null | undefined, userId: string) {
+    if (!hostId || hostId !== userId) {
+      throw new WsException('Only the host can do this');
+    }
+  }
 
   @SubscribeMessage('join-room')
   async joinRoom(
     @MessageBody() joinRoomDto: JoinRoomDto,
     @ConnectedSocket() socket: Socket,
   ) {
-    const room = await this.roomService.joinRoom(joinRoomDto);
+    const userId = this.requireUserId(socket);
+    const room = await this.roomService.joinRoom({ roomId: joinRoomDto.roomId, userId });
 
     // Track player connection
     this.playerRooms.set(socket.id, {
       roomCode: room.roomCode,
-      playerId: joinRoomDto.playerId,
+      playerId: userId,
     });
 
     // Add player to socket room
@@ -47,7 +74,7 @@ export class RoomGateway implements OnGatewayDisconnect {
 
     // Notify all players in the room
     this.server.to(room.roomCode).emit('player-joined', {
-      player: room.players.find((p) => p.id === joinRoomDto.playerId),
+      player: room.players.find((p) => p.id === userId),
       totalPlayers: room.players.length,
       players: room.players.map((p) => ({ id: p.id, name: p.name })),
     });
@@ -60,7 +87,8 @@ export class RoomGateway implements OnGatewayDisconnect {
     @MessageBody() joinRoomDto: JoinRoomDto,
     @ConnectedSocket() socket: Socket,
   ) {
-    const room = await this.roomService.leaveRoom(joinRoomDto);
+    const userId = this.requireUserId(socket);
+    const room = await this.roomService.leaveRoom({ roomId: joinRoomDto.roomId, userId });
 
     // Remove player from tracking
     this.playerRooms.delete(socket.id);
@@ -70,7 +98,7 @@ export class RoomGateway implements OnGatewayDisconnect {
 
     // Notify remaining players
     this.server.to(room.roomCode).emit('player-left', {
-      playerId: joinRoomDto.playerId,
+      playerId: userId,
       totalPlayers: room.players.length,
       players: room.players.map((p) => ({ id: p.id, name: p.name })),
     });
@@ -83,6 +111,9 @@ export class RoomGateway implements OnGatewayDisconnect {
     @MessageBody() selectQuizDto: CreateGameDto,
     @ConnectedSocket() socket: Socket,
   ) {
+    const userId = this.requireUserId(socket);
+    this.assertHost(await this.gameService.getHostIdOfRoom(selectQuizDto.roomId), userId);
+
     const result = await this.gameService.create(selectQuizDto);
 
     // Notify all players that a quiz was selected
@@ -106,7 +137,10 @@ export class RoomGateway implements OnGatewayDisconnect {
     @MessageBody() closeRoomDto: CloseRoomDto,
     @ConnectedSocket() socket: Socket,
   ) {
-    const { roomCode, hostId } = closeRoomDto;
+    const { roomCode } = closeRoomDto;
+    const userId = this.requireUserId(socket);
+    const room = await this.roomService.findByCode(roomCode);
+    this.assertHost(room.host?.id, userId);
 
     // Notify all players that the room is closing
     this.server.to(roomCode).emit('room-closed', {

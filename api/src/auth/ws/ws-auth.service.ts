@@ -1,0 +1,49 @@
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Socket } from 'socket.io';
+import { Repository } from 'typeorm';
+import { User } from 'src/users/entities/user.entity';
+import { JwtPayload } from '../interfaces';
+
+/**
+ * Authenticates a websocket connection from `handshake.auth.token`, loading the
+ * active user the same way `JwtStrategy.validate` does.
+ */
+@Injectable()
+export class WsAuthService {
+  private readonly secret: string;
+
+  constructor(
+    private readonly jwtService: JwtService,
+    configService: ConfigService,
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
+  ) {
+    this.secret = configService.getOrThrow<string>('JWT_SECRET');
+  }
+
+  /** Returns the user (also stored on `socket.data.user`) or null when rejected. */
+  async authenticate(socket: Socket): Promise<User | null> {
+    const token = socket.handshake?.auth?.token;
+    if (typeof token !== 'string' || token.length === 0) return null;
+
+    let payload: JwtPayload;
+    try {
+      payload = await this.jwtService.verifyAsync<JwtPayload>(token, { secret: this.secret });
+    } catch {
+      return null;
+    }
+    if (!payload || typeof payload.id !== 'string') return null;
+
+    const user = await this.userRepository.findOne({
+      where: { id: payload.id, isActive: true },
+      relations: ['roles', 'roles.permissions'],
+    });
+    if (!user) return null;
+
+    socket.data.user = user;
+    return user;
+  }
+}

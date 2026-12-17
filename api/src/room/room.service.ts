@@ -8,6 +8,9 @@ import { User } from '../users/entities/user.entity';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { UpdateRoomDto } from './dto/update-room.dto';
 import { JoinRoomDto } from './dto/join-room.dto';
+
+/** Join/leave input: the payload DTO plus the user id taken from the authenticated socket. */
+export type RoomMembershipInput = JoinRoomDto & { userId: string; playerId?: string };
 import { GameService } from 'src/game/game.service';
 
 @Injectable()
@@ -206,7 +209,7 @@ export class RoomService {
   /**
    * Unirse a una sala
    */
-  async joinRoom(joinRoomDto: JoinRoomDto): Promise<Room> {
+  async joinRoom(joinRoomDto: RoomMembershipInput): Promise<Room> {
     const room = await this.roomRepository.findOne({
       where: { id: joinRoomDto.roomId },
       relations: ['host', 'players', 'games'],
@@ -233,7 +236,7 @@ export class RoomService {
     return room;
   }
 
-  async leaveRoom(joinRoomDto: JoinRoomDto): Promise<Room> {
+  async leaveRoom(joinRoomDto: RoomMembershipInput): Promise<Room> {
     const room = await this.roomRepository.findOne({
       where: { id: joinRoomDto.roomId },
       relations: ['host', 'players', 'games'],

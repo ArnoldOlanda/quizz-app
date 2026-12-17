@@ -49,6 +49,24 @@ export class GameService {
     });
   }
 
+  /** Host id of a room, or null when the room is missing or has no host. */
+  async getHostIdOfRoom(roomId: string): Promise<string | null> {
+    const room = await this.roomRepository.findOne({
+      where: { id: roomId },
+      relations: ['host'],
+    });
+    return room?.host?.id ?? null;
+  }
+
+  /** Host id of the room that owns the game, or null when missing or hostless. */
+  async getHostIdOfGame(gameId: string): Promise<string | null> {
+    const game = await this.gameRepository.findOne({
+      where: { id: gameId },
+      relations: ['room', 'room.host'],
+    });
+    return game?.room?.host?.id ?? null;
+  }
+
   async startGame(gameId: string) {
     const game = await this.gameRepository.findOne({
       where: { id: gameId },
