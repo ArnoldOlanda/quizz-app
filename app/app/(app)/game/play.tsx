@@ -123,7 +123,6 @@ export default function PlayScreen() {
       await emit('submit-answer', {
         gameId,
         questionId: currentQuestion.id,
-        playerId: user.id,
         selectedOption: option,
         timeElapsed: Math.floor(timeElapsed),
       });

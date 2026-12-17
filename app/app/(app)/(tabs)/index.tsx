@@ -53,8 +53,6 @@ export default function HomeScreen() {
       clearRoom();
       await emit('join-room', {
         roomId: room.id,
-        userId: user?.id,
-        playerId: user?.id,
       });
       return room;
     },
@@ -92,8 +90,6 @@ export default function HomeScreen() {
       }
       await emit('join-room', {
         roomId: room.id,
-        userId: user.id,
-        playerId: user.id,
       });
       return { room, gameId, quiz };
     },
