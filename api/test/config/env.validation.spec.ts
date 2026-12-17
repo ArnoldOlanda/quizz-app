@@ -13,6 +13,7 @@ const baseEnv = (overrides: Record<string, unknown> = {}) => ({
   JWT_SECRET: STRONG_SECRET,
   REFRESH_TOKEN_SECRET: 'b'.repeat(32),
   FRONTEND_URL: 'https://quiz.example.com',
+  APP_LINK_BASE: 'app://',
   MAIL_HOST: 'smtp.example.com',
   MAIL_PORT: '587',
   MAIL_USER: 'mailer',
@@ -63,6 +64,46 @@ describe('validate (environment)', () => {
   it('still rejects a missing JWT_SECRET', () => {
     expect(() => validate(baseEnv({ JWT_SECRET: undefined }))).toThrow(
       'JWT_SECRET',
+    );
+  });
+
+  it.each(['app://', 'https://quiz.example.com/', 'exp+quiz://'])(
+    'accepts APP_LINK_BASE %s',
+    (value) => {
+      expect(() => validate(baseEnv({ APP_LINK_BASE: value }))).not.toThrow();
+    },
+  );
+
+  it.each([undefined, '', 'app', '//x.com', '1app://', 'app:///'])(
+    'rejects APP_LINK_BASE %p',
+    (value) => {
+      expect(() => validate(baseEnv({ APP_LINK_BASE: value }))).toThrow(
+        'APP_LINK_BASE',
+      );
+    },
+  );
+
+  it('rejects a cleartext http APP_LINK_BASE in production', () => {
+    expect(() =>
+      validate(baseEnv({ NODE_ENV: 'production', APP_LINK_BASE: 'http://quiz.example.com' })),
+    ).toThrow('APP_LINK_BASE');
+  });
+
+  it('accepts https and custom-scheme APP_LINK_BASE in production, and http outside it', () => {
+    expect(() =>
+      validate(baseEnv({ NODE_ENV: 'production', APP_LINK_BASE: 'https://quiz.example.com' })),
+    ).not.toThrow();
+    expect(() =>
+      validate(baseEnv({ NODE_ENV: 'production', APP_LINK_BASE: 'app://' })),
+    ).not.toThrow();
+    expect(() =>
+      validate(baseEnv({ NODE_ENV: 'dev', APP_LINK_BASE: 'http://localhost:8081' })),
+    ).not.toThrow();
+  });
+
+  it('keeps FRONTEND_URL required', () => {
+    expect(() => validate(baseEnv({ FRONTEND_URL: undefined }))).toThrow(
+      'FRONTEND_URL',
     );
   });
 });

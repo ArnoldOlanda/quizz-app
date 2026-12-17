@@ -5,6 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import { Repository } from 'typeorm';
 import { Queue } from 'bullmq';
 import { PasswordResetToken } from '../entities/passwordResetToken.entity';
+import { buildAppLink } from '../app-link';
 import { User } from 'src/users/entities/user.entity';
 
 @Injectable()
@@ -41,9 +42,11 @@ export class PasswordResetTokenService {
     await this.passwordResetTokenRepository.save(resetToken);
 
     // Enviar email con el enlace de restablecimiento de contraseña
-    const url = `${this.configService.get<string>(
-        'FRONTEND_URL',
-      )}/auth/reset-password?token=${tokenId}`;
+    const url = buildAppLink(
+      this.configService.get<string>('APP_LINK_BASE') as string,
+      'reset-password',
+      tokenId,
+    );
 
     await this.queuePasswordResetEmail(user.email, url);
   }

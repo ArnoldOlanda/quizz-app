@@ -4,7 +4,8 @@ import { Logger, ValidationPipe } from '@nestjs/common';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
-import { CORS } from './config/cors';
+import { ConfigService } from '@nestjs/config';
+import { buildCors } from './config/cors';
 import { FormatResponseInterceptor } from './interceptors/formatResponse.interceptor';
 import { HttpExceptionFilter } from './exceptionFilters/httpException.filter';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -31,7 +32,15 @@ async function bootstrap() {
   app.useGlobalInterceptors(new FormatResponseInterceptor());
   app.useGlobalFilters(new HttpExceptionFilter())
   app.use(cookieParser());
-  app.enableCors(CORS);
+  // Read through ConfigService so values that live only in the .env file count,
+  // not just real environment variables.
+  const configService = app.get(ConfigService);
+  app.enableCors(
+    buildCors({
+      NODE_ENV: configService.get<string>('NODE_ENV'),
+      CORS_ORIGINS: configService.get<string>('CORS_ORIGINS'),
+    }),
+  );
   app.setGlobalPrefix('api/v1');
 
   const config = new DocumentBuilder()

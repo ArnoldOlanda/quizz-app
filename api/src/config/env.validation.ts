@@ -6,6 +6,7 @@ import {
   IsOptional,
   validateSync,
   IsUrl,
+  Matches,
 } from 'class-validator';
 
 const MIN_PRODUCTION_SECRET_LENGTH = 32;
@@ -44,6 +45,13 @@ class EnvironmentVariables {
   // Frontend
   @IsUrl({ require_tld: false })
   FRONTEND_URL!: string;
+
+  // Deep link base for emailed links (e.g. app:// or https://...)
+  @IsString()
+  @Matches(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\/(?!\/)/, {
+    message: 'APP_LINK_BASE must start with a URI scheme such as app://',
+  })
+  APP_LINK_BASE!: string;
 
   // Email
   @IsString()
@@ -199,6 +207,11 @@ function validateProductionSecrets(config: EnvironmentVariables): string[] {
     errors.push(
       'REFRESH_TOKEN_SECRET: must differ from JWT_SECRET in production',
     );
+  }
+
+  // Reset and activation tokens travel in this link: never over cleartext http.
+  if (/^http:\/\//i.test(config.APP_LINK_BASE)) {
+    errors.push('APP_LINK_BASE: must not use cleartext http in production');
   }
 
   return errors;

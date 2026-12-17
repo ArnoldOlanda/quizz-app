@@ -239,6 +239,11 @@ REFRESH_TOKEN_SECRET=your_super_secret_refresh_token_key_change_this
 # Frontend URL (for OAuth redirects)
 FRONTEND_URL=http://localhost:3000
 
+# Deep link base for emails (activation / password reset)
+APP_LINK_BASE=com.arnoldolanda.quizzapp://
+# optional; comma-separated origins allowed in production
+CORS_ORIGINS=https://app.example.com
+
 # Email Configuration (example with Mailtrap)
 MAIL_HOST=sandbox.smtp.mailtrap.io
 MAIL_PORT=2525
