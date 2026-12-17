@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -13,6 +13,7 @@ import { JwtPayload } from '../interfaces';
  */
 @Injectable()
 export class WsAuthService {
+  private readonly logger = new Logger(WsAuthService.name);
   private readonly secret: string;
   private readonly attached = new WeakSet<Server>();
 
@@ -35,8 +36,12 @@ export class WsAuthService {
     server.use(async (socket, next) => {
       try {
         if (await this.authenticate(socket)) return next();
-      } catch {
-        // fall through to rejection
+      } catch (error) {
+        // Fail closed with a generic message, but keep the cause server-side so an
+        // outage is not mistaken for a bad token.
+        this.logger.warn(
+          `Socket auth failed: ${error instanceof Error ? error.message : String(error)}`,
+        );
       }
       next(new Error('Unauthorized'));
     });

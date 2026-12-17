@@ -138,6 +138,21 @@ describe('WsAuthService.attach', () => {
     expect(next.mock.calls[0][0].message).toBe('Unauthorized');
   });
 
+  it('logs an infrastructure failure on the server without leaking it to the client', async () => {
+    const { service, jwt, userRepository } = make();
+    userRepository.findOne.mockRejectedValue(new Error('db down'));
+    const warn = jest
+      .spyOn((service as unknown as { logger: { warn: () => void } }).logger, 'warn')
+      .mockImplementation(() => undefined);
+    const { middleware } = attachTo(service);
+    const next = jest.fn();
+
+    await middleware(socketWith({ token: jwt.sign({ id: 'u1' }, { secret: SECRET }) }), next);
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('db down'));
+    expect(next.mock.calls[0][0].message).toBe('Unauthorized');
+  });
+
   it('does not register a second middleware on the same server', () => {
     const { service } = make();
     const server = { use: jest.fn() };
