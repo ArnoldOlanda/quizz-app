@@ -240,7 +240,7 @@ REFRESH_TOKEN_SECRET=your_super_secret_refresh_token_key_change_this
 FRONTEND_URL=http://localhost:3000
 
 # Base de deep links para emails (activación / reset de contraseña)
-APP_LINK_BASE=app://
+APP_LINK_BASE=com.arnoldolanda.app://
 # opcional; orígenes permitidos en producción, separados por coma
 CORS_ORIGINS=https://app.example.com
 
