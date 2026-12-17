@@ -5,6 +5,7 @@ import { Permission } from 'src/auth/entities/permission.entity';
 import { Role } from 'src/auth/entities/role.entity';
 import { User } from 'src/users/entities/user.entity';
 import { encryptText } from 'src/utils';
+import type { AdminCredentials } from './admin-credentials';
 
 @Injectable()
 export class SeedService {
@@ -18,7 +19,7 @@ export class SeedService {
         private readonly permissionRepository: Repository<Permission>,
     ){}
 
-    async seedDataBase(){
+    async seedDataBase(credentials: AdminCredentials){
 
 		const alreadySeeded = await this.roleRepository.findOne({where: {name: 'admin'}});
 		if(alreadySeeded){
@@ -67,8 +68,8 @@ export class SeedService {
         //create admin user
         const admin = this.userRepository.create({
             name: 'Admin',
-            email: 'admin@gmail.com',
-            password: encryptText('password'),
+            email: credentials.email,
+            password: encryptText(credentials.password),
             roles: [adminRole],
         })
         await this.userRepository.save(admin);

@@ -694,3 +694,14 @@ Este proyecto es privado y no tiene licencia pública.
 ---
 
 Para más información, consulta la [documentación en inglés](./README.en.md).
+
+## Seed inicial
+
+El seed ya no es una ruta HTTP. Se corre como comando en el servidor y crea los roles, los permisos y el primer admin con tus credenciales (no hay contraseña por defecto):
+
+```bash
+SEED_ADMIN_EMAIL=vos@ejemplo.com SEED_ADMIN_PASSWORD='una-clave-de-12+-caracteres' pnpm seed
+# en Docker: docker compose exec -e SEED_ADMIN_EMAIL=... -e SEED_ADMIN_PASSWORD=... app pnpm seed
+```
+
+Si la base ya tiene el rol `admin`, no hace nada.
