@@ -16,7 +16,7 @@ describe('PasswordField', () => {
     expect(
       screen.getByRole('button', { name: 'Mostrar contraseña' })
     ).toBeTruthy();
-    expect(screen.getByText('Mostrar')).toBeTruthy();
+    expect(screen.queryByText('Mostrar')).toBeNull();
   });
 
   it('reveals the password and renames the control when it is pressed', () => {
@@ -28,7 +28,7 @@ describe('PasswordField', () => {
     expect(
       screen.getByRole('button', { name: 'Ocultar contraseña' })
     ).toBeTruthy();
-    expect(screen.getByText('Ocultar')).toBeTruthy();
+    expect(screen.queryByText('Ocultar')).toBeNull();
   });
 
   it('shows the validation message under the field', () => {

@@ -1,22 +1,18 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 import { TextField, type TextFieldProps } from './text-field';
-import {
-  colors,
-  fontFamilies,
-  fontSizes,
-  fontWeights,
-  spacing,
-} from '@/constants/design-system';
+import { colors, spacing } from '@/constants/design-system';
 
 /**
  * Password field for the "Mesa de ronda" direction.
  *
- * The field keeps the secure entry and adds a reveal control that names its
- * own action in writing — "Mostrar" / "Ocultar" — so the state never lives
- * in a glyph. The control sits inside the field and keeps a full touch
- * target.
+ * The field keeps the secure entry and adds an eye icon that reveals or hides
+ * the password. The icon has no width that depends on a font, and the state
+ * is still announced through the accessibility label ("Mostrar contraseña" /
+ * "Ocultar contraseña"). The control sits inside the field and keeps a full
+ * touch target.
  *
  * Direction contract: app/.impeccable/surfaces/app-app-layout-tsx.md
  */
@@ -51,9 +47,11 @@ export function PasswordField({
           onPress={() => setVisible((value) => !value)}
           style={styles.toggle}
         >
-          <Text style={styles.toggleLabel}>
-            {visible ? 'Ocultar' : 'Mostrar'}
-          </Text>
+          <Ionicons
+            name={visible ? 'eye-off-outline' : 'eye-outline'}
+            size={22}
+            color={colors.text}
+          />
         </Pressable>
       }
     />
@@ -63,13 +61,9 @@ export function PasswordField({
 const styles = StyleSheet.create({
   toggle: {
     minHeight: 44,
+    minWidth: 44,
+    alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.sm,
-  },
-  toggleLabel: {
-    color: colors.text,
-    fontFamily: fontFamilies.medium,
-    fontWeight: fontWeights.medium,
-    fontSize: fontSizes.label,
   },
 });

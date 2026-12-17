@@ -45,13 +45,18 @@ export default function RootLayout() {
     loadInitialAuth();
   }, [hydrate]);
 
+  // Screens must not lay out before the typeface exists: Android measures the
+  // text with the fallback font and then clips it once Space Grotesk is wider.
+  // A failed font load still lets the app through.
+  const fontsReady = fontsLoaded || fontError !== null;
+
   useEffect(() => {
     // The splash screen waits for the bundled typeface so the first frame is
     // already set in it. A failed font load must never keep the app hidden.
-    if (!isLoading && (fontsLoaded || fontError)) {
+    if (!isLoading && fontsReady) {
       SplashScreen.hideAsync();
     }
-  }, [isLoading, fontsLoaded, fontError]);
+  }, [isLoading, fontsReady]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -59,7 +64,7 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <ThemeProvider value={navigationTheme}>
             <BottomSheetModalProvider>
-              {isLoading ? (
+              {isLoading || !fontsReady ? (
                 <View
                   style={{
                     flex: 1,

@@ -224,7 +224,7 @@ describe('RegisterScreen', () => {
     expect(
       screen.getByRole('button', { name: 'Mostrar contraseña' })
     ).toBeTruthy();
-    expect(screen.getByText('Mostrar')).toBeTruthy();
+    expect(screen.queryByText('Mostrar')).toBeNull();
   });
 
   it('reveals the password when the reveal control is pressed', () => {

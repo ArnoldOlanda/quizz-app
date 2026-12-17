@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   inputWithTrailing: {
-    paddingRight: 88,
+    paddingRight: 56,
   },
   label: {
     color: colors.textMuted,
