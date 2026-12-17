@@ -6,6 +6,7 @@ import {
   IsOptional,
   validateSync,
   IsUrl,
+  Matches,
 } from 'class-validator';
 
 const MIN_PRODUCTION_SECRET_LENGTH = 32;
@@ -44,6 +45,13 @@ class EnvironmentVariables {
   // Frontend
   @IsUrl({ require_tld: false })
   FRONTEND_URL!: string;
+
+  // Deep link base for emailed links (e.g. app:// or https://...)
+  @IsString()
+  @Matches(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, {
+    message: 'APP_LINK_BASE must start with a URI scheme such as app://',
+  })
+  APP_LINK_BASE!: string;
 
   // Email
   @IsString()

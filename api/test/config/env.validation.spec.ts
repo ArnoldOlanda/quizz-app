@@ -13,6 +13,7 @@ const baseEnv = (overrides: Record<string, unknown> = {}) => ({
   JWT_SECRET: STRONG_SECRET,
   REFRESH_TOKEN_SECRET: 'b'.repeat(32),
   FRONTEND_URL: 'https://quiz.example.com',
+  APP_LINK_BASE: 'app://',
   MAIL_HOST: 'smtp.example.com',
   MAIL_PORT: '587',
   MAIL_USER: 'mailer',
@@ -63,6 +64,28 @@ describe('validate (environment)', () => {
   it('still rejects a missing JWT_SECRET', () => {
     expect(() => validate(baseEnv({ JWT_SECRET: undefined }))).toThrow(
       'JWT_SECRET',
+    );
+  });
+
+  it.each(['app://', 'https://quiz.example.com/', 'exp+quiz://'])(
+    'accepts APP_LINK_BASE %s',
+    (value) => {
+      expect(() => validate(baseEnv({ APP_LINK_BASE: value }))).not.toThrow();
+    },
+  );
+
+  it.each([undefined, '', 'app', '//x.com', '1app://'])(
+    'rejects APP_LINK_BASE %p',
+    (value) => {
+      expect(() => validate(baseEnv({ APP_LINK_BASE: value }))).toThrow(
+        'APP_LINK_BASE',
+      );
+    },
+  );
+
+  it('keeps FRONTEND_URL required', () => {
+    expect(() => validate(baseEnv({ FRONTEND_URL: undefined }))).toThrow(
+      'FRONTEND_URL',
     );
   });
 });

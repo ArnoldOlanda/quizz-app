@@ -239,6 +239,11 @@ REFRESH_TOKEN_SECRET=your_super_secret_refresh_token_key_change_this
 # Frontend URL (para redirecciones OAuth)
 FRONTEND_URL=http://localhost:3000
 
+# Base de deep links para emails (activación / reset de contraseña)
+APP_LINK_BASE=app://
+# opcional; orígenes permitidos en producción, separados por coma
+CORS_ORIGINS=https://app.example.com
+
 # Configuración de Email (ejemplo con Mailtrap)
 MAIL_HOST=sandbox.smtp.mailtrap.io
 MAIL_PORT=2525

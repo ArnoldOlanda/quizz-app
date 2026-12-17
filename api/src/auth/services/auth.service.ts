@@ -9,6 +9,7 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { buildAppLink } from '../app-link';
 import { InjectRepository } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -393,6 +394,10 @@ export class AuthService {
   }
 
   private generateActivationUrl(token: string) {
-    return `${this.configService.get<string>('FRONTEND_URL')}/auth/activate?token=${token}`;
+    return buildAppLink(
+      this.configService.get<string>('APP_LINK_BASE') as string,
+      'activate',
+      token,
+    );
   }
 }
