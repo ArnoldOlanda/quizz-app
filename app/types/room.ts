@@ -56,7 +56,6 @@ export interface LeaderboardEntry {
 }
 
 export interface CreateRoomRequest {
-  hostId?: string;
   quizId?: string;
 }
 
