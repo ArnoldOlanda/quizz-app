@@ -81,7 +81,7 @@ export default function HomeScreen() {
       // Single atomic POST: backend now creates Room + Game in one shot
       // when quizId is provided; response includes the games relation so we
       // can read the freshly created gameId for the lobby.
-      const room = await roomService.create({ hostId: user.id, quizId });
+      const room = await roomService.create({ quizId });
       const gameId = room.games?.[0]?.id;
       if (!gameId) {
         throw new Error('No se pudo iniciar el juego para este quiz');

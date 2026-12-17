@@ -1,3 +1,4 @@
+import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -16,6 +17,7 @@ import { Game } from 'src/game/entities/game.entity';
 import { Room } from 'src/room/entities/room.entity';
 import { Answer } from 'src/answer/entities/answer.entity';
 import { Answer as AnswerEnum } from 'src/question/enums/answer.enum';
+import { OwnershipActor } from 'src/quiz/quiz-ownership';
 import { Difficulty } from 'src/quiz/enums/difficulty.enum';
 
 describe('QuizService unit test', () => {
@@ -25,6 +27,9 @@ describe('QuizService unit test', () => {
   let testUser1: User;
   let testUser2: User;
   let testCategory: QuizCategory;
+  let owner1: OwnershipActor;
+  let owner2: OwnershipActor;
+  const admin: OwnershipActor = { id: 'admin-id', roles: [{ name: 'admin' }] };
 
   beforeAll(async () => {
     module = await Test.createTestingModule({
@@ -54,6 +59,8 @@ describe('QuizService unit test', () => {
     const seedData = await seedTestData(dataSource);
     testUser1 = seedData.users[0];
     testUser2 = seedData.users[1];
+    owner1 = { id: testUser1.id, roles: [] };
+    owner2 = { id: testUser2.id, roles: [] };
 
     // Create test category
     const categoryRepository = dataSource.getRepository(QuizCategory);
@@ -78,8 +85,7 @@ describe('QuizService unit test', () => {
         name: 'Test Quiz 1',
         difficulty: Difficulty.EASY,
         categoryId: testCategory.id,
-        userId: testUser1.id,
-      });
+      }, testUser1.id);
 
       expect(quiz).toBeDefined();
       expect(quiz.id).toBeDefined();
@@ -93,8 +99,7 @@ describe('QuizService unit test', () => {
       const quiz = await service.create({
         name: 'Test Quiz 2',
         difficulty: Difficulty.MEDIUM,
-        userId: testUser1.id,
-      });
+      }, testUser1.id);
 
       expect(quiz).toBeDefined();
       expect(quiz.name).toBe('Test Quiz 2');
@@ -119,8 +124,7 @@ describe('QuizService unit test', () => {
           name: 'Test Quiz',
           difficulty: Difficulty.EASY,
           categoryId: '00000000-0000-0000-0000-000000000000',
-          userId: testUser1.id,
-        }),
+        }, testUser1.id),
       ).rejects.toThrow('Category with ID');
     });
 
@@ -130,8 +134,7 @@ describe('QuizService unit test', () => {
           name: 'Test Quiz',
           difficulty: Difficulty.EASY,
           categoryId: testCategory.id,
-          userId: '00000000-0000-0000-0000-000000000000',
-        }),
+        }, '00000000-0000-0000-0000-000000000000'),
       ).rejects.toThrow('User with ID');
     });
   });
@@ -141,14 +144,12 @@ describe('QuizService unit test', () => {
       await service.create({
         name: 'Quiz A',
         difficulty: Difficulty.EASY,
-        userId: testUser1.id,
-      });
+      }, testUser1.id);
 
       await service.create({
         name: 'Quiz B',
         difficulty: Difficulty.MEDIUM,
-        userId: testUser2.id,
-      });
+      }, testUser2.id);
 
       const quizzes = await service.findAll();
 
@@ -164,8 +165,7 @@ describe('QuizService unit test', () => {
       const createdQuiz = await service.create({
         name: 'Find One Quiz',
         difficulty: Difficulty.EASY,
-        userId: testUser1.id,
-      });
+      }, testUser1.id);
 
       const foundQuiz = await service.findOne(createdQuiz.id);
 
@@ -187,15 +187,13 @@ describe('QuizService unit test', () => {
         name: 'Category Quiz 1',
         difficulty: Difficulty.EASY,
         categoryId: testCategory.id,
-        userId: testUser1.id,
-      });
+      }, testUser1.id);
 
       await service.create({
         name: 'Category Quiz 2',
         difficulty: Difficulty.MEDIUM,
         categoryId: testCategory.id,
-        userId: testUser1.id,
-      });
+      }, testUser1.id);
 
       const quizzes = await service.findByCategory(testCategory.id);
 
@@ -210,14 +208,12 @@ describe('QuizService unit test', () => {
       await service.create({
         name: 'User Quiz 1',
         difficulty: Difficulty.EASY,
-        userId: testUser1.id,
-      });
+      }, testUser1.id);
 
       await service.create({
         name: 'User Quiz 2',
         difficulty: Difficulty.MEDIUM,
-        userId: testUser1.id,
-      });
+      }, testUser1.id);
 
       const quizzes = await service.findByUser(testUser1.id);
 
@@ -232,14 +228,12 @@ describe('QuizService unit test', () => {
       await service.create({
         name: 'Easy Quiz 1',
         difficulty: Difficulty.EASY,
-        userId: testUser1.id,
-      });
+      }, testUser1.id);
 
       await service.create({
         name: 'Easy Quiz 2',
         difficulty: Difficulty.EASY,
-        userId: testUser2.id,
-      });
+      }, testUser2.id);
 
       const quizzes = await service.findByDifficulty(Difficulty.EASY);
 
@@ -254,13 +248,12 @@ describe('QuizService unit test', () => {
       const quiz = await service.create({
         name: 'Original Name',
         difficulty: Difficulty.EASY,
-        userId: testUser1.id,
-      });
+      }, testUser1.id);
 
       const updatedQuiz = await service.update(quiz.id, {
         name: 'Updated Name',
         difficulty: Difficulty.HARD,
-      });
+      }, owner1);
 
       expect(updatedQuiz.name).toBe('Updated Name');
       expect(updatedQuiz.difficulty).toBe(Difficulty.HARD);
@@ -270,12 +263,11 @@ describe('QuizService unit test', () => {
       const quiz = await service.create({
         name: 'Quiz to Update',
         difficulty: Difficulty.MEDIUM,
-        userId: testUser1.id,
-      });
+      }, testUser1.id);
 
       const updatedQuiz = await service.update(quiz.id, {
         categoryId: testCategory.id,
-      });
+      }, owner1);
 
       expect(updatedQuiz.category?.id).toBe(testCategory.id);
     });
@@ -285,35 +277,71 @@ describe('QuizService unit test', () => {
         name: 'Quiz with Category',
         difficulty: Difficulty.EASY,
         categoryId: testCategory.id,
-        userId: testUser1.id,
-      });
+      }, testUser1.id);
 
       const updatedQuiz = await service.update(quiz.id, {
         categoryId: null,
-      });
+      }, owner1);
 
       expect(updatedQuiz.category).toBeNull();
     });
 
-    it('should update quiz user', async () => {
+    it('should keep the owner when the body tries to change it', async () => {
+      const quiz = await service.create(
+        { name: 'Quiz to Keep Owner', difficulty: Difficulty.MEDIUM },
+        testUser1.id,
+      );
+
+      const updatedQuiz = await service.update(
+        quiz.id,
+        { name: 'Renamed', userId: testUser2.id } as any,
+        owner1,
+      );
+
+      expect(updatedQuiz.user?.id).toBe(testUser1.id);
+    });
+
+    it('should throw ForbiddenException when a non-owner updates', async () => {
+      const quiz = await service.create(
+        { name: 'Not Yours', difficulty: Difficulty.EASY },
+        testUser1.id,
+      );
+
+      await expect(
+        service.update(quiz.id, { name: 'Hacked' }, owner2),
+      ).rejects.toThrow(ForbiddenException);
+      expect((await service.findOne(quiz.id)).name).toBe('Not Yours');
+    });
+
+    it('should not let another admin update an owned quiz', async () => {
+      const quiz = await service.create(
+        { name: 'Owned', difficulty: Difficulty.EASY },
+        testUser1.id,
+      );
+
+      await expect(
+        service.update(quiz.id, { name: 'Hacked' }, admin),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('should let only an admin update a quiz without owner', async () => {
       const quiz = await service.create({
-        name: 'Quiz to Change User',
-        difficulty: Difficulty.MEDIUM,
-        userId: testUser1.id,
+        name: 'Orphan',
+        difficulty: Difficulty.EASY,
       });
 
-      const updatedQuiz = await service.update(quiz.id, {
-        userId: testUser2.id,
-      });
-
-      expect(updatedQuiz.user?.id).toBe(testUser2.id);
+      await expect(
+        service.update(quiz.id, { name: 'Hacked' }, owner1),
+      ).rejects.toThrow(ForbiddenException);
+      const updated = await service.update(quiz.id, { name: 'Admin' }, admin);
+      expect(updated.name).toBe('Admin');
     });
 
     it('should throw NotFoundException for invalid quiz ID', async () => {
       await expect(
         service.update('00000000-0000-0000-0000-000000000000', {
           name: 'Updated',
-        }),
+        }, owner1),
       ).rejects.toThrow('Quiz with ID');
     });
 
@@ -321,13 +349,12 @@ describe('QuizService unit test', () => {
       const quiz = await service.create({
         name: 'Quiz',
         difficulty: Difficulty.EASY,
-        userId: testUser1.id,
-      });
+      }, testUser1.id);
 
       await expect(
         service.update(quiz.id, {
           categoryId: '00000000-0000-0000-0000-000000000000',
-        }),
+        }, owner1),
       ).rejects.toThrow('Category with ID');
     });
   });
@@ -337,8 +364,7 @@ describe('QuizService unit test', () => {
       const quiz = await service.create({
         name: 'Quiz to Delete',
         difficulty: Difficulty.EASY,
-        userId: testUser1.id,
-      });
+      }, testUser1.id);
 
       // Add a question to the quiz
       const questionRepository = dataSource.getRepository(Question);
@@ -353,8 +379,33 @@ describe('QuizService unit test', () => {
       });
       await questionRepository.save(question);
 
-      await service.remove(quiz.id);
+      await service.remove(quiz.id, owner1);
 
+      await expect(service.findOne(quiz.id)).rejects.toThrow('Quiz with ID');
+    });
+
+    it('should throw ForbiddenException when a non-owner removes', async () => {
+      const quiz = await service.create(
+        { name: 'Not Yours to Delete', difficulty: Difficulty.EASY },
+        testUser1.id,
+      );
+
+      await expect(service.remove(quiz.id, owner2)).rejects.toThrow(
+        ForbiddenException,
+      );
+      await expect(service.findOne(quiz.id)).resolves.toBeDefined();
+    });
+
+    it('should let only an admin remove a quiz without owner', async () => {
+      const quiz = await service.create({
+        name: 'Orphan to Delete',
+        difficulty: Difficulty.EASY,
+      });
+
+      await expect(service.remove(quiz.id, owner1)).rejects.toThrow(
+        ForbiddenException,
+      );
+      await service.remove(quiz.id, admin);
       await expect(service.findOne(quiz.id)).rejects.toThrow('Quiz with ID');
     });
   });
@@ -364,8 +415,7 @@ describe('QuizService unit test', () => {
       const quiz = await service.create({
         name: 'Quiz to Restore',
         difficulty: Difficulty.MEDIUM,
-        userId: testUser1.id,
-      });
+      }, testUser1.id);
 
       // Add a question
       const questionRepository = dataSource.getRepository(Question);
@@ -380,7 +430,7 @@ describe('QuizService unit test', () => {
       });
       await questionRepository.save(question);
 
-      await service.remove(quiz.id);
+      await service.remove(quiz.id, owner1);
       const restoredQuiz = await service.restore(quiz.id);
 
       expect(restoredQuiz).toBeDefined();
@@ -393,10 +443,9 @@ describe('QuizService unit test', () => {
       const quiz = await service.create({
         name: 'Quiz to Permanently Delete',
         difficulty: Difficulty.HARD,
-        userId: testUser1.id,
-      });
+      }, testUser1.id);
 
-      await service.remove(quiz.id);
+      await service.remove(quiz.id, owner1);
       await service.permanentlyDelete(quiz.id);
 
       const quizRepository = dataSource.getRepository(Quiz);

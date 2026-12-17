@@ -1,3 +1,4 @@
+import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -16,12 +17,14 @@ import { Game } from 'src/game/entities/game.entity';
 import { Room } from 'src/room/entities/room.entity';
 import { Answer } from 'src/answer/entities/answer.entity';
 import { Answer as AnswerEnum } from 'src/question/enums/answer.enum';
+import { OwnershipActor } from 'src/quiz/quiz-ownership';
 import { Difficulty } from 'src/quiz/enums/difficulty.enum';
 
 describe('QuestionService unit test', () => {
   let service: QuestionService;
   let dataSource: DataSource;
   let module: TestingModule;
+  let owner: OwnershipActor;
   let testUser: User;
   let testQuiz: Quiz;
 
@@ -52,6 +55,7 @@ describe('QuestionService unit test', () => {
     // Seed test data
     const seedData = await seedTestData(dataSource);
     testUser = seedData.users[0];
+    owner = { id: testUser.id, roles: [] };
 
     // Create test quiz
     const quizRepository = dataSource.getRepository(Quiz);
@@ -82,7 +86,7 @@ describe('QuestionService unit test', () => {
         optionC: '5',
         optionD: '6',
         answer: AnswerEnum.B,
-      });
+      }, owner);
 
       expect(question).toBeDefined();
       expect(question.id).toBeDefined();
@@ -105,7 +109,7 @@ describe('QuestionService unit test', () => {
           optionC: 'C',
           optionD: 'D',
           answer: AnswerEnum.A,
-        }),
+        }, owner),
       ).rejects.toThrow('Quiz with ID');
     });
   });
@@ -120,7 +124,7 @@ describe('QuestionService unit test', () => {
         optionC: 'C',
         optionD: 'D',
         answer: AnswerEnum.A,
-      });
+      }, owner);
 
       await service.create({
         quizId: testQuiz.id,
@@ -130,7 +134,7 @@ describe('QuestionService unit test', () => {
         optionC: 'C',
         optionD: 'D',
         answer: AnswerEnum.B,
-      });
+      }, owner);
 
       const questions = await service.findAll();
 
@@ -151,7 +155,7 @@ describe('QuestionService unit test', () => {
         optionC: 'C',
         optionD: 'D',
         answer: AnswerEnum.C,
-      });
+      }, owner);
 
       const foundQuestion = await service.findOne(createdQuestion.id);
 
@@ -177,7 +181,7 @@ describe('QuestionService unit test', () => {
         optionC: 'C',
         optionD: 'D',
         answer: AnswerEnum.A,
-      });
+      }, owner);
 
       await service.create({
         quizId: testQuiz.id,
@@ -187,7 +191,7 @@ describe('QuestionService unit test', () => {
         optionC: 'C',
         optionD: 'D',
         answer: AnswerEnum.B,
-      });
+      }, owner);
 
       const questions = await service.findByQuiz(testQuiz.id);
 
@@ -221,7 +225,7 @@ describe('QuestionService unit test', () => {
         optionC: 'C',
         optionD: 'D',
         answer: AnswerEnum.A,
-      });
+      }, owner);
 
       await service.create({
         quizId: newQuiz.id,
@@ -231,7 +235,7 @@ describe('QuestionService unit test', () => {
         optionC: 'C',
         optionD: 'D',
         answer: AnswerEnum.B,
-      });
+      }, owner);
 
       const count = await service.countByQuiz(newQuiz.id);
 
@@ -249,12 +253,12 @@ describe('QuestionService unit test', () => {
         optionC: 'C',
         optionD: 'D',
         answer: AnswerEnum.A,
-      });
+      }, owner);
 
       const updatedQuestion = await service.update(question.id, {
         question: 'Updated Question',
         answer: AnswerEnum.B,
-      });
+      }, owner);
 
       expect(updatedQuestion.question).toBe('Updated Question');
       expect(updatedQuestion.answer).toBe(AnswerEnum.B);
@@ -264,7 +268,7 @@ describe('QuestionService unit test', () => {
       await expect(
         service.update('00000000-0000-0000-0000-000000000000', {
           question: 'Updated',
-        }),
+        }, owner),
       ).rejects.toThrow('Question with ID');
     });
   });
@@ -279,16 +283,16 @@ describe('QuestionService unit test', () => {
         optionC: 'C',
         optionD: 'D',
         answer: AnswerEnum.A,
-      });
+      }, owner);
 
-      await service.remove(question.id);
+      await service.remove(question.id, owner);
 
       await expect(service.findOne(question.id)).rejects.toThrow('Question with ID');
     });
 
     it('should throw NotFoundException for invalid question ID', async () => {
       await expect(
-        service.remove('00000000-0000-0000-0000-000000000000'),
+        service.remove('00000000-0000-0000-0000-000000000000', owner),
       ).rejects.toThrow('Question with ID');
     });
   });
@@ -303,9 +307,9 @@ describe('QuestionService unit test', () => {
         optionC: 'C',
         optionD: 'D',
         answer: AnswerEnum.C,
-      });
+      }, owner);
 
-      await service.remove(question.id);
+      await service.remove(question.id, owner);
       const restoredQuestion = await service.restore(question.id);
 
       expect(restoredQuestion).toBeDefined();
@@ -329,9 +333,9 @@ describe('QuestionService unit test', () => {
         optionC: 'C',
         optionD: 'D',
         answer: AnswerEnum.D,
-      });
+      }, owner);
 
-      await service.remove(question.id);
+      await service.remove(question.id, owner);
       await service.permanentlyDelete(question.id);
 
       const questionRepository = dataSource.getRepository(Question);
@@ -410,6 +414,67 @@ describe('QuestionService unit test', () => {
 
       expect(createdQuestions).toBeDefined();
       expect(createdQuestions.length).toBe(0);
+    });
+  });
+
+  describe('ownership', () => {
+    const other: OwnershipActor = { id: 'someone-else', roles: [] };
+    const admin: OwnershipActor = { id: 'admin-id', roles: [{ name: 'admin' }] };
+    const dto = {
+      question: 'Owned Question',
+      optionA: 'A',
+      optionB: 'B',
+      optionC: 'C',
+      optionD: 'D',
+      answer: AnswerEnum.A,
+    };
+
+    it('should refuse create in a quiz the user does not own', async () => {
+      await expect(
+        service.create({ ...dto, quizId: testQuiz.id }, other),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('should refuse create in a quiz without owner for non-admins, allow admins', async () => {
+      const orphan = await dataSource
+        .getRepository(Quiz)
+        .save(
+          dataSource
+            .getRepository(Quiz)
+            .create({ name: 'Orphan', difficulty: Difficulty.MEDIUM }),
+        );
+
+      await expect(
+        service.create({ ...dto, quizId: orphan.id }, owner),
+      ).rejects.toThrow(ForbiddenException);
+      await expect(
+        service.create({ ...dto, quizId: orphan.id }, admin),
+      ).resolves.toBeDefined();
+    });
+
+    it('should refuse update and remove to a non-owner and not change the question', async () => {
+      const question = await service.create({ ...dto, quizId: testQuiz.id }, owner);
+
+      await expect(
+        service.update(question.id, { question: 'Hacked' }, other),
+      ).rejects.toThrow(ForbiddenException);
+      await expect(service.remove(question.id, admin)).rejects.toThrow(
+        ForbiddenException,
+      );
+      expect((await service.findOne(question.id)).question).toBe('Owned Question');
+    });
+
+    it('should never move a question to another quiz', async () => {
+      const question = await service.create({ ...dto, quizId: testQuiz.id }, owner);
+      const otherQuiz = await dataSource.getRepository(Quiz).save(
+        dataSource
+          .getRepository(Quiz)
+          .create({ name: 'Other', difficulty: Difficulty.EASY, user: testUser }),
+      );
+
+      await service.update(question.id, { quizId: otherQuiz.id } as any, owner);
+
+      expect((await service.findOne(question.id)).quiz.id).toBe(testQuiz.id);
     });
   });
 });

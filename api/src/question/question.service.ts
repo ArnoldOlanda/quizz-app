@@ -10,6 +10,7 @@ import { CreateQuestionDto } from './dto/create-question.dto';
 import { UpdateQuestionDto } from './dto/update-question.dto';
 import { Question } from './entities/question.entity';
 import { Quiz } from '../quiz/entities/quiz.entity';
+import { assertCanModifyQuiz, OwnershipActor } from '../quiz/quiz-ownership';
 
 @Injectable()
 export class QuestionService {
@@ -25,9 +26,13 @@ export class QuestionService {
   /**
    * Create a new question
    */
-  async create(createQuestionDto: CreateQuestionDto): Promise<Question> {
+  async create(
+    createQuestionDto: CreateQuestionDto,
+    actor: OwnershipActor,
+  ): Promise<Question> {
     const quiz = await this.quizRepository.findOne({
       where: { id: createQuestionDto.quizId },
+      relations: ['user'],
     });
 
     if (!quiz) {
@@ -35,6 +40,8 @@ export class QuestionService {
         `Quiz with ID ${createQuestionDto.quizId} not found`,
       );
     }
+
+    assertCanModifyQuiz(quiz, actor);
 
     const question = this.questionRepository.create({
       ...createQuestionDto,
@@ -103,16 +110,42 @@ export class QuestionService {
   }
 
   /**
+   * Loads the question with its quiz owner and checks the actor may modify it
+   */
+  private async assertCanModifyQuestion(
+    id: string,
+    actor: OwnershipActor,
+  ): Promise<void> {
+    const question = await this.questionRepository.findOne({
+      where: { id },
+      relations: ['quiz', 'quiz.user'],
+    });
+
+    if (!question) {
+      throw new NotFoundException(`Question with ID ${id} not found`);
+    }
+
+    assertCanModifyQuiz(question.quiz, actor);
+  }
+
+  /**
    * Update a question
    */
   async update(
     id: string,
     updateQuestionDto: UpdateQuestionDto,
+    actor: OwnershipActor,
   ): Promise<Question> {
+    await this.assertCanModifyQuestion(id, actor);
+
+    // quizId is immutable: never let it through, even if a caller passes it
+    const { quizId: _ignored, ...changes } = updateQuestionDto as UpdateQuestionDto & {
+      quizId?: string;
+    };
 
     const question = await this.questionRepository.preload({
       id,
-      ...updateQuestionDto,
+      ...changes,
     });
 
     if (!question) {
@@ -125,11 +158,8 @@ export class QuestionService {
   /**
    * Soft delete a question
    */
-  async remove(id: string): Promise<void> {
-    const question = await this.findOne(id);
-    if(!question){
-      throw new NotFoundException(`Question with ID ${id} not found`);
-    }
+  async remove(id: string, actor: OwnershipActor): Promise<void> {
+    await this.assertCanModifyQuestion(id, actor);
 
     await this.questionRepository.softDelete(id);
   }
