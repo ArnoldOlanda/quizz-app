@@ -74,7 +74,7 @@ describe('validate (environment)', () => {
     },
   );
 
-  it.each([undefined, '', 'app', '//x.com', '1app://'])(
+  it.each([undefined, '', 'app', '//x.com', '1app://', 'app:///'])(
     'rejects APP_LINK_BASE %p',
     (value) => {
       expect(() => validate(baseEnv({ APP_LINK_BASE: value }))).toThrow(
@@ -82,6 +82,24 @@ describe('validate (environment)', () => {
       );
     },
   );
+
+  it('rejects a cleartext http APP_LINK_BASE in production', () => {
+    expect(() =>
+      validate(baseEnv({ NODE_ENV: 'production', APP_LINK_BASE: 'http://quiz.example.com' })),
+    ).toThrow('APP_LINK_BASE');
+  });
+
+  it('accepts https and custom-scheme APP_LINK_BASE in production, and http outside it', () => {
+    expect(() =>
+      validate(baseEnv({ NODE_ENV: 'production', APP_LINK_BASE: 'https://quiz.example.com' })),
+    ).not.toThrow();
+    expect(() =>
+      validate(baseEnv({ NODE_ENV: 'production', APP_LINK_BASE: 'app://' })),
+    ).not.toThrow();
+    expect(() =>
+      validate(baseEnv({ NODE_ENV: 'dev', APP_LINK_BASE: 'http://localhost:8081' })),
+    ).not.toThrow();
+  });
 
   it('keeps FRONTEND_URL required', () => {
     expect(() => validate(baseEnv({ FRONTEND_URL: undefined }))).toThrow(
