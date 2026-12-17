@@ -277,7 +277,6 @@ describe('LobbyScreen', () => {
 
     expect(mockEmit).toHaveBeenCalledWith('leave-room', {
       roomId: 'room-1',
-      playerId: 'user-1',
     });
     expect(mockRouterReplace).toHaveBeenCalledWith('/(app)');
   });

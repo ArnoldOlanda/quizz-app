@@ -674,8 +674,11 @@ For more information, see the [Spanish documentation](./README.md).
 The seed is no longer an HTTP route. Run it as a command on the server; it creates the roles, the permissions and the first admin from your own credentials (there is no default password):
 
 ```bash
-SEED_ADMIN_EMAIL=you@example.com SEED_ADMIN_PASSWORD='a-12+-character-password' pnpm seed
-# in Docker: docker compose exec -e SEED_ADMIN_EMAIL=... -e SEED_ADMIN_PASSWORD=... app pnpm seed
+read -rsp 'Admin password: ' SEED_ADMIN_PASSWORD && export SEED_ADMIN_PASSWORD
+SEED_ADMIN_EMAIL=you@example.com pnpm seed
+# in Docker: docker compose exec -e SEED_ADMIN_EMAIL -e SEED_ADMIN_PASSWORD app pnpm seed
 ```
 
-If the database already has the `admin` role, it does nothing.
+Read the password with `read -s` (as above) or from an environment file, so it does not end up in shell history or the process list.
+
+If the database already has the `admin` role, it does nothing (and does not require the variables). **Note:** a database seeded through the old `POST /seed` route keeps an `admin@gmail.com` admin with the password `password`. The command does not rotate it: change that password or delete that user by hand.

@@ -246,7 +246,6 @@ describe('PlayScreen', () => {
     expect(payload).toEqual({
       gameId: 'game-1',
       questionId: 'question-1',
-      playerId: 'user-1',
       selectedOption: AnswerOptionValue.B,
       timeElapsed: expect.any(Number),
     });

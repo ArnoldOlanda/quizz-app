@@ -269,8 +269,6 @@ describe('HomeScreen', () => {
 
     expect(mockEmit).toHaveBeenCalledWith('join-room', {
       roomId: 'room-1',
-      userId: 'user-1',
-      playerId: 'user-1',
     });
   });
 

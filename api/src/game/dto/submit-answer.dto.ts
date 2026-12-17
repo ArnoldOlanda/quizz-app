@@ -8,9 +8,6 @@ export class SubmitAnswerDto {
   @IsUUID('4')
   questionId: string;
 
-  @IsUUID('4')
-  playerId: string;
-
   @IsEnum(Answer)
   selectedOption: Answer;
 

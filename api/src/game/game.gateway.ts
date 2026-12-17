@@ -4,6 +4,7 @@ import {
   MessageBody,
   ConnectedSocket,
   WebSocketServer,
+  OnGatewayInit,
   OnGatewayDisconnect,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
@@ -19,9 +20,11 @@ import {
   toQuestionEndedPayload,
 } from './live-payloads';
 import { PendingAnswers } from './pending-answers';
+import { WsAuthService } from 'src/auth/ws/ws-auth.service';
+import { getSocketUser } from 'src/auth/ws/socket-user';
 
 @WebSocketGateway()
-export class GameGateway implements OnGatewayDisconnect {
+export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
   @WebSocketServer()
   server: Server;
 
@@ -42,17 +45,52 @@ export class GameGateway implements OnGatewayDisconnect {
   constructor(
     private readonly gameService: GameService,
     private readonly answerService: AnswerService,
+    private readonly wsAuth: WsAuthService,
   ) {}
 
+  afterInit(server: Server) {
+    this.wsAuth.attach(server);
+  }
+
+  /** Error ack when the socket is unauthenticated or not the host; undefined when allowed. */
+  private async denyUnlessHost(
+    socket: Socket,
+    getHostId: () => Promise<string | null>,
+  ): Promise<{ error: string } | undefined> {
+    const user = getSocketUser(socket);
+    if (!user) return { error: 'Unauthorized' };
+    const hostId = await getHostId();
+    if (!hostId || hostId !== user.id) return { error: 'Only the host can do this' };
+    return undefined;
+  }
+
   @SubscribeMessage('create-game')
-  async create(@MessageBody() createGameDto: CreateGameDto) {
+  async create(
+    @MessageBody() createGameDto: CreateGameDto,
+    @ConnectedSocket() socket: Socket,
+  ) {
+    const denied = await this.denyUnlessHost(
+      socket,
+      () => this.gameService.getHostIdOfRoom(createGameDto.roomId),
+    );
+    if (denied) return denied;
+
     const result = await this.gameService.create(createGameDto);
     this.server.to(result.room.roomCode).emit('game-created', result);
     return result;
   }
 
   @SubscribeMessage('start-game')
-  async startGame(@MessageBody() gameId: string) {
+  async startGame(
+    @MessageBody() gameId: string,
+    @ConnectedSocket() socket: Socket,
+  ) {
+    const denied = await this.denyUnlessHost(
+      socket,
+      () => this.gameService.getHostIdOfGame(gameId),
+    );
+    if (denied) return denied;
+
     const result = await this.gameService.startGame(gameId);
     const roomCode = result.room.roomCode;
 
@@ -138,11 +176,18 @@ export class GameGateway implements OnGatewayDisconnect {
     @MessageBody() submitAnswerDto: SubmitAnswerDto,
     @ConnectedSocket() socket: Socket,
   ) {
-    const { gameId, questionId, playerId, selectedOption, timeElapsed } = submitAnswerDto;
+    const { gameId, questionId, selectedOption, timeElapsed } = submitAnswerDto;
+    const user = getSocketUser(socket);
+    if (!user) return { error: 'Unauthorized' };
+    const playerId = user.id;
     const gameState = this.gameStates.get(gameId);
 
     if (!gameState) {
       return { error: 'Game not found or not started' };
+    }
+
+    if (!gameState.playerAnswers.has(playerId)) {
+      return { error: 'Not a player in this game' };
     }
 
     // Check if player already answered this question
@@ -285,11 +330,17 @@ export class GameGateway implements OnGatewayDisconnect {
     @MessageBody() reconnectDto: ReconnectGameDto,
     @ConnectedSocket() socket: Socket,
   ) {
-    const { gameId, playerId } = reconnectDto;
+    const { gameId } = reconnectDto;
+    const user = getSocketUser(socket);
+    if (!user) return { error: 'Unauthorized' };
     const gameState = this.gameStates.get(gameId);
 
     if (!gameState) {
       return { error: 'Game not found or already ended' };
+    }
+
+    if (!gameState.playerAnswers.has(user.id)) {
+      return { error: 'Not a player in this game' };
     }
 
     const game = await this.gameService.getGameState(gameId);

@@ -54,6 +54,11 @@ describe('SeedService', () => {
     expect(userRepository.save).not.toHaveBeenCalled();
   });
 
+  it('reports whether the database is already seeded', async () => {
+    expect(await makeService().service.isSeeded()).toBe(false);
+    expect(await makeService({ name: 'admin' }).service.isSeeded()).toBe(true);
+  });
+
   it('is not reachable over HTTP', () => {
     expect(Reflect.getMetadata('controllers', SeedModule)).toBeUndefined();
   });

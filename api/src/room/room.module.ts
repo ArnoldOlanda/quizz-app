@@ -8,9 +8,10 @@ import { User } from '../users/entities/user.entity';
 import { GameService } from 'src/game/game.service';
 import { Game } from 'src/game/entities/game.entity';
 import { Quiz } from 'src/quiz/entities/quiz.entity';
+import { WsAuthModule } from 'src/auth/ws/ws-auth.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Game, Room, User, Quiz])],
+  imports: [TypeOrmModule.forFeature([Game, Room, User, Quiz]), WsAuthModule],
   providers: [RoomGateway, RoomService, GameService],
   controllers: [RoomController],
 })

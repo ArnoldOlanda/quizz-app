@@ -122,7 +122,7 @@ export default function LobbyScreen() {
     if (!room || !user) return;
 
     try {
-      await emit('leave-room', { roomId: room.id, playerId: user.id });
+      await emit('leave-room', { roomId: room.id });
       useRoomStore.getState().clearRoom();
       router.replace('/(app)');
     } catch (error: any) {
@@ -143,7 +143,7 @@ export default function LobbyScreen() {
           style: 'destructive',
           onPress: async () => {
             try {
-              await emit('close-room', { roomCode: room.roomCode, hostId: user.id });
+              await emit('close-room', { roomCode: room.roomCode });
               useRoomStore.getState().clearRoom();
               router.replace('/(app)');
             } catch (error: any) {
