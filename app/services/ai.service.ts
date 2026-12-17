@@ -4,6 +4,7 @@ import { ApiResponse, Difficulty } from '@/types';
 
 export interface GenerateQuestionsRequest {
   topic: string;
+  description?: string;
   count: number;
   difficulty?: Difficulty;
 }

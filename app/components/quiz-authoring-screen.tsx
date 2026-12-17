@@ -323,7 +323,6 @@ export function QuizAuthoringScreen({
         <AppButton
           label="Generar con IA"
           icon="sparkles"
-          variant="secondary"
           fullWidth
           onPress={openAiSheet}
         />
@@ -331,13 +330,15 @@ export function QuizAuthoringScreen({
         <AppButton
           label="Agregar pregunta"
           icon="add"
-          variant="secondary"
+          variant="ghost"
           fullWidth
           onPress={openAddQuestion}
         />
 
         <AiGenerateModal
           visible={aiSheetVisible}
+          quizName={quiz.name}
+          difficulty={quiz.difficulty}
           onClose={() => setAiSheetVisible(false)}
           onAddQuestions={handleAddGeneratedQuestions}
         />

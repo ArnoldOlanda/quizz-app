@@ -509,7 +509,7 @@ describe('QuizAuthoringScreen', () => {
 
       fireEvent.press(screen.getByRole('button', { name: 'Generar con IA' }));
 
-      expect(screen.getByLabelText('Tema')).toBeTruthy();
+      expect(screen.getByLabelText('Descripción')).toBeTruthy();
       expect(screen.getByRole('button', { name: 'Generar' })).toBeTruthy();
     });
 
@@ -523,7 +523,7 @@ describe('QuizAuthoringScreen', () => {
       fireEvent.press(screen.getByRole('button', { name: 'Generar con IA' }));
 
       expect(screen.queryByTestId('question-form-sheet-content')).toBeNull();
-      expect(screen.getByLabelText('Tema')).toBeTruthy();
+      expect(screen.getByLabelText('Descripción')).toBeTruthy();
     });
   });
 
@@ -555,7 +555,7 @@ describe('QuizAuthoringScreen', () => {
       renderScreen('create');
 
       fireEvent.press(screen.getByRole('button', { name: 'Generar con IA' }));
-      fireEvent.changeText(screen.getByLabelText('Tema'), 'Historia');
+      fireEvent.changeText(screen.getByLabelText('Descripción'), 'Historia');
       fireEvent.press(screen.getByRole('button', { name: 'Generar' }));
 
       fireEvent.press(

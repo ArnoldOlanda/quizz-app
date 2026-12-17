@@ -10,7 +10,7 @@ import type { ReactTestInstance } from 'react-test-renderer';
 import { AiGenerateModal } from '../ai-generate-modal';
 import { colors, radii } from '@/constants/design-system';
 import type { CreateQuestionFormData } from '@/schemas/quiz';
-import { AnswerOption } from '@/types';
+import { AnswerOption, Difficulty } from '@/types';
 
 /**
  * The generation hook is mocked so the suite drives the modal through its
@@ -132,8 +132,8 @@ jest.mock('react-native-gesture-handler', () => ({
     .ScrollView,
 }));
 
-const TOPIC_PLACEHOLDER = 'Ej: Capitales del mundo, Física cuántica...';
-const TOPIC_ERROR = 'Ingresa un tema para generar preguntas';
+const TOPIC_PLACEHOLDER =
+  'Ej: Capitales de Europa y Asia, con foco en las menos conocidas';
 
 const EMOJI_PATTERN =
   /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/u;
@@ -251,7 +251,7 @@ function renderModal(overrides: Partial<{ onClose: () => void }> = {}) {
   const onAddQuestions = jest.fn();
 
   const utils = render(
-    <AiGenerateModal visible onClose={onClose} onAddQuestions={onAddQuestions} />
+    <AiGenerateModal visible quizName="Geografía" difficulty={Difficulty.HARD} onClose={onClose} onAddQuestions={onAddQuestions} />
   );
 
   return { ...utils, onClose, onAddQuestions };
@@ -265,26 +265,29 @@ beforeEach(() => {
 });
 
 describe('AiGenerateModal', () => {
-  it('renders the topic field, the count stepper, the difficulty options and the generate action', () => {
+  it('renders the description field, the count stepper, no difficulty selector and the generate action', () => {
     renderModal();
 
-    expect(screen.getByLabelText('Tema')).toBeTruthy();
+    expect(screen.getByLabelText('Descripción')).toBeTruthy();
     expect(screen.getByPlaceholderText(TOPIC_PLACEHOLDER)).toBeTruthy();
     expect(screen.getByText('Cantidad de preguntas')).toBeTruthy();
     expect(screen.getByText('5')).toBeTruthy();
-    expect(screen.getByText('Fácil')).toBeTruthy();
-    expect(screen.getByText('Media')).toBeTruthy();
-    expect(screen.getByText('Difícil')).toBeTruthy();
+    expect(screen.queryByText('Fácil')).toBeNull();
+    expect(screen.queryByText('Media')).toBeNull();
+    expect(screen.queryByText('Difícil')).toBeNull();
     expect(screen.getByRole('button', { name: 'Generar' })).toBeTruthy();
   });
 
-  it('shows the topic validation error and does not generate when the topic is empty', () => {
+  it('generates with the quiz name as topic when the description is empty', () => {
     renderModal();
 
     fireEvent.press(screen.getByRole('button', { name: 'Generar' }));
 
-    expect(screen.getByText(TOPIC_ERROR)).toBeTruthy();
-    expect(mockMutateSpy).not.toHaveBeenCalled();
+    expect(mockMutateSpy).toHaveBeenCalledWith({
+      topic: 'Geografía',
+      count: 5,
+      difficulty: 'hard',
+    });
   });
 
   it('increments and decrements the count and stops at 1 and at 20', () => {
@@ -316,7 +319,7 @@ describe('AiGenerateModal', () => {
     expect(screen.getByText('20')).toBeTruthy();
   });
 
-  it('calls the generation hook with the trimmed topic, the count and the difficulty', () => {
+  it('calls the generation hook with the quiz name as topic, the trimmed description, the count and the difficulty', () => {
     renderModal();
 
     fireEvent.changeText(
@@ -324,14 +327,14 @@ describe('AiGenerateModal', () => {
       '  Capitales del mundo  '
     );
     fireEvent.press(screen.getByLabelText('Más preguntas'));
-    fireEvent.press(screen.getByRole('button', { name: 'Fácil' }));
     fireEvent.press(screen.getByRole('button', { name: 'Generar' }));
 
     expect(mockMutateSpy).toHaveBeenCalledTimes(1);
     expect(mockMutateSpy).toHaveBeenCalledWith({
-      topic: 'Capitales del mundo',
+      topic: 'Geografía',
+      description: 'Capitales del mundo',
       count: 6,
-      difficulty: 'easy',
+      difficulty: 'hard',
     });
   });
 
@@ -442,40 +445,11 @@ describe('AiGenerateModal', () => {
     }
   });
 
-  it('announces the selected difficulty and marks it with the focused edge', () => {
-    renderModal();
-
-    const facil = screen.getByRole('button', { name: 'Fácil' });
-    const media = screen.getByRole('button', { name: 'Media' });
-
-    // The default difficulty is "Media"; it is the one that is announced as
-    // selected and the one marked by the focused edge.
-    expect(media.props.accessibilityState?.selected).toBe(true);
-    expect(facil.props.accessibilityState?.selected).toBe(false);
-
-    const selectedStyle = styleOf(media);
-    expect(selectedStyle.borderColor).toBe(colors.borderStrong);
-    // The option keeps the neutral surface of the sheet. A selection is never
-    // marked by a status color: green is for outcomes, not for choices.
-    expect(selectedStyle.backgroundColor).toBe(colors.surface);
-
-    fireEvent.press(facil);
-    expect(
-      screen.getByRole('button', { name: 'Fácil' }).props.accessibilityState
-        ?.selected
-    ).toBe(true);
-    expect(
-      screen.getByRole('button', { name: 'Media' }).props.accessibilityState
-        ?.selected
-    ).toBe(false);
-  });
-
   it('resets every field when the modal is closed', () => {
     const { onClose } = renderModal();
 
     fireEvent.changeText(screen.getByPlaceholderText(TOPIC_PLACEHOLDER), 'Historia');
     fireEvent.press(screen.getByLabelText('Más preguntas'));
-    fireEvent.press(screen.getByRole('button', { name: 'Fácil' }));
 
     fireEvent.press(screen.getByLabelText('Cerrar'));
 
@@ -484,14 +458,14 @@ describe('AiGenerateModal', () => {
     expect(screen.getByText('5')).toBeTruthy();
   });
 
-  it('shows the generating state without the emoji', () => {
+  it('shows the generating indicator', () => {
     mockGenerateMode = 'pending';
     renderModal();
 
     fireEvent.changeText(screen.getByPlaceholderText(TOPIC_PLACEHOLDER), 'Historia');
     fireEvent.press(screen.getByRole('button', { name: 'Generar' }));
 
-    expect(screen.getByText(/Generando 5 pregunta\(s\) con IA/)).toBeTruthy();
+    expect(screen.getByText('Generando preguntas…')).toBeTruthy();
   });
 
   it('carries no emoji and no accent', () => {

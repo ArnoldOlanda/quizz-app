@@ -23,9 +23,9 @@ import {
  */
 
 const DIFFICULTY_OPTIONS = [
-  { value: Difficulty.EASY, label: DIFFICULTY_LABELS[Difficulty.EASY] },
-  { value: Difficulty.MEDIUM, label: DIFFICULTY_LABELS[Difficulty.MEDIUM] },
-  { value: Difficulty.HARD, label: DIFFICULTY_LABELS[Difficulty.HARD] },
+  { value: Difficulty.EASY, label: DIFFICULTY_LABELS[Difficulty.EASY], emoji: '😌' },
+  { value: Difficulty.MEDIUM, label: DIFFICULTY_LABELS[Difficulty.MEDIUM], emoji: '🤔' },
+  { value: Difficulty.HARD, label: DIFFICULTY_LABELS[Difficulty.HARD], emoji: '🔥' },
 ];
 
 export interface DifficultySelectorProps {
@@ -63,9 +63,18 @@ export function DifficultySelector({
               onPress={() => onChange(option.value)}
               style={[styles.option, isActive ? styles.optionActive : null]}
             >
-              <Text style={[styles.optionText, isActive ? styles.optionTextActive : null]}>
-                {option.label}
-              </Text>
+              <View style={styles.optionContent}>
+                <Text
+                  accessibilityElementsHidden
+                  importantForAccessibility="no"
+                  style={styles.optionEmoji}
+                >
+                  {option.emoji}
+                </Text>
+                <Text style={[styles.optionText, isActive ? styles.optionTextActive : null]}>
+                  {option.label}
+                </Text>
+              </View>
             </Pressable>
           );
         })}
@@ -104,6 +113,14 @@ const styles = StyleSheet.create({
     minHeight: spacing.xxxl,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.md,
+  },
+  optionContent: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.xs,
+  },
+  optionEmoji: {
+    fontSize: fontSizes.label,
   },
   optionActive: {
     borderColor: colors.borderStrong,

@@ -29,11 +29,14 @@ import {
 } from '@/constants/design-system';
 
 import { AppButton } from './ui/app-button';
-import { DifficultySelector } from './ui/difficulty-selector';
 import { TextField } from './ui/text-field';
 
 interface AiGenerateModalProps {
   visible: boolean;
+  /** Name of the quiz: it travels as the topic of the generation. */
+  quizName: string;
+  /** Difficulty of the quiz: the generated questions inherit it. */
+  difficulty: Difficulty;
   onClose: () => void;
   onAddQuestions: (questions: CreateQuestionFormData[]) => void;
 }
@@ -60,10 +63,9 @@ type ModalView = 'form' | 'generating' | 'results';
  *
  * Direction contract: app/.impeccable/surfaces/app-app-layout-tsx.md
  */
-export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerateModalProps) {
-  const [topic, setTopic] = useState('');
+export function AiGenerateModal({ visible, quizName, difficulty, onClose, onAddQuestions }: AiGenerateModalProps) {
+  const [description, setDescription] = useState('');
   const [count, setCount] = useState(5);
-  const [difficulty, setDifficulty] = useState<Difficulty>(Difficulty.MEDIUM);
   const [generatedQuestions, setGeneratedQuestions] = useState<CreateQuestionFormData[] | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
   const [view, setView] = useState<ModalView>('form');
@@ -71,7 +73,7 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
   const sheetRef = useRef<BottomSheetModal>(null);
   const generateMutation = useGenerateQuestions();
 
-  const snapPoints = view === 'form' ? FORM_SNAP_POINTS : RESULTS_SNAP_POINTS;
+  const snapPoints = view !== 'results' ? FORM_SNAP_POINTS : RESULTS_SNAP_POINTS;
 
   useEffect(() => {
     if (visible) {
@@ -102,9 +104,8 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
   );
 
   const handleClose = useCallback(() => {
-    setTopic('');
+    setDescription('');
     setCount(5);
-    setDifficulty(Difficulty.MEDIUM);
     setGeneratedQuestions(null);
     setLocalError(null);
     setView('form');
@@ -113,15 +114,12 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
   }, [generateMutation, onClose]);
 
   const handleGenerate = () => {
-    if (!topic.trim()) {
-      setLocalError('Ingresa un tema para generar preguntas');
-      return;
-    }
     setLocalError(null);
+    const details = description.trim();
     setView('generating');
     setGeneratedQuestions(null);
     generateMutation.mutate(
-      { topic: topic.trim(), count, difficulty },
+      { topic: quizName, count, difficulty, ...(details ? { description: details } : {}) },
       {
         onSuccess: (questions) => {
           setGeneratedQuestions(questions);
@@ -148,8 +146,6 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
         ? 'Error al generar preguntas'
         : null;
 
-  const isPending = generateMutation.isPending;
-  const showSkeleton = isPending && !generatedQuestions;
 
   return (
     <BottomSheetModal
@@ -176,7 +172,7 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
               <Text style={styles.title}>Generar con IA</Text>
               <Text style={styles.subtitle}>
                 {view === 'generating'
-                  ? 'Generando preguntas con IA...'
+                  ? 'Esto puede tardar unos segundos'
                   : view === 'results'
                     ? 'Preguntas listas para agregar'
                     : 'Configurá la generación automática'}
@@ -200,12 +196,17 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
             <View style={styles.body}>
               <View style={styles.inputGroup}>
                 <TextField
-                  label="Tema"
-                  placeholder="Ej: Capitales del mundo, Física cuántica..."
-                  value={topic}
+                  label="Descripción"
+                  placeholder="Ej: Capitales de Europa y Asia, con foco en las menos conocidas"
+                  helperText="Opcional. Contanos qué querés que cubra el quiz."
+                  value={description}
+                  multiline
+                  numberOfLines={3}
+                  textAlignVertical="top"
+                  maxLength={500}
                   error={localError ?? undefined}
                   onChangeText={(text) => {
-                    setTopic(text);
+                    setDescription(text);
                     if (localError) setLocalError(null);
                   }}
                 />
@@ -258,8 +259,6 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
                 </View>
               </View>
 
-              <DifficultySelector value={difficulty} onChange={setDifficulty} />
-
               <AppButton
                 label="Generar"
                 icon="sparkles"
@@ -278,7 +277,7 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
 
           {view === 'generating' && (
             <View style={styles.generatingBody}>
-              <SkeletonLoader count={count} />
+              <GeneratingIndicator />
               {mutationErrorMessage && (
                 <Text accessibilityRole="alert" style={styles.apiError}>
                   {mutationErrorMessage}
@@ -353,16 +352,21 @@ export function AiGenerateModal({ visible, onClose, onAddQuestions }: AiGenerate
   );
 }
 
-interface SkeletonLoaderProps {
-  count: number;
-}
-
-function SkeletonLoader({ count }: SkeletonLoaderProps) {
-  const pulse = useRef(new Animated.Value(0.35)).current;
-  const cardCount = Math.min(Math.max(count, 3), 5);
+/** AI sparkle that spins while the text beside it breathes. */
+function GeneratingIndicator() {
+  const spin = useRef(new Animated.Value(0)).current;
+  const pulse = useRef(new Animated.Value(0.45)).current;
 
   useEffect(() => {
-    const loop = Animated.loop(
+    const spinLoop = Animated.loop(
+      Animated.timing(spin, {
+        toValue: 1,
+        duration: 2400,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      }),
+    );
+    const pulseLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulse, {
           toValue: 1,
@@ -371,35 +375,38 @@ function SkeletonLoader({ count }: SkeletonLoaderProps) {
           useNativeDriver: true,
         }),
         Animated.timing(pulse, {
-          toValue: 0.35,
+          toValue: 0.45,
           duration: 850,
           easing: Easing.inOut(Easing.ease),
           useNativeDriver: true,
         }),
       ]),
     );
-    loop.start();
-    return () => loop.stop();
-  }, [pulse]);
+    spinLoop.start();
+    pulseLoop.start();
+    return () => {
+      spinLoop.stop();
+      pulseLoop.stop();
+    };
+  }, [spin, pulse]);
+
+  const rotate = spin.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '360deg'],
+  });
 
   return (
-    <View style={styles.skeletonSection}>
-      <Text style={styles.skeletonHeader}>
-        {`Generando ${count} pregunta(s) con IA…`}
-      </Text>
-      {Array.from({ length: cardCount }).map((_, i) => (
-        <Animated.View
-          key={i}
-          style={[styles.skeletonCard, { opacity: pulse }]}
-        >
-          <Animated.View style={[styles.skeletonLine, styles.skeletonNumber, { opacity: pulse }]} />
-          <Animated.View style={[styles.skeletonLine, styles.skeletonTitle, { opacity: pulse }]} />
-          <Animated.View style={[styles.skeletonLine, styles.skeletonOption, { opacity: pulse }]} />
-          <Animated.View style={[styles.skeletonLine, styles.skeletonOption, { opacity: pulse }]} />
-          <Animated.View style={[styles.skeletonLine, styles.skeletonOption, { opacity: pulse }]} />
-          <Animated.View style={[styles.skeletonLine, styles.skeletonOption, { opacity: pulse }]} />
-        </Animated.View>
-      ))}
+    <View
+      style={styles.generatingIndicator}
+      accessibilityRole="progressbar"
+      accessibilityLabel="Generando preguntas"
+    >
+      <Animated.View style={{ transform: [{ rotate }], opacity: pulse }}>
+        <Ionicons name="sparkles" size={40} color={colors.text} />
+      </Animated.View>
+      <Animated.Text style={[styles.generatingText, { opacity: pulse }]}>
+        Generando preguntas…
+      </Animated.Text>
     </View>
   );
 }
@@ -598,39 +605,15 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.caption,
     color: colors.success,
   },
-  skeletonSection: {
+  generatingIndicator: {
+    alignItems: 'center',
     gap: spacing.md,
-    marginTop: spacing.xs,
+    paddingVertical: spacing.xxxl,
   },
-  skeletonHeader: {
+  generatingText: {
     fontFamily: fontFamilies.medium,
     fontWeight: fontWeights.medium,
     fontSize: fontSizes.label,
     color: colors.textMuted,
-    textAlign: 'center',
-    marginBottom: spacing.xs,
-  },
-  skeletonCard: {
-    backgroundColor: colors.surfaceRaised,
-    borderRadius: radii.md,
-    padding: spacing.md,
-    gap: spacing.sm,
-  },
-  skeletonLine: {
-    backgroundColor: colors.border,
-    borderRadius: radii.sm,
-  },
-  skeletonNumber: {
-    width: 40,
-    height: 10,
-  },
-  skeletonTitle: {
-    width: '85%',
-    height: 14,
-    marginBottom: spacing.xs,
-  },
-  skeletonOption: {
-    width: '60%',
-    height: 11,
   },
 });
