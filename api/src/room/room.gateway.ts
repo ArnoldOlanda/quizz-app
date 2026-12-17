@@ -4,7 +4,7 @@ import {
   MessageBody,
   ConnectedSocket,
   WebSocketServer,
-  OnGatewayConnection,
+  OnGatewayInit,
   OnGatewayDisconnect,
   WsException,
 } from '@nestjs/websockets';
@@ -19,7 +19,7 @@ import { WsAuthService } from 'src/auth/ws/ws-auth.service';
 import { getSocketUser } from 'src/auth/ws/socket-user';
 
 @WebSocketGateway()
-export class RoomGateway implements OnGatewayConnection, OnGatewayDisconnect {
+export class RoomGateway implements OnGatewayInit, OnGatewayDisconnect {
   @WebSocketServer()
   server!: Server;
 
@@ -34,13 +34,8 @@ export class RoomGateway implements OnGatewayConnection, OnGatewayDisconnect {
     private readonly wsAuth: WsAuthService,
   ) {}
 
-  async handleConnection(client: Socket) {
-    try {
-      if (await this.wsAuth.authenticate(client)) return;
-    } catch (error) {
-      this.logger.warn(`Socket auth failed: ${(error as Error).message}`);
-    }
-    client.disconnect(true);
+  afterInit(server: Server) {
+    this.wsAuth.attach(server);
   }
 
   private requireUserId(socket: Socket): string {

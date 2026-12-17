@@ -85,3 +85,78 @@ describe('WsAuthService.authenticate', () => {
     expect(socket.data.user).toBeUndefined();
   });
 });
+
+describe('WsAuthService.attach', () => {
+  function attachTo(service: WsAuthService) {
+    const server = { use: jest.fn() };
+    service.attach(server as never);
+    const middleware = server.use.mock.calls[0][0] as (s: unknown, n: jest.Mock) => Promise<void>;
+    return { server, middleware };
+  }
+
+  it('allows a valid token and sets socket.data.user', async () => {
+    const { service, jwt } = make();
+    const { middleware } = attachTo(service);
+    const socket = socketWith({ token: jwt.sign({ id: 'u1' }, { secret: SECRET }) });
+    const next = jest.fn();
+
+    await middleware(socket, next);
+
+    expect(socket.data.user).toBe(user);
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(next).toHaveBeenCalledWith();
+  });
+
+  it.each([
+    ['missing token', {}],
+    ['invalid token', { token: 'garbage' }],
+  ])('rejects with Unauthorized for %s', async (_n, auth) => {
+    const { service } = make();
+    const { middleware } = attachTo(service);
+    const socket = socketWith(auth);
+    const next = jest.fn();
+
+    await middleware(socket, next);
+
+    expect(socket.data.user).toBeUndefined();
+    expect(next).toHaveBeenCalledTimes(1);
+    const err = next.mock.calls[0][0];
+    expect(err).toBeInstanceOf(Error);
+    expect(err.message).toBe('Unauthorized');
+  });
+
+  it('rejects with Unauthorized when verification throws', async () => {
+    const { service, jwt, userRepository } = make();
+    userRepository.findOne.mockRejectedValue(new Error('db down'));
+    const { middleware } = attachTo(service);
+    const socket = socketWith({ token: jwt.sign({ id: 'u1' }, { secret: SECRET }) });
+    const next = jest.fn();
+
+    await middleware(socket, next);
+
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(next.mock.calls[0][0].message).toBe('Unauthorized');
+  });
+
+  it('does not register a second middleware on the same server', () => {
+    const { service } = make();
+    const server = { use: jest.fn() };
+
+    service.attach(server as never);
+    service.attach(server as never);
+
+    expect(server.use).toHaveBeenCalledTimes(1);
+  });
+
+  it('registers on a different server instance', () => {
+    const { service } = make();
+    const a = { use: jest.fn() };
+    const b = { use: jest.fn() };
+
+    service.attach(a as never);
+    service.attach(b as never);
+
+    expect(a.use).toHaveBeenCalledTimes(1);
+    expect(b.use).toHaveBeenCalledTimes(1);
+  });
+});

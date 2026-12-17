@@ -1,41 +1,28 @@
 import { RoomGateway } from 'src/room/room.gateway';
 import { GameGateway } from 'src/game/game.gateway';
 
-function makeSocket() {
-  return { id: 's1', disconnect: jest.fn(), data: {} };
-}
+type Built = { afterInit: (s: unknown) => void; handleConnection?: unknown };
 
-const gateways: [string, (auth: unknown) => { handleConnection: (s: never) => Promise<void> }][] = [
+const gateways: [string, (auth: unknown) => Built][] = [
   ['RoomGateway', (auth) => new RoomGateway({} as never, {} as never, auth as never) as never],
   ['GameGateway', (auth) => new GameGateway({} as never, {} as never, auth as never) as never],
 ];
 
 describe.each(gateways)('%s connection auth', (_name, build) => {
-  it('disconnects the client when authentication fails', async () => {
-    const auth = { authenticate: jest.fn().mockResolvedValue(null) };
-    const socket = makeSocket();
+  it('registers the auth middleware on the server in afterInit', () => {
+    const auth = { attach: jest.fn() };
+    const server = { use: jest.fn() };
 
-    await build(auth).handleConnection(socket as never);
+    build(auth).afterInit(server);
 
-    expect(auth.authenticate).toHaveBeenCalledWith(socket);
-    expect(socket.disconnect).toHaveBeenCalledWith(true);
+    expect(auth.attach).toHaveBeenCalledWith(server);
   });
 
-  it('disconnects the client when the verification throws', async () => {
-    const auth = { authenticate: jest.fn().mockRejectedValue(new Error('db down')) };
-    const socket = makeSocket();
+  it('no longer authenticates per connection in handleConnection', () => {
+    const auth = { attach: jest.fn(), authenticate: jest.fn() };
+    const gateway = build(auth);
 
-    await build(auth).handleConnection(socket as never);
-
-    expect(socket.disconnect).toHaveBeenCalledWith(true);
-  });
-
-  it('keeps the client connected when authentication succeeds', async () => {
-    const auth = { authenticate: jest.fn().mockResolvedValue({ id: 'u1' }) };
-    const socket = makeSocket();
-
-    await build(auth).handleConnection(socket as never);
-
-    expect(socket.disconnect).not.toHaveBeenCalled();
+    expect(gateway.handleConnection).toBeUndefined();
+    expect(auth.authenticate).not.toHaveBeenCalled();
   });
 });

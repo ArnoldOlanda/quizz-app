@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Socket } from 'socket.io';
+import { Server, Socket } from 'socket.io';
 import { Repository } from 'typeorm';
 import { User } from 'src/users/entities/user.entity';
 import { JwtPayload } from '../interfaces';
@@ -14,6 +14,7 @@ import { JwtPayload } from '../interfaces';
 @Injectable()
 export class WsAuthService {
   private readonly secret: string;
+  private readonly attached = new WeakSet<Server>();
 
   constructor(
     private readonly jwtService: JwtService,
@@ -22,6 +23,23 @@ export class WsAuthService {
     private readonly userRepository: Repository<User>,
   ) {
     this.secret = configService.getOrThrow<string>('JWT_SECRET');
+  }
+
+  /**
+   * Registers the authentication middleware once per server instance, so
+   * gateways sharing a server can all call it safely.
+   */
+  attach(server: Server): void {
+    if (this.attached.has(server)) return;
+    this.attached.add(server);
+    server.use(async (socket, next) => {
+      try {
+        if (await this.authenticate(socket)) return next();
+      } catch {
+        // fall through to rejection
+      }
+      next(new Error('Unauthorized'));
+    });
   }
 
   /** Returns the user (also stored on `socket.data.user`) or null when rejected. */
