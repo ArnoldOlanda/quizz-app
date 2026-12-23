@@ -11,12 +11,12 @@ Branch: `chore/expo-sdk-58` (from `main` a9a4a1f). Workspace `app/` only; `api/`
 
 ## Baseline (main a9a4a1f, before the upgrade)
 
-- `tsc --noEmit`: fails on test files only (e.g. `services/__tests__/quiz.service.test.ts(183,38) TS2353`, `stores/__tests__/room.store.test.ts(163,9) TS2322`). Exact count and list: recorded at T1.
-- `jest`: 4 suites fail to load (reanimated import at `jest.setup.ts:3-4`), 54 suites pass, 555 tests pass.
+- `tsc --noEmit`: 20 errors, all in test files: `hooks/__tests__/use-quiz.test.ts` (5), `lib/__tests__/axios.test.ts` (4), `services/__tests__/auth.service.test.ts` (1), `services/__tests__/quiz.service.test.ts` (8), `services/__tests__/room.service.test.ts` (1), `stores/__tests__/room.store.test.ts` (1). Full list kept outside the repo in `/tmp/sdk58-baseline/tsc.txt`.
+- `jest`: 58 suites and 625 tests pass. A first cold run showed 4 suites failing to load (reanimated import at `jest.setup.ts:3-4`, 555 tests); it did not reproduce on the second run, so the reanimated load is treated as flaky, not as the baseline.
 
 ## Tasks
 
-- T1 [ ] S2 — inline — record the exact baseline (tsc error list, failing suite names) so it can be diffed after the jump; commit: —
+- T1 [done] S2 — inline — record the exact baseline (tsc error list, jest totals) so it can be diffed after the jump; commit: see git log (docs(odd): record the SDK 58 baseline)
 - T2 [ ] S1, S3 — inline — bump dependencies: `expo install expo@^58.0.0 --fix`, align non-managed pins (`react`, `react-dom`, `react-test-renderer`, `@types/react`, `react-native-worklets`), drop `newArchEnabled`; commit: —
 - T3 [ ] S2, S4 — inline — fix what the jump breaks: type errors from React 19.3 / strict RN types, jest toolchain (`jest-expo ~58`, RNTL), reanimated/worklets, gesture-handler 3 (`app/_layout.tsx`, `ai-generate-modal.tsx`, `question-form-sheet.tsx`), `@gorhom/bottom-sheet`, direct `@react-navigation/*` imports; commit: —
 - T4 [ ] S2 — inline — `expo-doctor`, `expo export`/prebuild smoke on android, compare tsc and jest against the baseline, update docs that name the SDK (README, DESIGN.md if any); commit: —
