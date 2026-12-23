@@ -1,0 +1,36 @@
+# Upgrade the app to Expo SDK 58
+
+Branch: `chore/expo-sdk-58` (from `main` a9a4a1f). Workspace `app/` only; `api/` is not touched. Target: `expo@58.1.5` (RN 0.88.2, React 19.3.0).
+
+## Specs
+
+- S1. "upgradeemos a sdk 58 el proyecto" — `app/package.json` depends on `expo ~58.x` and every Expo-managed package is aligned to SDK 58 (`npx expo install expo@^58.0.0 --fix`).
+- S2. The project stays healthy after the jump: `npx expo-doctor` reports no new failure, `npx tsc --noEmit` has no errors beyond the baseline, `jest` fails no suite and no test beyond the baseline (see Baseline).
+- S3. Removed or changed config is cleaned up (`newArchEnabled` is gone from `app/app.json` in SDK 55) and no removed React Native API is used.
+- S4. No behavior of the app changes: existing assertions are not weakened, deleted or skipped to get green.
+
+## Baseline (main a9a4a1f, before the upgrade)
+
+- `tsc --noEmit`: fails on test files only (e.g. `services/__tests__/quiz.service.test.ts(183,38) TS2353`, `stores/__tests__/room.store.test.ts(163,9) TS2322`). Exact count and list: recorded at T1.
+- `jest`: 4 suites fail to load (reanimated import at `jest.setup.ts:3-4`), 54 suites pass, 555 tests pass.
+
+## Tasks
+
+- T1 [ ] S2 — inline — record the exact baseline (tsc error list, failing suite names) so it can be diffed after the jump; commit: —
+- T2 [ ] S1, S3 — inline — bump dependencies: `expo install expo@^58.0.0 --fix`, align non-managed pins (`react`, `react-dom`, `react-test-renderer`, `@types/react`, `react-native-worklets`), drop `newArchEnabled`; commit: —
+- T3 [ ] S2, S4 — inline — fix what the jump breaks: type errors from React 19.3 / strict RN types, jest toolchain (`jest-expo ~58`, RNTL), reanimated/worklets, gesture-handler 3 (`app/_layout.tsx`, `ai-generate-modal.tsx`, `question-form-sheet.tsx`), `@gorhom/bottom-sheet`, direct `@react-navigation/*` imports; commit: —
+- T4 [ ] S2 — inline — `expo-doctor`, `expo export`/prebuild smoke on android, compare tsc and jest against the baseline, update docs that name the SDK (README, DESIGN.md if any); commit: —
+
+## Risks (explorer map, see Log L2)
+
+1. gesture-handler 2.28 → ~3.3 (root wrapper, two sheets, jest hook).
+2. `react-native-worklets 0.5.1` is pinned exactly; SDK 58 bundles 0.13.x.
+3. expo-router rewrote its navigation core; 5 files import `@react-navigation/*` directly.
+4. Test toolchain: jest-expo 54→58, RNTL 13 vs RN 0.88, exact `react-test-renderer 19.1.0`.
+5. Native dev build is needed to try it on a phone: new Expo Go supports SDK 58 only and is not available yet; `app/android` is generated and git-ignored.
+6. SDK 59 is already on npm `next`; out of scope.
+
+## Log
+
+- L1 (user, verbatim): "mergeemos la rama de profile-avatar y luego upgradeemos a sdk 58 el proyecto"
+- L2 (evidence): `feat/profile-avatar` was already merged into `main` (merge 2fd538a, `git merge-base --is-ancestor` true), nothing to merge. Explorer map: no hits for removed APIs (`InteractionManager`, `Modal animated`, RN `StatusBar` props, `ImageBackground`, `unstable-native-tabs`, `withLayoutContext`); `web.output` is already explicit `"static"` at `app/app.json:26`; `app/android` ignored by git, no `app/ios`.
