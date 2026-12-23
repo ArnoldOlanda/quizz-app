@@ -236,6 +236,16 @@ describe('QuizzesScreen', () => {
     expect(refreshControl.props.refreshing).toBe(false);
   });
 
+  it('refetches the quizzes once when the list is pulled to refresh', async () => {
+    mockRefetch.mockResolvedValue({});
+    renderQuizzes();
+
+    const onRefresh = screen.UNSAFE_getByType(RefreshControl).props.onRefresh;
+    await onRefresh();
+
+    expect(mockRefetch).toHaveBeenCalledTimes(1);
+  });
+
   it('shows the edit and delete actions inline on every row', () => {
     renderQuizzes();
 
