@@ -1,11 +1,21 @@
-import { useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  Alert,
+  Share,
+} from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import * as Haptics from 'expo-haptics';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSocket } from '@/hooks/use-socket';
 import { useAuthStore } from '@/stores/auth.store';
 import { useRoomStore } from '@/stores/room.store';
 import { useGameStore } from '@/stores/game.store';
+import { buildRoomShareMessage } from '@/lib/room-share';
 import type { GameStartedEvent } from '@/types';
 import {
   colors,
@@ -46,6 +56,54 @@ export default function LobbyScreen() {
   const { setGameId, setTotalQuestions } = useGameStore();
   const { on, emit } = useSocket();
   const isFocused = useIsFocused();
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (copiedTimer.current) {
+        clearTimeout(copiedTimer.current);
+      }
+    },
+    []
+  );
+
+  const roomCode = room?.roomCode;
+
+  const handleCopyCode = useCallback(async () => {
+    if (!roomCode) {
+      return;
+    }
+
+    try {
+      await Clipboard.setStringAsync(roomCode);
+    } catch {
+      Alert.alert('No se pudo copiar', 'Inténtalo de nuevo.');
+      return;
+    }
+
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
+      () => {}
+    );
+    setCopied(true);
+
+    if (copiedTimer.current) {
+      clearTimeout(copiedTimer.current);
+    }
+    copiedTimer.current = setTimeout(() => setCopied(false), 2000);
+  }, [roomCode]);
+
+  const handleShareCode = useCallback(async () => {
+    if (!roomCode) {
+      return;
+    }
+
+    try {
+      await Share.share({ message: buildRoomShareMessage(roomCode) });
+    } catch {
+      Alert.alert('No se pudo compartir', 'Inténtalo de nuevo.');
+    }
+  }, [roomCode]);
 
   useEffect(() => {
     if (!room) {
@@ -177,6 +235,28 @@ export default function LobbyScreen() {
           >
             {room.roomCode}
           </Text>
+
+          <View style={styles.codeActions}>
+            <AppButton
+              testID="copy-room-code"
+              label={copied ? '¡Copiado!' : 'Copiar'}
+              icon={copied ? 'checkmark' : 'copy-outline'}
+              variant="secondary"
+              size="small"
+              onPress={handleCopyCode}
+              accessibilityLabel="Copiar código de sala"
+              style={styles.codeAction}
+            />
+            <AppButton
+              testID="share-room-code"
+              label="Compartir"
+              icon="share-outline"
+              size="small"
+              onPress={handleShareCode}
+              accessibilityLabel="Compartir código de sala"
+              style={styles.codeAction}
+            />
+          </View>
         </Surface>
 
         <View style={styles.section}>
@@ -286,6 +366,14 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.lg,
     marginTop: spacing.lg,
     gap: spacing.xs,
+  },
+  codeActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  codeAction: {
+    flex: 1,
   },
   codeLabel: {
     color: colors.textMuted,

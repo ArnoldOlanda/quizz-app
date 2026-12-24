@@ -11,6 +11,7 @@ import {
 import type { ReactTestInstance } from 'react-test-renderer';
 import {
   Alert,
+  Share,
   StyleSheet,
   type StyleProp,
   type TextStyle,
@@ -29,6 +30,16 @@ const mockEmit = jest.fn();
 const mockRouterPush = jest.fn();
 const mockRouterReplace = jest.fn();
 const mockSocketHandlers: Record<string, (data: unknown) => void> = {};
+const mockSetStringAsync = jest.fn();
+
+jest.mock('expo-clipboard', () => ({
+  setStringAsync: (...args: unknown[]) => mockSetStringAsync(...args),
+}));
+
+jest.mock('expo-haptics', () => ({
+  notificationAsync: jest.fn().mockResolvedValue(undefined),
+  NotificationFeedbackType: { Success: 'success' },
+}));
 
 jest.mock('@/hooks/use-socket', () => ({
   useSocket: () => ({
@@ -120,6 +131,7 @@ describe('LobbyScreen', () => {
     }
 
     mockEmit.mockResolvedValue(undefined);
+    mockSetStringAsync.mockResolvedValue(true);
 
     useAuthStore.setState({ user: USER });
     useRoomStore.setState({
@@ -130,6 +142,52 @@ describe('LobbyScreen', () => {
       isHost: true,
     });
     useGameStore.setState({ gameId: null, totalQuestions: 0 });
+  });
+
+  describe('room code actions', () => {
+    it('copies the room code and confirms it on the button', async () => {
+      renderLobby();
+
+      await act(async () => {
+        fireEvent.press(screen.getByTestId('copy-room-code'));
+      });
+
+      expect(mockSetStringAsync).toHaveBeenCalledWith('ABCD1234');
+      expect(screen.getByText('¡Copiado!')).toBeTruthy();
+    });
+
+    it('alerts when the clipboard write fails', async () => {
+      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      mockSetStringAsync.mockRejectedValueOnce(new Error('nope'));
+      renderLobby();
+
+      await act(async () => {
+        fireEvent.press(screen.getByTestId('copy-room-code'));
+      });
+
+      expect(alertSpy).toHaveBeenCalledWith(
+        'No se pudo copiar',
+        expect.any(String)
+      );
+      expect(screen.queryByText('¡Copiado!')).toBeNull();
+      alertSpy.mockRestore();
+    });
+
+    it('opens the system share sheet with the room code', async () => {
+      const shareSpy = jest
+        .spyOn(Share, 'share')
+        .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+      renderLobby();
+
+      await act(async () => {
+        fireEvent.press(screen.getByTestId('share-room-code'));
+      });
+
+      expect(shareSpy).toHaveBeenCalledWith({
+        message: expect.stringContaining('ABCD1234'),
+      });
+      shareSpy.mockRestore();
+    });
   });
 
   it('shows the compact header with the screen title and the selected quiz name', () => {
