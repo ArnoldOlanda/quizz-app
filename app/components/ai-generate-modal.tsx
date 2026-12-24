@@ -354,8 +354,8 @@ export function AiGenerateModal({ visible, quizName, difficulty, onClose, onAddQ
 
 /** AI sparkle that spins while the text beside it breathes. */
 function GeneratingIndicator() {
-  const spin = useRef(new Animated.Value(0)).current;
-  const pulse = useRef(new Animated.Value(0.45)).current;
+  const [spin] = useState(() => new Animated.Value(0));
+  const [pulse] = useState(() => new Animated.Value(0.45));
 
   useEffect(() => {
     const spinLoop = Animated.loop(

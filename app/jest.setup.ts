@@ -1,7 +1,9 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 
-// Reanimated 4 — official mock entrypoint. Must run before gesture-handler setup.
-require('react-native-reanimated').setUpTests?.();
+// Reanimated's `setUpTests()` is intentionally not called: it registers the
+// toHaveAnimatedStyle matchers (no test uses them) and does `require('expect')`
+// from inside its own folder, which pnpm cannot resolve. Worklets/Reanimated load
+// their JS implementation through the `resolver` set in jest.config.js.
 
 // Gesture handler — official Jest setup for react-native-gesture-handler.
 require('react-native-gesture-handler/jestSetup');
@@ -14,3 +16,8 @@ require('react-native-gesture-handler/jestSetup');
 // The setScheduler override is a no-op for tests that don't use React Query.
 import { notifyManager } from '@tanstack/react-query';
 notifyManager.setScheduler((cb) => cb());
+
+// Gesture handler 3 installs its UI-runtime bindings at import time through
+// `Worklets.getUIRuntimeHolder`, which throws on the JS (non-native) Worklets
+// that the jest resolver loads. Worklets ships this mock for that purpose.
+jest.mock('react-native-worklets', () => require('react-native-worklets/lib/module/mock'));

@@ -1,12 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { View } from 'react-native';
+import { type ColorValue, View } from 'react-native';
 
 import { colors } from '@/constants/design-system';
 import { useAuthStore } from '@/stores/auth.store';
 
 interface ProfileTabIconProps {
-  color: string;
+  color: ColorValue;
   size: number;
   focused: boolean;
 }
@@ -22,7 +22,7 @@ export function ProfileTabIcon({ color, size, focused }: ProfileTabIconProps) {
   if (!avatar) {
     return (
       <View testID="profile-tab-fallback">
-        <Ionicons name="person" size={size} color={color} />
+        <Ionicons name="person" size={size} color={typeof color === 'string' ? color : undefined} />
       </View>
     );
   }

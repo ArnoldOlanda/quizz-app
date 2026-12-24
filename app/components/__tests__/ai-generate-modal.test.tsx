@@ -468,6 +468,31 @@ describe('AiGenerateModal', () => {
     expect(screen.getByText('Generando preguntas…')).toBeTruthy();
   });
 
+  it('exposes the spinner as a progressbar whose sparkle rotates and whose copy pulses', () => {
+    mockGenerateMode = 'pending';
+    renderModal();
+
+    fireEvent.changeText(screen.getByPlaceholderText(TOPIC_PLACEHOLDER), 'Historia');
+    fireEvent.press(screen.getByRole('button', { name: 'Generar' }));
+
+    const bar = screen.getByLabelText('Generando preguntas');
+    expect(bar.props.accessibilityRole).toBe('progressbar');
+
+    const copy = StyleSheet.flatten(
+      screen.getByText('Generando preguntas…').props.style as StyleProp<ViewStyle>,
+    );
+    expect(typeof copy?.opacity).toBe('number');
+
+    const spinning = collectStyles(screen.toJSON()).find((style) =>
+      Array.isArray(style.transform),
+    );
+    expect(spinning).toBeDefined();
+    const [first] = spinning!.transform as unknown as { rotate?: string }[];
+    expect(first.rotate).toMatch(/^\d+(\.\d+)?deg$/);
+    expect(typeof spinning!.opacity).toBe('number');
+    screen.unmount();
+  });
+
   it('carries no emoji and no accent', () => {
     renderModal();
 

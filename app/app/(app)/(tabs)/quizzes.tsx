@@ -118,7 +118,9 @@ export default function QuizzesScreen() {
           refreshControl={
             <RefreshControl
               refreshing={isRefetching}
-              onRefresh={refetch}
+              onRefresh={async () => {
+                await refetch();
+              }}
               tintColor={colors.textMuted}
             />
           }

@@ -443,6 +443,30 @@ describe('QuestionFormSheet', () => {
 
       expect(mockSheetHandles[mockSheetHandles.length - 1].dismiss).toHaveBeenCalled();
     });
+
+    it('remounts the form empty each time the sheet opens again', () => {
+      const element = (visible: boolean) => (
+        <SafeAreaProvider initialMetrics={METRICS}>
+          <QuestionFormSheet
+            visible={visible}
+            initialData={null}
+            onSubmit={jest.fn()}
+            onClose={jest.fn()}
+          />
+        </SafeAreaProvider>
+      );
+      const { rerender } = render(element(true));
+
+      fillQuestion('Una pregunta escrita');
+      expect(screen.getByLabelText('Pregunta').props.value).toBe(
+        'Una pregunta escrita'
+      );
+
+      rerender(element(false));
+      rerender(element(true));
+
+      expect(screen.getByLabelText('Pregunta').props.value).toBe('');
+    });
   });
 
   describe('the sheet mechanics', () => {

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { StyleSheet, type ViewStyle } from 'react-native';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import ProfileScreen from '../profile';
@@ -72,7 +72,7 @@ const USER: User = {
 };
 
 type RenderedNode = {
-  props?: { style?: unknown };
+  props?: { style?: StyleProp<ViewStyle> };
   children?: RenderedNode | RenderedNode[] | null;
 } | null;
 

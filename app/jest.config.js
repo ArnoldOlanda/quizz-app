@@ -4,6 +4,11 @@ module.exports = {
 
   setupFiles: ['<rootDir>/jest.setup.ts'],
 
+  // Reanimated 4.7 / Worklets 0.13: load the JS implementation instead of the
+  // native one, otherwise Worklets throws "Native part of Worklets doesn't seem
+  // to be initialized" on import. This resolver already wraps the Worklets one.
+  resolver: require.resolve('react-native-reanimated/jest/resolver'),
+
   transformIgnorePatterns: [
     // pnpm-aware allowlist: `.pnpm` in the lookahead makes Jest treat anything
     // under node_modules/.pnpm/<pkg>@<ver>/node_modules/<pkg>/ as transformable,

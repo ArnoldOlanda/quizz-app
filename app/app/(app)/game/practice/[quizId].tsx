@@ -80,7 +80,7 @@ export default function PracticeScreen() {
 
   const insets = useSafeAreaInsets();
 
-  const [phase, setPhase] = useState<Phase>('loading');
+  const [storedPhase, setPhase] = useState<Phase>('loading');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<AnswerOptionValue | null>(
     null
@@ -88,11 +88,11 @@ export default function PracticeScreen() {
   const [answered, setAnswered] = useState<AnsweredQuestion[]>([]);
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    if (!isQuizLoading && !isQuestionsLoading) {
-      setPhase('playing');
-    }
-  }, [isQuizLoading, isQuestionsLoading]);
+  // The first load ends the 'loading' phase; derived, not synced in an effect.
+  const phase: Phase =
+    storedPhase === 'loading' && !isQuizLoading && !isQuestionsLoading
+      ? 'playing'
+      : storedPhase;
 
   useEffect(() => {
     return () => {
