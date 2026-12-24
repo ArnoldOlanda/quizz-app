@@ -46,9 +46,6 @@ jest.mock('expo-router', () => ({
     push: (...args: unknown[]) => mockRouterPush(...args),
     replace: (...args: unknown[]) => mockRouterReplace(...args),
   },
-}));
-
-jest.mock('@react-navigation/native', () => ({
   useIsFocused: () => true,
 }));
 
