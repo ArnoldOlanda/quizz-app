@@ -252,6 +252,40 @@ describe('PlayScreen', () => {
     expect(Number.isInteger(payload.timeElapsed)).toBe(true);
   });
 
+  it('sends the whole seconds elapsed since the question started', async () => {
+    const now = jest.spyOn(Date, 'now');
+    now.mockReturnValue(1_000_000);
+    renderPlay();
+
+    act(() => {
+      mockSocketHandlers['question-started']({
+        questionNumber: 1,
+        totalQuestions: 10,
+        question: {
+          id: 'question-1',
+          text: QUESTION.question,
+          options: [
+            QUESTION.optionA,
+            QUESTION.optionB,
+            QUESTION.optionC,
+            QUESTION.optionD,
+          ],
+          timeLimit: 20,
+        },
+      });
+    });
+
+    now.mockReturnValue(1_000_000 + 7_900);
+
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: /Opción B: Lyon/ }));
+      await Promise.resolve();
+    });
+    now.mockRestore();
+
+    expect(mockEmit.mock.calls[0][1].timeElapsed).toBe(7);
+  });
+
   it('does not emit a second answer once the answer was submitted', async () => {
     renderPlay();
 

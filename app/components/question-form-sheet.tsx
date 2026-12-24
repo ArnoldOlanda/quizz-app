@@ -66,7 +66,17 @@ export function QuestionFormSheet({
 
   // Each opening is a fresh form: the sheet remounts the form so an edited
   // question arrives prefilled and an added one arrives empty.
+  // The key advances while rendering, when `visible` turns true, instead of
+  // in an effect after the sheet opened.
   const [sessionKey, setSessionKey] = useState(0);
+  const [wasVisible, setWasVisible] = useState(visible);
+
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
+    if (visible) {
+      setSessionKey((key) => key + 1);
+    }
+  }
 
   const isEdit = !!initialData;
 
@@ -74,7 +84,6 @@ export function QuestionFormSheet({
     if (visible) {
       closeRequestedRef.current = false;
       sheetRef.current?.present();
-      setSessionKey((key) => key + 1);
       return;
     }
 

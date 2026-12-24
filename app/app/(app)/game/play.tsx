@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -31,6 +31,11 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { RondaRail } from '@/components/ui/ronda-rail';
 import { Surface } from '@/components/ui/surface';
 
+/** Seconds elapsed since `startMs`; read in the answer handler, never while rendering. */
+function secondsSince(startMs: number): number {
+  return (Date.now() - startMs) / 1000;
+}
+
 /*
  * The live round of the "Mesa de ronda" direction.
  *
@@ -56,7 +61,8 @@ export default function PlayScreen() {
   const insets = useSafeAreaInsets();
   const { on, emit } = useSocket();
   const isFocused = useIsFocused();
-  const [questionStartTime, setQuestionStartTime] = useState<number>(0);
+  // Only read when answering, never rendered: a ref keeps render pure.
+  const questionStartTime = useRef<number>(0);
 
   useEffect(() => {
     if (!isFocused) {
@@ -79,7 +85,7 @@ export default function PlayScreen() {
         answer: '',
       };
       useGameStore.getState().startQuestion(question, data.questionNumber - 1, data.question.timeLimit);
-      setQuestionStartTime(Date.now());
+      questionStartTime.current = Date.now();
     });
 
     const unsubTimerUpdate = on('timer-update', (data: { timeRemaining: number }) => {
@@ -115,7 +121,7 @@ export default function PlayScreen() {
       return;
     }
 
-    const timeElapsed = (Date.now() - questionStartTime) / 1000;
+    const timeElapsed = secondsSince(questionStartTime.current);
 
     useGameStore.getState().submitAnswer(option);
 
