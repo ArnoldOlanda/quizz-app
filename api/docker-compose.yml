@@ -33,8 +33,10 @@ services:
 
   app:
     build:
-      context: .
-      dockerfile: Dockerfile
+      # The context is the repository root: the api installs from the
+      # workspace lockfile there.
+      context: ..
+      dockerfile: api/Dockerfile
     container_name: nest-app
     ports:
       - "${PORT:-3000}:3000"

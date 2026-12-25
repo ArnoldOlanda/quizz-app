@@ -12,9 +12,10 @@ do
 done
 echo "✅ PostgreSQL is ready!"
 
-# Run migrations
+# Run migrations. A failed migration must stop the container: starting the API
+# on an outdated schema would hide the problem until a request hits it.
 echo "🔄 Running database migrations..."
-pnpm migration:run || echo "⚠️  Migrations failed or already applied"
+pnpm migration:run
 
 # Start the application
 echo "🎯 Starting NestJS application..."

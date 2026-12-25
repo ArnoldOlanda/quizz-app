@@ -1,0 +1,23 @@
+# Build context for api/Dockerfile is the repository root.
+**/node_modules
+**/dist
+**/coverage
+**/*.log
+.git
+.gitignore
+.vscode
+.idea
+**/.DS_Store
+
+# Never bake secrets into an image
+**/.env
+**/.env.*
+
+# Not needed to build the api image
+app
+odd
+logs
+.atl
+api/test
+api/README*.md
+api/docker-compose*.yml
