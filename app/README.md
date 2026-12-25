@@ -1,62 +1,71 @@
-# Welcome to your Expo app 👋
+# Quiz App: app móvil
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+App de trivia multijugador en tiempo real hecha con [Expo](https://expo.dev) y React Native (Android, iOS y web). Para levantar todo el proyecto (API, base de datos y app), empezá por el [README de la raíz](../README.md).
 
-## Get started
+## Stack
 
-1. Install dependencies
+| Área | Tecnología |
+|------|------------|
+| Framework | Expo SDK 58, React Native 0.88, React 19 |
+| Navegación | Expo Router (rutas en `app/`) |
+| Estado | Zustand (cliente) y TanStack Query (datos del servidor) |
+| Tiempo real | Socket.IO |
+| Formularios | React Hook Form y Zod |
+| Animaciones | Reanimated y Gesture Handler |
+| Tests | Jest (`jest-expo`) y Testing Library |
 
-   ```bash
-   npm install
-   ```
+## Comandos
 
-2. Start the app
+Se ejecutan desde `app/`, o desde la raíz con el prefijo `app:` (por ejemplo `pnpm app:start`).
 
-   ```bash
-   npx expo start
-   ```
+| Comando | Qué hace |
+|---------|----------|
+| `pnpm start` | Inicia Metro |
+| `pnpm android` / `pnpm ios` | Compila y corre en un emulador o dispositivo |
+| `pnpm web` | Corre la versión web |
+| `pnpm test` | Tests (`test:watch` y `test:coverage` también existen) |
+| `pnpm lint` | Lint |
+| `pnpm build:dev` | APK de desarrollo con EAS (dev client) |
+| `pnpm build:preview` | APK de release con EAS, apuntando al servidor desplegado |
 
-In the output, you'll find options to open the app in a
+## URL del backend
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Backend URL
-
-By default the app talks to the local development server (`lib/config.ts`). To use a
-deployed server, set `EXPO_PUBLIC_API_URL` to its base URL, without `/api/v1`:
+Por defecto la app apunta a un servidor de desarrollo local fijo (`lib/config.ts`). Para usar otro, definí `EXPO_PUBLIC_API_URL` con la URL base, sin `/api/v1`:
 
 ```bash
 EXPO_PUBLIC_API_URL=https://api-production-xxxx.up.railway.app npx expo start -c
 ```
 
-Expo inlines the value at build time, so restart Metro (`-c` clears its cache) after
-changing it. For EAS builds, define it in the build profile `env` of `eas.json`.
+Expo fija el valor al empaquetar, así que reiniciá Metro con `-c` (borra la caché) cada vez que lo cambies. Los builds de EAS la reciben desde el perfil `env` de [`eas.json`](eas.json).
 
-## Get a fresh project
+## Builds con EAS
 
-When you're ready, run:
+[`eas.json`](eas.json) define dos perfiles:
 
-```bash
-npm run reset-project
+| Perfil | Resultado | Cuándo usarlo |
+|--------|-----------|---------------|
+| `development` | APK con dev client que se conecta a tu Metro | Desarrollar con módulos nativos |
+| `preview` | APK de release con el JavaScript embebido y `EXPO_PUBLIC_API_URL` apuntando al servidor desplegado | Probar la app sin Metro, o compartirla |
+
+En el primer build, EAS pregunta si genera la keystore de Android, por eso conviene lanzarlo desde una terminal interactiva.
+
+## Estructura
+
+```text
+app/
+├── app/          # Rutas de Expo Router: (auth) y (app) con tabs, quiz, room y game
+├── components/   # Componentes de UI (ui/ contiene los primitivos)
+├── stores/       # Estado de Zustand
+├── services/     # Llamadas a la API
+├── hooks/        # Hooks de datos, sockets y autenticación
+├── schemas/      # Validaciones con Zod
+├── lib/          # Cliente HTTP, socket, configuración y utilidades
+├── constants/    # Constantes y sistema de diseño
+└── theme/        # Tema de navegación
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Documentación
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- [Producto](PRODUCT.md): usuarios, propósito y restricciones.
+- [Diseño](DESIGN.md): sistema visual "Mesa de ronda".
+- [Licencia MIT](../LICENSE).

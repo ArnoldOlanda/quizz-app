@@ -195,10 +195,10 @@ pnpm install
 
 3. **Configure environment variables**
 ```bash
-cp .env.example .env
+cp .env.example .env.dev
 ```
 
-Edit the `.env` file with your configurations (see [Environment Variables](#-environment-variables) section)
+Edit the `.env.dev` file with your configurations (see [Environment Variables](#-environment-variables) section). The API loads `.env.<NODE_ENV>` and falls back to `.env.dev` when `NODE_ENV` is not set.
 
 4. **Start services with Docker (optional)**
 ```bash
@@ -215,11 +215,11 @@ pnpm run migration:run
 pnpm run start:dev
 ```
 
-The server will be available at `http://localhost:3000` (or the port configured in `.env`)
+The server will be available at `http://localhost:3000` (or the port configured in `.env.dev`)
 
 ## 🔐 Environment Variables
 
-Create a `.env` file in the project root with the following variables:
+Create the `.env.dev` file in the `api/` folder with the following variables:
 
 ```bash
 # Server
@@ -664,7 +664,7 @@ pnpm run migration:run
 
 ## 📄 License
 
-This project is private and has no public license.
+This project is distributed under the [MIT](../LICENSE) license.
 
 ## 👥 Author
 
