@@ -25,6 +25,18 @@ In the output, you'll find options to open the app in a
 
 You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
+## Backend URL
+
+By default the app talks to the local development server (`lib/config.ts`). To use a
+deployed server, set `EXPO_PUBLIC_API_URL` to its base URL, without `/api/v1`:
+
+```bash
+EXPO_PUBLIC_API_URL=https://api-production-xxxx.up.railway.app npx expo start -c
+```
+
+Expo inlines the value at build time, so restart Metro (`-c` clears its cache) after
+changing it. For EAS builds, define it in the build profile `env` of `eas.json`.
+
 ## Get a fresh project
 
 When you're ready, run:
