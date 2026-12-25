@@ -71,7 +71,7 @@ export class AuthService {
       // Set refresh token cookie http-only
       res.cookie('refresh_token', refreshToken, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'prod',
+        secure: process.env.NODE_ENV === 'production',
         sameSite: 'none',
         maxAge: 1000 * 60 * 60 * 24 * 7,
       });
