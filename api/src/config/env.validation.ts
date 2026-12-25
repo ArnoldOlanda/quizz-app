@@ -82,6 +82,11 @@ class EnvironmentVariables {
   @IsOptional()
   REDIS_PORT!: number;
 
+  // Required by managed Redis (e.g. Railway); the local compose Redis has none.
+  @IsString()
+  @IsOptional()
+  REDIS_PASSWORD?: string;
+
   // AI
   @IsString()
   @IsIn(['deepseek', 'minimax'])
