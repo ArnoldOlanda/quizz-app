@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "app",
+    "name": "Quiz App",
     "slug": "app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -18,7 +18,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.arnoldolanda.app"
+      "package": "com.arnoldolanda.quizzapp"
     },
     "web": {
       "output": "static",
@@ -44,6 +44,17 @@
     ],
     "experiments": {
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "679b76d4-3303-4498-9e81-1191af4c0019"
+      }
+    },
+    "owner": "arnoldolanda"
   }
 }

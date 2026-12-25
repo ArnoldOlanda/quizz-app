@@ -11,7 +11,9 @@
     "lint": "expo lint",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "build:dev": "eas build --platform android --profile development",
+    "build:preview": "eas build --platform android --profile preview"
   },
   "dependencies": {
     "@expo-google-fonts/space-grotesk": "0.4.1",
@@ -26,6 +28,7 @@
     "expo": "~58.1.5",
     "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
+    "expo-dev-client": "~58.0.23",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
     "expo-image": "~58.0.19",

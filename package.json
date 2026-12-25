@@ -11,6 +11,8 @@
     "app:start": "pnpm --filter app start",
     "app:android": "pnpm --filter app android",
     "app:ios": "pnpm --filter app ios",
+    "app:build:dev": "pnpm --filter app build:dev",
+    "app:build:preview": "pnpm --filter app build:preview",
     "app:lint": "pnpm --filter app lint",
     "app:test": "pnpm --filter app test",
     "app:test:watch": "pnpm --filter app test:watch",
