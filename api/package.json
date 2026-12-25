@@ -4,7 +4,7 @@
   "description": "Base REST API con NestJS, autenticación JWT, colas con BullMQ, envíos de email y más.",
   "author": "Artidev",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
