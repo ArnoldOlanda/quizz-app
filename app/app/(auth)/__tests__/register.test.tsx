@@ -68,6 +68,14 @@ jest.mock('@/hooks/use-auth', () => ({
   }),
 }));
 
+jest.mock('@/hooks/use-google-login', () => ({
+  useGoogleLogin: () => ({ mutate: jest.fn(), isPending: false, error: null }),
+}));
+
+jest.mock('@/lib/google-signin', () => ({
+  isGoogleSignInConfigured: () => true,
+}));
+
 /**
  * The vector icon font loads asynchronously and schedules a React state
  * update after the test ends. The icons are decorative here.

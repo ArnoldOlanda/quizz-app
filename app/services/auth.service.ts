@@ -16,6 +16,11 @@ export const authService = {
     return response.data.data;
   },
 
+  async googleLogin(idToken: string): Promise<LoginResponseData> {
+    const response = await api.post<ApiResponse<LoginResponseData>>('/auth/google', { idToken });
+    return response.data.data;
+  },
+
   async register(data: RegisterRequest): Promise<User> {
     const response = await api.post<ApiResponse<{ user: User }>>('/auth/register', data);
     return response.data.data.user;

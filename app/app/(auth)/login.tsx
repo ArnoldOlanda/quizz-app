@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { loginSchema, type LoginFormData } from '@/schemas/auth';
 import { useLogin } from '@/hooks/use-auth';
 import { getErrorMessage } from '@/lib';
+import { GoogleSignInButton } from '@/components/auth/google-sign-in-button';
 import { AppButton } from '@/components/ui/app-button';
 import { PasswordField } from '@/components/ui/password-field';
 import { ScreenHeader } from '@/components/ui/screen-header';
@@ -129,6 +130,8 @@ export default function LoginScreen() {
             loading={loginMutation.isPending}
             onPress={handleSubmit(onSubmit)}
           />
+
+          <GoogleSignInButton />
 
           <View style={styles.footer}>
             <Text style={styles.footerText}>¿No tienes cuenta? </Text>
