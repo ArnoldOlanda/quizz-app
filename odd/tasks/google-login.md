@@ -18,8 +18,8 @@ Replace the unused web-redirect Google flow with a native flow: the app gets a G
 
 ## Tasks
 
-- T1 (S1-S8, S11): API endpoint, verifier, service logic, removals. Route: inline, test-first. Risk: item 2 (auth). Commit: pending
-- T2 (S9, S11): app service, hook, screens, plugin. Route: inline, test-first. Commit: pending
+- T1 (S1-S8, S11): API endpoint, verifier, service logic, removals. Route: inline, test-first. Risk: item 2 (auth). Commit: 81ff8fd
+- T2 (S9, S11): app service, hook, screens, plugin. Route: inline, test-first. Commit: 3f495d4
 - T3 (S10): docs. Route: inline. Commit: pending
 
 ## Log
@@ -27,3 +27,4 @@ Replace the unused web-redirect Google flow with a native flow: the app gets a G
 - L1 (user, verbatim): "ya la probe esta funcional, solo que el registro nos queda apagadio porque no tenemos smtp, pero ahora configuremos el login con google ya que por ese camino el usuario quedaria activado automaticamente o como se definio?"
 - L2 (user, verbatim): "dale" — approving the proposed plan: auto-activate on Google sign-in when Google marks the email verified; native ID-token flow (`@react-native-google-signin/google-signin` + `POST /auth/google` verified with `google-auth-library`); remove the Passport redirect flow; user supplies Google Cloud setup (Web client + Android client with EAS SHA-1).
 - L3 (finding): the old `socialProviderSignIn` never saved new users, never set `isActive`, and linked by email without checking Google's `email_verified`. S5 closes the squatting case (attacker pre-registers the victim's email with their own password, victim later signs in with Google).
+- L4 (slice boundary): T1 (81ff8fd, auth risk, own commit) and T2 (3f495d4) are separate review slices; T1 is the native review candidate. The ~1000 changed lines on the branch are mostly the removed Passport flow, new tests and the app screens.

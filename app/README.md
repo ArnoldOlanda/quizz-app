@@ -30,6 +30,8 @@ Se ejecutan desde `app/`, o desde la raíz con el prefijo `app:` (por ejemplo `p
 
 ## URL del backend
 
+El login con Google necesita `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (el client ID de tipo Web, el mismo que `GOOGLE_CLIENT_ID` del API) y un build nativo: no funciona en Expo Go. Los pasos están en el [README de la raíz](../README.md#login-con-google).
+
 Por defecto la app apunta a un servidor de desarrollo local fijo (`lib/config.ts`). Para usar otro, definí `EXPO_PUBLIC_API_URL` con la URL base, sin `/api/v1`:
 
 ```bash
