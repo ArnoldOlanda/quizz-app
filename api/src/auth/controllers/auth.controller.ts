@@ -6,10 +6,8 @@ import {
   Patch,
   Post,
   Query,
-  Req,
   Request,
   Res,
-  UseGuards,
 } from '@nestjs/common';
 import { AuthService } from '../services/auth.service';
 import { LoginDto } from '../dto/login.dto';
@@ -20,20 +18,11 @@ import { ForgotPasswordDto } from '../dto/forgotPassword.dto';
 import { ResetPasswordDto } from '../dto/resetPassword.dto';
 import { Throttle } from '@nestjs/throttler';
 import { RegisterDto } from '../dto/register.dto';
-import { AuthGuard } from '@nestjs/passport';
-import { ConfigService } from '@nestjs/config';
+import { GoogleLoginDto } from '../dto/googleLogin.dto';
 
 @Controller('auth')
 export class AuthController {
-  private readonly frontendUrl: string;
-
-  constructor(
-    private readonly configService: ConfigService,
-    private readonly authService: AuthService,
-  ) {
-    this.frontendUrl =
-      this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
-  }
+  constructor(private readonly authService: AuthService) {}
 
   @Throttle({ default: { limit: 3, ttl: 60000 } }) // Limit to 3 requests per minute for login
   @Post('login')
@@ -57,42 +46,13 @@ export class AuthController {
     return this.authService.register(body);
   }
 
-  @Get('google')
-  @UseGuards(AuthGuard('google'))
-  @ApiResponse({
-    status: 302,
-    description: 'Redirige al proveedor de autenticación de Google.',
-  })
-  async googleAuth() {
-    // Inicia el flujo de autenticación
-  }
-
-  @Get('google/callback')
-  @UseGuards(AuthGuard('google'))
-  @ApiResponse({
-    status: 302,
-    description: 'Redirige de vuelta a la aplicación cliente con el token JWT.',
-  })
-  async googleAuthRedirect(@Req() req, @Res() res) {
-    const data = await this.authService.socialProviderSignIn(req.user, res);
-
-    if (data instanceof Error) {
-      return res.redirect(`${this.frontendUrl}/#/home?error=${data.message}`);
-    }
-
-    const { token, user } = data;
-    const queryParams = new URLSearchParams();
-
-    queryParams.append('token', token);
-    queryParams.append('email', user.email);
-    queryParams.append('id', `${user.id}`);
-    queryParams.append('name', user.name);
-    queryParams.append('avatar', user.avatar || '');
-
-    if (user.isSocialLogin)
-      queryParams.append('social_provider', user.socialProvider);
-
-    return res.redirect(`${this.frontendUrl}/#/home?${queryParams.toString()}`);
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @Post('google')
+  @ApiResponse({ status: 200, description: 'Login con Google exitoso.' })
+  @ApiResponse({ status: 401, description: 'Token de Google inválido.' })
+  @ApiResponse({ status: 503, description: 'Login con Google no configurado.' })
+  async googleLogin(@Body() body: GoogleLoginDto, @Res() res) {
+    return this.authService.googleSignIn(body.idToken, res);
   }
 
   @Patch('activate')

@@ -11,7 +11,7 @@ import { RoleController } from './controllers/role.controller';
 import { PermissionController } from './controllers/permission.controller';
 import { JwtModule } from '@nestjs/jwt';
 import { JwtStrategy } from './strategies/jwt.strategy';
-import { GoogleStrategy } from './strategies/google.strategy';
+import { GoogleIdTokenService } from './services/google-id-token.service';
 import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { PasswordResetToken } from './entities/passwordResetToken.entity';
@@ -46,7 +46,7 @@ import { PasswordResetTokenService } from './services/passwordResetToken.service
   providers: [
     AuthService,
     JwtStrategy,
-    GoogleStrategy,
+    GoogleIdTokenService,
     RoleService,
     PermissionService,
     EmailVerificationService,

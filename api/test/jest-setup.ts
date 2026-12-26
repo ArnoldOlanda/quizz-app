@@ -22,15 +22,3 @@ jest.mock('@nestjs-modules/mailer/adapters/handlebars.adapter', () => ({
   })),
 }));
 
-// Mock passport-google-oauth20 to avoid OAuth2Strategy initialization issues
-jest.mock('passport-google-oauth20', () => {
-  const mockStrategy = jest.fn().mockImplementation(function(options, verify) {
-    this.name = 'google';
-    this.authenticate = jest.fn();
-  });
-  
-  return {
-    Strategy: mockStrategy,
-  };
-});
-
