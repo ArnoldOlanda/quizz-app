@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { User } from '@/types';
 import { tokenStorage, connectSocket, disconnectSocket } from '@/lib';
+import { signOutFromGoogle } from '@/lib/google-signin';
 
 interface AuthState {
   user: User | null;
@@ -32,6 +33,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   logout: async () => {
     await tokenStorage.removeAccessToken();
     disconnectSocket();
+    await signOutFromGoogle();
     set({ user: null, token: null, isAuthenticated: false });
   },
 
