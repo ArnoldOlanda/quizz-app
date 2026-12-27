@@ -19,6 +19,7 @@ import { QuestionModule } from './question/question.module';
 import { GameModule } from './game/game.module';
 import { AnswerModule } from './answer/answer.module';
 import { AiModule } from './ai/ai.module';
+import { ShareModule } from './share/share.module';
 
 @Module({
   imports: [
@@ -70,6 +71,7 @@ import { AiModule } from './ai/ai.module';
     GameModule,
     AnswerModule,
     AiModule,
+    ShareModule,
   ],
   controllers: [],
 providers: [

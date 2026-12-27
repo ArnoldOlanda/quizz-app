@@ -243,6 +243,10 @@ FRONTEND_URL=http://localhost:3000
 APP_LINK_BASE=com.arnoldolanda.quizzapp://
 # opcional; orígenes permitidos en producción, separados por coma
 CORS_ORIGINS=https://app.example.com
+# opcional; huella(s) SHA-256 del certificado con que se firma el APK, separadas por coma.
+# Se publican en /.well-known/assetlinks.json para que Android abra el link /join/<codigo> en la app.
+# Sin ella ese archivo responde 404 y el link se abre en el navegador.
+ANDROID_APP_SHA256_FINGERPRINTS=AA:BB:CC:...
 
 # Configuración de Email (ejemplo con Mailtrap)
 MAIL_HOST=sandbox.smtp.mailtrap.io

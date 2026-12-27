@@ -107,3 +107,40 @@ describe('validate (environment)', () => {
     );
   });
 });
+
+describe('validate (ANDROID_APP_SHA256_FINGERPRINTS)', () => {
+  const FP = Array.from({ length: 32 }, () => 'AB').join(':');
+
+  it('is optional', () => {
+    expect(() => validate(baseEnv())).not.toThrow();
+  });
+
+  it('accepts one or several colon-separated SHA-256 fingerprints', () => {
+    expect(() =>
+      validate(baseEnv({ ANDROID_APP_SHA256_FINGERPRINTS: FP })),
+    ).not.toThrow();
+    expect(() =>
+      validate(
+        baseEnv({ ANDROID_APP_SHA256_FINGERPRINTS: `${FP}, ${FP.toLowerCase()}` }),
+      ),
+    ).not.toThrow();
+  });
+
+  it.each([
+    'AB:CD',
+    'not-a-fingerprint',
+    FP.slice(0, -3),
+    '',
+    FP + ',',
+    FP + String.fromCharCode(10),
+    FP.split(':').join('-'),
+    'AB'.repeat(32),
+  ])(
+    'rejects the malformed value %p',
+    (value) => {
+      expect(() =>
+        validate(baseEnv({ ANDROID_APP_SHA256_FINGERPRINTS: value })),
+      ).toThrow('ANDROID_APP_SHA256_FINGERPRINTS');
+    },
+  );
+});
