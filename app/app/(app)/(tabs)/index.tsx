@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useMutation } from '@tanstack/react-query';
 
 import { useAuthStore } from '@/stores/auth.store';
 import { useRoomStore } from '@/stores/room.store';
+import { usePendingJoinStore } from '@/stores/pending-join.store';
 import { useSocket } from '@/hooks/use-socket';
 import { useQuizzes } from '@/hooks/use-quiz';
 import { roomService } from '@/services/room.service';
@@ -42,6 +43,25 @@ export default function HomeScreen() {
     null
   );
   const [joinError, setJoinError] = useState<string | null>(null);
+
+  // A join link hands its code over through the store, also while this screen
+  // is already open. It only fills the field: joining stays the player's tap.
+  const pendingCode = usePendingJoinStore((s) => s.code);
+  const clearPendingCode = usePendingJoinStore((s) => s.clear);
+  const [appliedCode, setAppliedCode] = useState<string | null>(null);
+  if (pendingCode !== appliedCode) {
+    // Adjusting state while rendering: only this screen's own state changes.
+    setAppliedCode(pendingCode);
+    if (pendingCode) {
+      setCode(pendingCode.slice(0, CODE_LENGTH));
+      setJoinError(null);
+    }
+  }
+  useEffect(() => {
+    if (pendingCode) {
+      clearPendingCode();
+    }
+  }, [pendingCode, clearPendingCode]);
 
   const joinMutation = useMutation({
     mutationFn: async () => {

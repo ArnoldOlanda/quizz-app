@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 import type { ReactTestInstance } from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -10,6 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import HomeScreen from '../index';
 import { useAuthStore } from '@/stores/auth.store';
 import { useRoomStore } from '@/stores/room.store';
+import { usePendingJoinStore } from '@/stores/pending-join.store';
 
 const mockFindByCode = jest.fn();
 const mockCreateRoom = jest.fn();
@@ -270,6 +271,36 @@ describe('HomeScreen', () => {
     expect(mockEmit).toHaveBeenCalledWith('join-room', {
       roomId: 'room-1',
     });
+  });
+
+  it('prefills the code that came in through a join link and consumes it', () => {
+    usePendingJoinStore.setState({ code: 'ZXCV5678' });
+
+    renderHome();
+
+    expect(codeInput().props.value).toBe('ZXCV5678');
+    expect(usePendingJoinStore.getState().code).toBeNull();
+  });
+
+  it('never joins by itself from a pending code', async () => {
+    usePendingJoinStore.setState({ code: 'QWER7890' });
+
+    renderHome();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+
+    expect(codeInput().props.value).toBe('QWER7890');
+    expect(mockFindByCode).not.toHaveBeenCalled();
+    expect(mockEmit).not.toHaveBeenCalled();
+  });
+
+  it('prefills a join link that arrives while the screen is already open', () => {
+    renderHome();
+
+    act(() => {
+      usePendingJoinStore.getState().setCode('ZXCV5678');
+    });
+
+    expect(codeInput().props.value).toBe('ZXCV5678');
   });
 
   it('keeps the alert behavior when the room service fails', async () => {
