@@ -33,6 +33,20 @@ describe('authService', () => {
     });
   });
 
+  describe('googleLogin', () => {
+    it('POSTs the id token to /auth/google and returns response.data.data', async () => {
+      const returned = { user: { id: 'u1' }, token: 'tk' };
+      mockedApi.post.mockResolvedValueOnce(ok(returned) as never);
+
+      const result = await authService.googleLogin('google-id-token');
+
+      expect(mockedApi.post).toHaveBeenCalledWith('/auth/google', {
+        idToken: 'google-id-token',
+      });
+      expect(result).toEqual(returned);
+    });
+  });
+
   describe('register', () => {
     it('POSTs to /auth/register and returns the unwrapped user', async () => {
       const payload = { email: 'a@b.com', password: 'pwd', name: 'A' };

@@ -10,6 +10,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { buildAppLink } from '../app-link';
+import { SocialProvider } from '../enums/socialProvider.enum';
 import { InjectRepository } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -21,10 +22,11 @@ import { Queue } from 'bullmq';
 import { LoginDto } from '../dto/login.dto';
 import { RegisterDto } from '../dto/register.dto';
 import { encryptText, verifyEncryptedText } from 'src/utils';
-import { JwtPayload, SocialProviderUser } from '../interfaces';
+import { JwtPayload } from '../interfaces';
 import { User } from 'src/users/entities/user.entity';
 import { EmailVerificationService } from './emailVerification.service';
 import { PasswordResetTokenService } from './passwordResetToken.service';
+import { GoogleIdTokenService } from './google-id-token.service';
 
 @Injectable()
 export class AuthService {
@@ -39,6 +41,7 @@ export class AuthService {
     private readonly passwordResetTokenService: PasswordResetTokenService,
     private jwtService: JwtService,
     private configService: ConfigService,
+    private readonly googleIdTokenService: GoogleIdTokenService,
   ) {}
 
   async login(res: Response, data: LoginDto) {
@@ -134,59 +137,70 @@ export class AuthService {
     }
   }
 
-  async socialProviderSignIn(user: SocialProviderUser, res: Response) {
+  async googleSignIn(idToken: string, res: Response) {
+    const profile = await this.googleIdTokenService.verify(idToken);
+
+    if (!profile.emailVerified) {
+      throw new UnauthorizedException('Google account email is not verified');
+    }
+
     try {
-      const userExist = await this.userRepository.findOneBy({email:user.email});
-      if (!userExist) {
-        const newUser = this.userRepository.create({
-          name: user.firstName + ' ' + user.lastName,
-          email: user.email,
-          avatar: user.picture,
+      let user = await this.userRepository.findOneBy({ email: profile.email });
+
+      if (!user) {
+        user = this.userRepository.create({
+          name: profile.name || profile.email.split('@')[0],
+          email: profile.email,
+          avatar: profile.picture ?? null,
           password: '',
+          isActive: true,
           isSocialLogin: true,
-          socialProvider: user.social_provider
+          socialProvider: SocialProvider.GOOGLE,
         });
-
-        if (!(newUser instanceof User)) {
-          throw new InternalServerErrorException('Error creating user');
+      } else {
+        if (!user.isActive) {
+          // The sign-up never proved the email: whoever typed it also chose
+          // the password. Google just proved the email, so drop that password.
+          user.isActive = true;
+          user.password = '';
+          user.isSocialLogin = true;
         }
-
-        const payload = { name: newUser.name, email: newUser.email };
-        const token = await this.jwtService.signAsync(payload);
-
-        return {
-          token,
-          user: newUser,
-          login: 'OK',
-        };
+        user.socialProvider = SocialProvider.GOOGLE;
+        if (!user.avatar && profile.picture) {
+          user.avatar = profile.picture;
+        }
       }
 
-      //Update social provider
-      userExist.socialProvider = user.social_provider;
-      await this.userRepository.update(userExist.id, userExist);
+      const saved = await this.userRepository.save(user);
 
-      const payload: JwtPayload = { 
-        id: userExist.id, 
-        name: userExist.name, 
-        email: userExist.email 
+      const payload: JwtPayload = {
+        id: saved.id,
+        name: saved.name,
+        email: saved.email,
       };
-      const token = await this.jwtService.signAsync(payload);
+      const token = this.generateToken(payload);
       const refreshToken = await this.generateRefreshToken(payload);
 
       res.cookie('refresh_token', refreshToken, {
         httpOnly: true,
-        secure: this.configService.get<string>('NODE_ENV') === 'production',
-        sameSite: this.configService.get<string>('NODE_ENV') === 'production' ? 'none' : 'lax',
-        maxAge: 1000 * 60 * 60 * 24 * 7, // 7 días
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'none',
+        maxAge: 1000 * 60 * 60 * 24 * 7,
       });
 
-      return {
-        token,
-        user: userExist,
-        status: 'success',
-      };
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { password, ...safeUser } = saved;
+
+      return res.status(HttpStatus.OK).json({
+        success: true,
+        data: { user: safeUser, token },
+      });
     } catch (error) {
-      throw error;
+      this.logger.error('Error during Google sign in', error);
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new InternalServerErrorException('Error during Google sign in');
     }
   }
 

@@ -15,8 +15,7 @@ import { ConfigService } from "@nestjs/config";
 import { MailerService } from "@nestjs-modules/mailer";
 import { EmailVerificationService } from "src/auth/services/emailVerification.service";
 import { getQueueToken } from "@nestjs/bullmq";
-import { SocialProviderUser } from "src/auth/interfaces";
-import { SocialProvider } from "src/auth/enums/socialProvider.enum";
+import { GoogleIdTokenService } from "src/auth/services/google-id-token.service";
 
 describe('Auth service unit test', () => {
     let service: AuthService;
@@ -86,6 +85,10 @@ describe('Auth service unit test', () => {
                 {
                     provide: MailerService,
                     useValue: mockMailerService,
+                },
+                {
+                    provide: GoogleIdTokenService,
+                    useValue: { verify: jest.fn() },
                 },
             ],
         }).compile();
@@ -179,18 +182,5 @@ describe('Auth service unit test', () => {
         expect(newUser).toBeDefined();
         expect(newUser?.name).toBe(registerDto.name);
         expect(newUser?.email).toBe(registerDto.email);
-    });
-
-    it('Deberia registrar un nuevo usuario via social signIn', async () => {
-        const socialDto:SocialProviderUser = {
-            email: 'social@gmail.com',
-            firstName: 'Social',
-            lastName: 'User',
-            social_provider: SocialProvider.GOOGLE,
-        };
-
-        const result = await service.socialProviderSignIn(socialDto, mockResponse as Response);
-
-        expect(result).toBeDefined();
     });
 })

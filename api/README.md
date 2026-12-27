@@ -45,7 +45,7 @@ API REST completa con WebSockets para juegos de trivia multijugador en tiempo re
 ### 🔐 Autenticación y Seguridad
 - ✅ **Autenticación JWT** con access tokens y refresh tokens
 - ✅ **Refresh tokens** almacenados en cookies httpOnly
-- ✅ **Google OAuth 2.0** para login social
+- ✅ **Login con Google** (ID token) para login social
 - ✅ **Rate limiting** con Throttler (protección contra ataques de fuerza bruta)
 - ✅ **Validación de datos** con class-validator y class-transformer
 - ✅ **CORS** configurado para desarrollo y producción
@@ -81,7 +81,7 @@ API REST completa con WebSockets para juegos de trivia multijugador en tiempo re
 
 ### Autenticación y Seguridad
 - **Passport JWT** - Estrategia de autenticación
-- **Passport Google OAuth 2.0** - Login social
+- **google-auth-library** - Verificación del ID token de Google
 - **bcrypt** - Hashing de contraseñas
 - **@nestjs/throttler** - Rate limiting
 
@@ -258,10 +258,8 @@ THROTTLE_LIMIT=10         # Número de requests permitidos
 REDIS_HOST=localhost
 REDIS_PORT=6379
 
-# Google OAuth (opcional)
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
-GOOGLE_CALLBACK_URL=http://localhost:3000/api/v1/auth/google/callback
+# Login con Google (opcional): client ID de tipo Web
+GOOGLE_CLIENT_ID=your_google_web_client_id
 
 # AI - generación de preguntas
 # Proveedor activo: deepseek | minimax
@@ -339,8 +337,7 @@ La API está disponible en `http://localhost:3000/api/v1`
 | POST | `/auth/register` | Registrar nuevo usuario | No |
 | POST | `/auth/login` | Iniciar sesión | No |
 | POST | `/auth/refresh-token` | Renovar access token | No |
-| GET | `/auth/google` | Iniciar login con Google | No |
-| GET | `/auth/google/callback` | Callback de Google OAuth | No |
+| POST | `/auth/google` | Login con un ID token de Google (`{ idToken }`) | No |
 | PATCH | `/auth/activate?token=xxx` | Activar cuenta por email | No |
 | GET | `/auth/resend-email-verification?email=xxx` | Reenviar email de verificación | No |
 | POST | `/auth/forgot-password` | Solicitar reseteo de contraseña | No |

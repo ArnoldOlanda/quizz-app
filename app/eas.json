@@ -17,7 +17,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api-production-c0685b2d.up.railway.app"
+        "EXPO_PUBLIC_API_URL": "https://api-production-c0685b2d.up.railway.app",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "160146434678-74a2r0uuoe0253mdrnfo8mogekd64p23.apps.googleusercontent.com"
       }
     }
   }

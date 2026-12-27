@@ -146,18 +146,11 @@ class EnvironmentVariables {
   @IsOptional()
   CLOUDINARY_API_SECRET?: string;
 
-  // Google OAuth (Optional)
+  // Google Sign-In (Optional): the Web client ID, used as the ID token audience
   @IsString()
   @IsOptional()
-  GOOGLE_CLIENT_ID!: string;
+  GOOGLE_CLIENT_ID?: string;
 
-  @IsString()
-  @IsOptional()
-  GOOGLE_CLIENT_SECRET!: string;
-
-  @IsUrl({ require_tld: false })
-  @IsOptional()
-  GOOGLE_CALLBACK_URL!: string;
 }
 
 export function validate(config: Record<string, unknown>) {

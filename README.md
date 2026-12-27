@@ -56,11 +56,22 @@ La API lee `api/.env.dev` (o `.env.<NODE_ENV>`). Si falta una variable obligator
 | Enlaces | `FRONTEND_URL`, `APP_LINK_BASE` (por ejemplo `com.arnoldolanda.quizzapp://`) |
 | Correo | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS` |
 | Límite de peticiones | `THROTTLE_TTL`, `THROTTLE_LIMIT` |
-| Google (login social) | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL` |
+| Google (login social, opcional) | `GOOGLE_CLIENT_ID` (el client ID de tipo **Web**) |
 | IA (opcional) | `AI_PROVIDER` (`deepseek` o `minimax`), `DEEPSEEK_API_KEY`, `MINIMAX_API_KEY` |
 | Imágenes (opcional) | `CLOUDINARY_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` |
 
 El puerto de PostgreSQL que publica `docker compose` es `5434` por defecto: alineá `DB_PORT` con ese valor.
+
+### Login con Google
+
+El usuario que entra con Google queda activo al instante (Google ya verificó su correo), así que este camino no necesita SMTP. El app obtiene un ID token con `@react-native-google-signin/google-signin` y el API lo valida en `POST /auth/google`.
+
+1. En Google Cloud, creá la pantalla de consentimiento de OAuth y dos client IDs: uno de tipo **Web** y uno de tipo **Android** (paquete `com.arnoldolanda.quizzapp` y el SHA-1 de la firma que usa EAS: `eas credentials`).
+2. En el API definí `GOOGLE_CLIENT_ID` con el client ID **Web**.
+3. En el app definí `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` con ese mismo client ID **Web** (en los builds de EAS, como variable de entorno del perfil o de EAS).
+4. Hacé un build nuevo: el módulo es nativo y no funciona en Expo Go. Sin la variable, el botón avisa que Google no está disponible.
+
+Si el correo ya estaba registrado pero sin activar, entrar con Google activa la cuenta y descarta la contraseña que se había puesto al registrarse.
 
 ### Probar la app en un celular
 
@@ -133,7 +144,7 @@ La API se despliega en [Railway](https://railway.com) con tres servicios: la API
 | Pendiente | Detalle |
 |-----------|---------|
 | Correo | El plan Hobby de Railway bloquea SMTP. Falta enviar por la API HTTPS de un proveedor (por ejemplo Resend, que requiere un dominio verificado). Hasta entonces no salen los correos de activación ni de recuperación. |
-| Login con Google | Faltan las credenciales reales de OAuth y registrar la URL de callback en Google Cloud. |
+| Login con Google | El código está listo. Falta crear los client IDs en Google Cloud y cargar las variables (ver [Login con Google](#login-con-google)). |
 | Enlaces para unirse a una sala | Hoy se comparte el código. Un enlace `https://` que abra la app necesita Android App Links. |
 
 ## Estructura del repositorio

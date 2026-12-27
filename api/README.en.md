@@ -45,7 +45,7 @@ Complete REST API with WebSockets for real-time multiplayer trivia games. Includ
 ### 🔐 Authentication and Security
 - ✅ **JWT Authentication** with access tokens and refresh tokens
 - ✅ **Refresh tokens** stored in httpOnly cookies
-- ✅ **Google OAuth 2.0** for social login
+- ✅ **Google Sign-In** (ID token) for social login
 - ✅ **Rate limiting** with Throttler (brute force attack protection)
 - ✅ **Data validation** with class-validator and class-transformer
 - ✅ **CORS** configured for development and production
@@ -81,7 +81,7 @@ Complete REST API with WebSockets for real-time multiplayer trivia games. Includ
 
 ### Authentication and Security
 - **Passport JWT** - Authentication strategy
-- **Passport Google OAuth 2.0** - Social login
+- **google-auth-library** - Google ID token verification
 - **bcrypt** - Password hashing
 - **@nestjs/throttler** - Rate limiting
 
@@ -258,10 +258,8 @@ THROTTLE_LIMIT=10         # Number of allowed requests
 REDIS_HOST=localhost
 REDIS_PORT=6379
 
-# Google OAuth (optional)
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
-GOOGLE_CALLBACK_URL=http://localhost:3000/api/v1/auth/google/callback
+# Google Sign-In (optional): Web client ID
+GOOGLE_CLIENT_ID=your_google_web_client_id
 ```
 
 ## 📝 Available Commands
@@ -313,8 +311,7 @@ The API is available at `http://localhost:3000/api/v1`
 | POST | `/auth/register` | Register new user | No |
 | POST | `/auth/login` | Login | No |
 | POST | `/auth/refresh-token` | Refresh access token | No |
-| GET | `/auth/google` | Start Google login | No |
-| GET | `/auth/google/callback` | Google OAuth callback | No |
+| POST | `/auth/google` | Login with a Google ID token (`{ idToken }`) | No |
 | PATCH | `/auth/activate?token=xxx` | Activate account via email | No |
 | GET | `/auth/resend-email-verification?email=xxx` | Resend verification email | No |
 | POST | `/auth/forgot-password` | Request password reset | No |
