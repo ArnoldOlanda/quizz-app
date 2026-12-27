@@ -8,7 +8,12 @@ jest.mock('@/lib', () => ({
   disconnectSocket: jest.fn(),
 }));
 
+jest.mock('@/lib/google-signin', () => ({
+  signOutFromGoogle: jest.fn().mockResolvedValue(undefined),
+}));
+
 import { useAuthStore } from '../auth.store';
+import { signOutFromGoogle } from '@/lib/google-signin';
 import { tokenStorage, connectSocket, disconnectSocket } from '@/lib';
 import type { User } from '@/types';
 
@@ -96,6 +101,18 @@ describe('useAuthStore', () => {
       expect(s.user).toBeNull();
       expect(s.token).toBeNull();
       expect(s.isAuthenticated).toBe(false);
+    });
+
+    it('signs out of Google so the next sign-in asks for the account again', async () => {
+      useAuthStore.setState({
+        user: makeUser(),
+        token: 'jwt-token',
+        isAuthenticated: true,
+      });
+
+      await useAuthStore.getState().logout();
+
+      expect(signOutFromGoogle).toHaveBeenCalledTimes(1);
     });
   });
 

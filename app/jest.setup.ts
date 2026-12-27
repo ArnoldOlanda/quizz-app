@@ -21,3 +21,15 @@ notifyManager.setScheduler((cb) => cb());
 // `Worklets.getUIRuntimeHolder`, which throws on the JS (non-native) Worklets
 // that the jest resolver loads. Worklets ships this mock for that purpose.
 jest.mock('react-native-worklets', () => require('react-native-worklets/lib/module/mock'));
+
+// Google Sign-In is a native module with no JS implementation: the auth store
+// imports it for logout, so every suite that loads the store needs this mock.
+// Suites that exercise it (lib/google-signin) declare their own mock.
+jest.mock('@react-native-google-signin/google-signin', () => ({
+  GoogleSignin: {
+    configure: jest.fn(),
+    hasPlayServices: jest.fn().mockResolvedValue(true),
+    signIn: jest.fn(),
+    signOut: jest.fn().mockResolvedValue(null),
+  },
+}));

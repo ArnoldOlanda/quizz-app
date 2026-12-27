@@ -13,6 +13,13 @@ const UNAVAILABLE_MESSAGE =
 
 let configured = false;
 
+function ensureConfigured(webClientId: string): void {
+  if (!configured) {
+    GoogleSignin.configure({ webClientId });
+    configured = true;
+  }
+}
+
 export const isGoogleSignInConfigured = (): boolean => Boolean(WEB_CLIENT_ID);
 
 /**
@@ -24,10 +31,7 @@ export async function getGoogleIdToken(): Promise<string | null> {
     throw new Error(UNAVAILABLE_MESSAGE);
   }
 
-  if (!configured) {
-    GoogleSignin.configure({ webClientId: WEB_CLIENT_ID });
-    configured = true;
-  }
+  ensureConfigured(WEB_CLIENT_ID);
 
   await GoogleSignin.hasPlayServices();
   const response = await GoogleSignin.signIn();
@@ -42,4 +46,22 @@ export async function getGoogleIdToken(): Promise<string | null> {
   }
 
   return idToken;
+}
+
+/**
+ * Clears the account Google Sign-In keeps on the device. Without it the next
+ * sign-in reuses that account silently instead of showing the picker. It
+ * never rejects: an app logout must not depend on Google being reachable.
+ */
+export async function signOutFromGoogle(): Promise<void> {
+  if (!WEB_CLIENT_ID) {
+    return;
+  }
+
+  try {
+    ensureConfigured(WEB_CLIENT_ID);
+    await GoogleSignin.signOut();
+  } catch {
+    // Nothing to clear, or Play Services is unavailable.
+  }
 }
