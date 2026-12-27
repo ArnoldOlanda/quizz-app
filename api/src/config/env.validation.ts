@@ -53,6 +53,16 @@ class EnvironmentVariables {
   })
   APP_LINK_BASE!: string;
 
+  // SHA-256 certificate fingerprint(s) of the signed Android build, comma separated.
+  // Published at /.well-known/assetlinks.json so Android verifies the https join link.
+  @IsString()
+  @IsOptional()
+  @Matches(/^ *(?:[0-9A-F]{2}:){31}[0-9A-F]{2}(?: *, *(?:[0-9A-F]{2}:){31}[0-9A-F]{2})* *$/i, {
+    message:
+      'ANDROID_APP_SHA256_FINGERPRINTS must be comma-separated SHA-256 fingerprints (AA:BB:...)',
+  })
+  ANDROID_APP_SHA256_FINGERPRINTS?: string;
+
   // Email
   @IsString()
   MAIL_HOST!: string;

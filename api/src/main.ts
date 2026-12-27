@@ -9,6 +9,7 @@ import { buildCors } from './config/cors';
 import { FormatResponseInterceptor } from './interceptors/formatResponse.interceptor';
 import { HttpExceptionFilter } from './exceptionFilters/httpException.filter';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { SHARE_ROUTES_OUTSIDE_PREFIX } from './share/app-links';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -41,7 +42,7 @@ async function bootstrap() {
       CORS_ORIGINS: configService.get<string>('CORS_ORIGINS'),
     }),
   );
-  app.setGlobalPrefix('api/v1');
+  app.setGlobalPrefix('api/v1', { exclude: SHARE_ROUTES_OUTSIDE_PREFIX });
 
   const config = new DocumentBuilder()
     .addBearerAuth()

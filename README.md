@@ -54,6 +54,7 @@ La API lee `api/.env.dev` (o `.env.<NODE_ENV>`). Si falta una variable obligator
 | Redis | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` (solo si tu Redis la exige) |
 | Sesiones | `JWT_SECRET`, `REFRESH_TOKEN_SECRET` |
 | Enlaces | `FRONTEND_URL`, `APP_LINK_BASE` (por ejemplo `com.arnoldolanda.quizzapp://`) |
+| Link para compartir sala (opcional) | `ANDROID_APP_SHA256_FINGERPRINTS`: huella(s) SHA-256 del certificado de firma del APK, separadas por coma. Hace que `https://<api>/join/<codigo>` abra la app (ver abajo) |
 | Correo | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS` |
 | Límite de peticiones | `THROTTLE_TTL`, `THROTTLE_LIMIT` |
 | Google (login social, opcional) | `GOOGLE_CLIENT_ID` (el client ID de tipo **Web**) |
@@ -72,6 +73,17 @@ El usuario que entra con Google queda activo al instante (Google ya verificó su
 4. Hacé un build nuevo: el módulo es nativo y no funciona en Expo Go. Sin la variable, el botón avisa que Google no está disponible.
 
 Si el correo ya estaba registrado pero sin activar, entrar con Google activa la cuenta y descarta la contraseña que se había puesto al registrarse.
+
+### Compartir el código de una sala
+
+El botón **Compartir** del lobby manda el código y un link `https://<api>/join/<codigo>`, que WhatsApp y otras apps hacen tocable. Con el link verificado, Android abre la app directo y deja el código cargado en "Unirse con código" (no se une solo; si no hay sesión, espera al login).
+
+1. Sacá la huella SHA-256 del certificado con que se firma el APK (`eas credentials`, Android, keystore).
+2. En el API definí `ANDROID_APP_SHA256_FINGERPRINTS` con esa huella (varias, separadas por coma). El API la publica en `/.well-known/assetlinks.json`.
+3. Hacé un build nuevo del app: el filtro de links vive en `app.json` (`android.intentFilters`) y su host tiene que ser el del API (hoy el de Railway).
+4. Comprobá la verificación con `adb shell pm get-app-links com.arnoldolanda.quizzapp` (el host tiene que figurar como `verified`).
+
+Sin la huella, o si el link no se verifica, el link se abre en el navegador y muestra una página mínima con el código y un botón "Abrir en la app".
 
 ### Probar la app en un celular
 
