@@ -4,7 +4,7 @@ import { GameGateway } from 'src/game/game.gateway';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyGateway = any;
 
-function makeGateway() {
+function makeGateway(connectedPlayerIds: string[] = []) {
   const gameService: Record<string, jest.Mock> = {
     submitAnswer: jest.fn().mockResolvedValue({ isCorrect: true, points: 1450 }),
     getGameState: jest.fn().mockResolvedValue({
@@ -23,13 +23,21 @@ function makeGateway() {
   const answerService = { create: jest.fn().mockResolvedValue(undefined) };
   const gateway = new GameGateway(gameService as never, answerService as never, {} as never) as AnyGateway;
   const emit = jest.fn();
-  gateway.server = { to: jest.fn().mockReturnValue({ emit }) } as never;
+  const fetchSockets = jest
+    .fn()
+    .mockImplementation(async () => connectedPlayerIds.map((id) => ({ data: { user: { id } } })));
+  gateway.server = {
+    to: jest.fn().mockReturnValue({ emit }),
+    in: jest.fn().mockReturnValue({ fetchSockets }),
+  } as never;
 
   gateway.gameStates.set('g1', {
+    roomCode: 'ROOM',
     currentQuestionIndex: 0,
     questionStartTime: new Date(),
     playerAnswers: new Map([
       ['p1', { playerId: 'p1', playerName: 'Ana', points: 0, correctAnswers: 0 }],
+      ['p2', { playerId: 'p2', playerName: 'Beto', points: 0, correctAnswers: 0 }],
     ]),
     answeredPlayers: new Set<string>(),
   });
@@ -102,6 +110,58 @@ describe('GameGateway', () => {
       );
 
       expect(result).toEqual({ error: 'Game not found or not started' });
+    });
+  });
+
+  describe('auto-advance when every connected player answered', () => {
+    const asUser = (id: string) => ({ data: { user: { id } }, emit: jest.fn() });
+    const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
+    const questionEnded = (emit: jest.Mock) =>
+      emit.mock.calls.filter(([event]) => event === 'question-ended');
+
+    it('ends the question as soon as the last connected player answers', async () => {
+      jest.useFakeTimers({ doNotFake: ['setImmediate'] });
+      const { gateway, emit } = makeGateway(['p1', 'p2']);
+
+      await gateway.submitAnswer(DTO, asUser('p1') as never);
+      await flush();
+      expect(questionEnded(emit)).toHaveLength(0);
+
+      await gateway.submitAnswer(DTO, asUser('p2') as never);
+      await flush();
+
+      expect(questionEnded(emit)).toEqual([['question-ended', { questionNumber: 1 }]]);
+      expect(emit).toHaveBeenCalledWith('leaderboard-update', expect.anything());
+    });
+
+    it('does not wait for a player who is not connected', async () => {
+      jest.useFakeTimers({ doNotFake: ['setImmediate'] });
+      const { gateway, emit } = makeGateway(['p1']);
+
+      await gateway.submitAnswer(DTO, asUser('p1') as never);
+      await flush();
+
+      expect(questionEnded(emit)).toHaveLength(1);
+    });
+
+    it('keeps the question open when nobody is connected to confirm the answers', async () => {
+      jest.useFakeTimers({ doNotFake: ['setImmediate'] });
+      const { gateway, emit } = makeGateway([]);
+
+      await gateway.submitAnswer(DTO, asUser('p1') as never);
+      await flush();
+
+      expect(questionEnded(emit)).toHaveLength(0);
+    });
+
+    it('closes a question only once even if it ends twice', async () => {
+      jest.useFakeTimers({ doNotFake: ['setImmediate'] });
+      const { gateway, emit } = makeGateway(['p1']);
+
+      await Promise.all([gateway.endQuestion('g1', 'ROOM'), gateway.endQuestion('g1', 'ROOM')]);
+
+      expect(questionEnded(emit)).toHaveLength(1);
+      expect(gateway.gameStates.get('g1').currentQuestionIndex).toBe(1);
     });
   });
 
