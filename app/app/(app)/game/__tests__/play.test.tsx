@@ -328,6 +328,37 @@ describe('PlayScreen', () => {
     expectNoOutcome();
   });
 
+  it('tells the player who answered that the others are still answering', () => {
+    useGameStore.setState({ answerSubmitted: true, myAnswer: AnswerOptionValue.A });
+
+    renderPlay();
+
+    expect(
+      within(screen.getByTestId('answer-submitted')).getByText(
+        'Esperando que los demás jugadores respondan'
+      )
+    ).toBeTruthy();
+  });
+
+  it('drops the waiting message once the question closed', () => {
+    useGameStore.setState({
+      answerSubmitted: true,
+      questionClosed: true,
+      myAnswer: AnswerOptionValue.A,
+    });
+
+    renderPlay();
+
+    expect(screen.queryByText('Esperando que los demás jugadores respondan')).toBeNull();
+    expect(screen.getByText('Respuesta enviada')).toBeTruthy();
+  });
+
+  it('shows no waiting message before the player answers', () => {
+    renderPlay();
+
+    expect(screen.queryByText('Esperando que los demás jugadores respondan')).toBeNull();
+  });
+
   it('marks the submitted answer with a check on the success surface', () => {
     useGameStore.setState({ answerSubmitted: true, myAnswer: AnswerOptionValue.A });
 

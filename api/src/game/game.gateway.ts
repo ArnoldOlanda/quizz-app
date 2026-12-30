@@ -32,10 +32,13 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
   
   // Track active games and their state
   private gameStates = new Map<string, {
+    roomCode: string;
     currentQuestionIndex: number;
     questionStartTime: Date;
     playerAnswers: Map<string, { playerId: string; playerName: string; points: number; correctAnswers: number }>;
     answeredPlayers: Set<string>;
+    /** True from the moment a question closes until the next one starts. */
+    questionEnded?: boolean;
     timerInterval?: NodeJS.Timeout;
   }>();
 
@@ -96,6 +99,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
 
     // Initialize game state
     this.gameStates.set(gameId, {
+      roomCode,
       currentQuestionIndex: 0,
       questionStartTime: new Date(),
       playerAnswers: new Map(
@@ -141,6 +145,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
 
     // Reset answered players for this question
     gameState.answeredPlayers.clear();
+    gameState.questionEnded = false;
     gameState.questionStartTime = new Date();
 
     // Emit question started
@@ -238,12 +243,42 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect {
       received: true,
     });
 
+    // Do not hold the player's ack while the question closes
+    this.endQuestionIfEveryoneAnswered(gameId).catch(error => {
+      this.logger.error(`Failed to check the answers: ${error.message}`, error.stack);
+    });
+
     return { success: true };
+  }
+
+  /**
+   * Closes the question early once every connected player answered. Players
+   * who left the room are not waited for; with nobody connected the timer runs.
+   */
+  private async endQuestionIfEveryoneAnswered(gameId: string) {
+    const gameState = this.gameStates.get(gameId);
+    if (!gameState || gameState.questionEnded) return;
+
+    const sockets = await this.server.in(gameState.roomCode).fetchSockets();
+    const connectedPlayerIds = new Set<string>();
+    for (const connected of sockets) {
+      const id = (connected.data as { user?: { id?: string } } | undefined)?.user?.id;
+      if (id && gameState.playerAnswers.has(id)) connectedPlayerIds.add(id);
+    }
+
+    if (connectedPlayerIds.size === 0) return;
+    for (const id of connectedPlayerIds) {
+      if (!gameState.answeredPlayers.has(id)) return;
+    }
+
+    await this.endQuestion(gameId, gameState.roomCode);
   }
 
   private async endQuestion(gameId: string, roomCode: string) {
     const gameState = this.gameStates.get(gameId);
-    if (!gameState) return;
+    if (!gameState || gameState.questionEnded) return;
+    // The timer and the last answer can both close the same question
+    gameState.questionEnded = true;
 
     // Clear timer
     if (gameState.timerInterval) {

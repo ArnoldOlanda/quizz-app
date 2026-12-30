@@ -223,14 +223,21 @@ export default function PlayScreen() {
                     color={colors.success}
                   />
                 ) : null}
-                <Text
-                  style={[
-                    styles.noticeTitle,
-                    answerSubmitted && styles.noticeTitleSent,
-                  ]}
-                >
-                  {answerSubmitted ? 'Respuesta enviada' : 'Tiempo agotado'}
-                </Text>
+                <View style={styles.noticeText}>
+                  <Text
+                    style={[
+                      styles.noticeTitle,
+                      answerSubmitted && styles.noticeTitleSent,
+                    ]}
+                  >
+                    {answerSubmitted ? 'Respuesta enviada' : 'Tiempo agotado'}
+                  </Text>
+                  {answerSubmitted && !questionClosed ? (
+                    <Text style={styles.noticeHint}>
+                      Esperando que los demás jugadores respondan
+                    </Text>
+                  ) : null}
+                </View>
               </View>
             ) : null}
           </>
@@ -325,6 +332,16 @@ const styles = StyleSheet.create({
   },
   noticeTitleSent: {
     color: colors.success,
+  },
+  noticeText: {
+    flex: 1,
+    gap: spacing.xs,
+  },
+  noticeHint: {
+    color: colors.textMuted,
+    fontFamily: fontFamilies.regular,
+    fontWeight: fontWeights.regular,
+    fontSize: fontSizes.body,
   },
   section: {
     gap: spacing.md,
