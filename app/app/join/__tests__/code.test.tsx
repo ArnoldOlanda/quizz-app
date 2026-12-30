@@ -1,8 +1,11 @@
+import { Alert } from 'react-native';
 import { render } from '@testing-library/react-native';
 
 import JoinLinkScreen from '../[code]';
 import { useAuthStore } from '@/stores/auth.store';
 import { usePendingJoinStore } from '@/stores/pending-join.store';
+import { useRoomStore } from '@/stores/room.store';
+import { useGameStore } from '@/stores/game.store';
 
 const mockRedirect = jest.fn();
 const mockState: { code: string | undefined } = { code: 'ABCD1234' };
@@ -26,6 +29,8 @@ describe('JoinLinkScreen', () => {
     mockState.code = 'ABCD1234';
     usePendingJoinStore.setState({ code: null });
     useAuthStore.setState({ isAuthenticated: true });
+    useRoomStore.setState({ room: null, gameId: null });
+    useGameStore.getState().reset();
   });
 
   it('keeps the code and goes home when the person is signed in', () => {
@@ -42,6 +47,32 @@ describe('JoinLinkScreen', () => {
 
     expect(usePendingJoinStore.getState().code).toBe('ABCD1234');
     expect(mockRedirect).toHaveBeenCalledWith('/(auth)/login');
+  });
+
+  it('keeps the code and goes home when the person waits in a lobby', () => {
+    useRoomStore.setState({ room: { id: 'room-1', roomCode: 'OLDROOM1' } as never });
+
+    render(<JoinLinkScreen />);
+
+    expect(usePendingJoinStore.getState().code).toBe('ABCD1234');
+    expect(mockRedirect).toHaveBeenCalledWith('/(app)/(tabs)');
+  });
+
+  it('does not take the person out of a game in progress: warns and stays in the game', () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    useRoomStore.setState({ room: { id: 'room-1', roomCode: 'OLDROOM1' } as never });
+    useGameStore.setState({ gameId: 'game-1', phase: 'question' });
+
+    render(<JoinLinkScreen />);
+
+    expect(usePendingJoinStore.getState().code).toBeNull();
+    expect(mockRedirect).toHaveBeenCalledWith('/(app)/game/play');
+    expect(alertSpy).toHaveBeenCalledWith(
+      'Ya estás en una partida',
+      expect.stringContaining('termine')
+    );
+
+    alertSpy.mockRestore();
   });
 
   it('upper-cases a code typed in lower case', () => {

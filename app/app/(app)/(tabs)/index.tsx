@@ -33,7 +33,8 @@ const CODE_LENGTH_ERROR = 'El código debe tener 8 caracteres';
 export default function HomeScreen() {
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
-  const { setRoom, setIsHost, clearRoom, setRoomWithQuiz } = useRoomStore();
+  const { room: currentRoom, setRoom, setIsHost, clearRoom, setRoomWithQuiz } =
+    useRoomStore();
   const { emit } = useSocket();
   const { data: quizzes } = useQuizzes();
 
@@ -44,32 +45,20 @@ export default function HomeScreen() {
   );
   const [joinError, setJoinError] = useState<string | null>(null);
 
-  // A join link hands its code over through the store, also while this screen
-  // is already open. It only fills the field: joining stays the player's tap.
-  const pendingCode = usePendingJoinStore((s) => s.code);
-  const clearPendingCode = usePendingJoinStore((s) => s.clear);
-  const [appliedCode, setAppliedCode] = useState<string | null>(null);
-  if (pendingCode !== appliedCode) {
-    // Adjusting state while rendering: only this screen's own state changes.
-    setAppliedCode(pendingCode);
-    if (pendingCode) {
-      setCode(pendingCode.slice(0, CODE_LENGTH));
-      setJoinError(null);
-    }
-  }
-  useEffect(() => {
-    if (pendingCode) {
-      clearPendingCode();
-    }
-  }, [pendingCode, clearPendingCode]);
-
   const joinMutation = useMutation({
-    mutationFn: async () => {
-      const trimmedCode = code.trim().toUpperCase();
+    mutationFn: async (rawCode: string) => {
+      const trimmedCode = rawCode.trim().toUpperCase();
       if (trimmedCode.length !== CODE_LENGTH) {
         throw new Error(CODE_LENGTH_ERROR);
       }
       const room = await roomService.findByCode(trimmedCode);
+      if (currentRoom?.id === room.id) {
+        // Already in this room: joining again would list the player twice.
+        return currentRoom;
+      }
+      if (currentRoom) {
+        await emit('leave-room', { roomId: currentRoom.id });
+      }
       clearRoom();
       await emit('join-room', {
         roomId: room.id,
@@ -127,6 +116,28 @@ export default function HomeScreen() {
       Alert.alert('Error', getErrorMessage(error));
     },
   });
+
+  // A join link hands its code over through the store, also while this screen
+  // is already open. The code goes to the field, so a failed join can be
+  // retried, and the player joins the room without another tap.
+  const pendingCode = usePendingJoinStore((s) => s.code);
+  const clearPendingCode = usePendingJoinStore((s) => s.clear);
+  const [appliedCode, setAppliedCode] = useState<string | null>(null);
+  if (pendingCode !== appliedCode) {
+    // Adjusting state while rendering: only this screen's own state changes.
+    setAppliedCode(pendingCode);
+    if (pendingCode) {
+      setCode(pendingCode.slice(0, CODE_LENGTH));
+      setJoinError(null);
+    }
+  }
+  const { mutate: joinRoom } = joinMutation;
+  useEffect(() => {
+    if (pendingCode) {
+      clearPendingCode();
+      joinRoom(pendingCode.slice(0, CODE_LENGTH));
+    }
+  }, [pendingCode, clearPendingCode, joinRoom]);
 
   const handleCodeChange = (text: string) => {
     setCode(text.toUpperCase().slice(0, CODE_LENGTH));
@@ -186,7 +197,7 @@ export default function HomeScreen() {
 
           <AppButton
             label={joinMutation.isPending ? 'Uniéndose…' : 'Unirse'}
-            onPress={() => joinMutation.mutate()}
+            onPress={() => joinMutation.mutate(code)}
             variant="primary"
             trailingIcon="arrow-forward"
             fullWidth

@@ -282,25 +282,77 @@ describe('HomeScreen', () => {
     expect(usePendingJoinStore.getState().code).toBeNull();
   });
 
-  it('never joins by itself from a pending code', async () => {
+  it('joins the room by itself from a pending code and goes to the lobby', async () => {
     usePendingJoinStore.setState({ code: 'QWER7890' });
 
     renderHome();
-    await new Promise((resolve) => setTimeout(resolve, 300));
 
-    expect(codeInput().props.value).toBe('QWER7890');
-    expect(mockFindByCode).not.toHaveBeenCalled();
-    expect(mockEmit).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(mockFindByCode).toHaveBeenCalledWith('QWER7890');
+    });
+    await waitFor(() => {
+      expect(mockRouterReplace).toHaveBeenCalledWith('/(app)/room/lobby');
+    });
+    expect(mockEmit).toHaveBeenCalledWith('join-room', { roomId: 'room-1' });
+    expect(useRoomStore.getState().room?.id).toBe('room-1');
+    expect(useRoomStore.getState().isHost).toBe(false);
   });
 
-  it('prefills a join link that arrives while the screen is already open', () => {
+  it('joins a link that arrives while the screen is already open', async () => {
     renderHome();
 
     act(() => {
       usePendingJoinStore.getState().setCode('ZXCV5678');
     });
 
-    expect(codeInput().props.value).toBe('ZXCV5678');
+    await waitFor(() => {
+      expect(mockFindByCode).toHaveBeenCalledWith('ZXCV5678');
+    });
+    await waitFor(() => {
+      expect(mockRouterReplace).toHaveBeenCalledWith('/(app)/room/lobby');
+    });
+  });
+
+  it('leaves the lobby it is in before joining the room of the link', async () => {
+    useRoomStore.setState({ room: { ...ROOM, id: 'old-room', roomCode: 'OLDROOM1' } as never });
+    usePendingJoinStore.setState({ code: 'QWER7890' });
+
+    renderHome();
+
+    await waitFor(() => {
+      expect(mockRouterReplace).toHaveBeenCalledWith('/(app)/room/lobby');
+    });
+    expect(mockEmit.mock.calls.map(([event]) => event)).toEqual(['leave-room', 'join-room']);
+    expect(mockEmit).toHaveBeenNthCalledWith(1, 'leave-room', { roomId: 'old-room' });
+    expect(mockEmit).toHaveBeenNthCalledWith(2, 'join-room', { roomId: 'room-1' });
+  });
+
+  it('goes back to the lobby without joining again when the link is the room it is in', async () => {
+    useRoomStore.setState({ room: ROOM as never });
+    usePendingJoinStore.setState({ code: 'ABCD1234' });
+
+    renderHome();
+
+    await waitFor(() => {
+      expect(mockRouterReplace).toHaveBeenCalledWith('/(app)/room/lobby');
+    });
+    expect(mockEmit).not.toHaveBeenCalled();
+  });
+
+  it('reports a link to a room that cannot be joined and keeps the code to retry', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    mockFindByCode.mockRejectedValue(new Error('Sala no encontrada'));
+    usePendingJoinStore.setState({ code: 'QWER7890' });
+
+    renderHome();
+
+    await waitFor(() => {
+      expect(alertSpy).toHaveBeenCalledWith('Error', 'Sala no encontrada');
+    });
+    expect(mockRouterReplace).not.toHaveBeenCalled();
+    expect(codeInput().props.value).toBe('QWER7890');
+
+    alertSpy.mockRestore();
   });
 
   it('keeps the alert behavior when the room service fails', async () => {
