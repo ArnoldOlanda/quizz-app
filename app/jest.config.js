@@ -18,6 +18,7 @@ module.exports = {
 
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
+    '\\.(ogg|mp3|wav)$': '<rootDir>/jest.audio-stub.js',
   },
 
   testPathIgnorePatterns: ['/node_modules/', '/.expo/'],
