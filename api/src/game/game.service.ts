@@ -80,6 +80,8 @@ export class GameService {
     game.room.status = RoomStatus.IN_PROGRESS;
     game.startedAt = new Date();
 
+    // Game.room has no cascade: persist the room status explicitly.
+    await this.roomRepository.save(game.room);
     return this.gameRepository.save(game);
   }
 
@@ -147,6 +149,8 @@ export class GameService {
     game.endedAt = new Date();
     game.room.status = RoomStatus.FINISHED;
 
+    // Game.room has no cascade: persist the room status explicitly.
+    await this.roomRepository.save(game.room);
     return this.gameRepository.save(game);
   }
 

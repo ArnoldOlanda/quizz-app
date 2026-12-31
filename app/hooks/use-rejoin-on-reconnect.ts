@@ -1,8 +1,17 @@
 import { useEffect } from 'react';
+import { Alert } from 'react-native';
+import { router } from 'expo-router';
 
 import { getSocket } from '@/lib';
+import { roomService } from '@/services/room.service';
+import { RoomStatus } from '@/types';
 import { useGameStore } from '@/stores/game.store';
 import { useRoomStore } from '@/stores/room.store';
+
+/** The API answered that the room does not exist (as opposed to not answering). */
+function isRoomGone(error: unknown): boolean {
+  return (error as { response?: { status?: number } } | null)?.response?.status === 404;
+}
 
 /**
  * When the socket drops and comes back, the server no longer knows which room
@@ -17,12 +26,25 @@ export function useRejoinOnReconnect() {
   useEffect(() => {
     const socket = getSocket();
     let dropped = false;
+    // Bumped on every drop so an answer for an older connection is ignored.
+    let connection = 0;
+
+    const leaveRoom = () => {
+      useRoomStore.getState().clearRoom();
+      useGameStore.getState().reset();
+      router.replace('/(app)');
+      Alert.alert(
+        'Saliste de la sala',
+        'La partida ya empezó o la sala se cerró mientras no tenías conexión.'
+      );
+    };
 
     const handleDisconnect = (reason: string) => {
+      connection += 1;
       dropped = reason !== 'io client disconnect';
     };
 
-    const handleConnect = () => {
+    const handleConnect = async () => {
       if (!dropped) {
         return;
       }
@@ -35,6 +57,29 @@ export function useRejoinOnReconnect() {
 
       const { gameId, phase } = useGameStore.getState();
       const inGame = gameId !== null && phase !== 'ended';
+
+      if (!inGame) {
+        // The game may have started (or the room closed) while we were away.
+        const current = connection;
+        // Only a definite answer sends the player away: the room is no longer
+        // waiting, or it does not exist. A failed request is expected right after
+        // the network comes back, so it falls through to the join attempt.
+        let joinable = true;
+        try {
+          const latest = await roomService.findByCode(room.roomCode);
+          joinable = latest.status === RoomStatus.WAITING;
+        } catch (error) {
+          joinable = !isRoomGone(error);
+        }
+        if (current !== connection || useRoomStore.getState().room?.id !== room.id) {
+          return;
+        }
+        if (!joinable) {
+          leaveRoom();
+          return;
+        }
+      }
+
       const [event, payload] = inGame
         ? (['reconnect-to-game', { gameId }] as const)
         : (['join-room', { roomId: room.id }] as const);

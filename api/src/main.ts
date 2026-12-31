@@ -10,6 +10,21 @@ import { FormatResponseInterceptor } from './interceptors/formatResponse.interce
 import { HttpExceptionFilter } from './exceptionFilters/httpException.filter';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { SHARE_ROUTES_OUTSIDE_PREFIX } from './share/app-links';
+import { IoAdapter } from '@nestjs/platform-socket.io';
+import type { Server, ServerOptions } from 'socket.io';
+
+// Both gateways (@WebSocketGateway() with no port) share ONE socket.io server created
+// by this adapter, so these options apply to room and game sockets alike. Detect a
+// silent network loss in ~10 s instead of the ~45 s default (25 s + 20 s).
+class HeartbeatIoAdapter extends IoAdapter {
+  createIOServer(port: number, options?: ServerOptions): Server {
+    return super.createIOServer(port, {
+      ...options,
+      pingInterval: 5000,
+      pingTimeout: 5000,
+    }) as Server;
+  }
+}
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -20,6 +35,7 @@ async function bootstrap() {
     app.set('trust proxy', 1);
   }
 
+  app.useWebSocketAdapter(new HeartbeatIoAdapter(app));
   app.use(morgan('dev'));
   app.useGlobalPipes(
     new ValidationPipe({
