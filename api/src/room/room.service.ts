@@ -231,6 +231,11 @@ export class RoomService {
       throw new NotFoundException(`Usuario con ID ${joinRoomDto.userId} no encontrado`);
     }
 
+    // Joining twice (a repeated tap, a reconnect) must not list the player twice.
+    if (room.players.some((player) => player.id === user.id)) {
+      return room;
+    }
+
     room.players.push(user);
     await this.roomRepository.save(room);
     return room;
