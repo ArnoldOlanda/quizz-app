@@ -1,0 +1,27 @@
+{
+  "title": "Identidad de la app: ícono, nombre y splash",
+  "brief": "Propuesta de ícono, nombre y splash para una app móvil de quiz en vivo (Expo, Android primero, solo modo oscuro). Los anfitriones comparten un código de sala de 8 caracteres y los jugadores entran a una ronda sincronizada con tiempo y ranking en vivo. Sistema visual «Mesa de ronda»: negro #000000, un único acento ámbar #F5A524, Space Grotesk. El nombre y el logotipo finales están abiertos en PRODUCT.md.",
+  "artboards": [
+    {
+      "file": "01-ronda.html",
+      "title": "01 · Ronda — Anillo de tiempo",
+      "tradeoff": "Lo más cercano al lenguaje de la app (barra de ronda) y la marca más robusta en tamaño chico; pero «Ronda» es una palabra común, difícil de posicionar, y el anillo se parece a muchos temporizadores.",
+      "width": 1440,
+      "height": 3090
+    },
+    {
+      "file": "02-quiza.html",
+      "title": "02 · Quizá — Q con grilla de respuestas",
+      "tradeoff": "La de más personalidad y reconocimiento en la pantalla de inicio; pero el nombre sugiere incertidumbre, la tilde complica búsquedas y URLs, y a 32 px la grilla se vuelve una mancha.",
+      "width": 1440,
+      "height": 3110
+    },
+    {
+      "file": "03-ocho.html",
+      "title": "03 · Ocho — Dos anillos, un código",
+      "tradeoff": "Habla del mecanismo propio de la app (el código de sala de ocho caracteres); pero el nombre no dice «quiz», es genérico para buscar y el 8 puede leerse como infinito u otro número.",
+      "width": 1440,
+      "height": 3090
+    }
+  ]
+}

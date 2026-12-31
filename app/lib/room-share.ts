@@ -17,5 +17,5 @@ export function buildRoomShareMessage(
   roomCode: string,
   origin: string = config.socketUrl
 ): string {
-  return `Únete a mi sala en Quiz App con el código ${roomCode}\n${buildRoomJoinUrl(origin, roomCode)}`;
+  return `Únete a mi sala en Quizá con el código ${roomCode}\n${buildRoomJoinUrl(origin, roomCode)}`;
 }
