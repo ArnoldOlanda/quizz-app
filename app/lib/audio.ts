@@ -41,6 +41,29 @@ export async function configureAudio(): Promise<void> {
   }
 }
 
+/**
+ * Frees a player made with createAudioPlayer. These are not released on their
+ * own: remove() only takes the player out of the audio module, release() frees
+ * the native object. Each step is separate so one failing never skips the other.
+ */
+function disposePlayer(player: AudioPlayer): void {
+  try {
+    player.pause();
+  } catch {
+    // The player is already gone.
+  }
+  try {
+    player.remove();
+  } catch {
+    // The player is already gone.
+  }
+  try {
+    player.release();
+  } catch {
+    // The player is already gone.
+  }
+}
+
 export function startMusic(track: MusicTrack): void {
   if (currentMusic?.track === track) {
     return;
@@ -64,13 +87,7 @@ export function stopMusic(): void {
   }
   const { player } = currentMusic;
   currentMusic = null;
-
-  try {
-    player.pause();
-    player.remove();
-  } catch {
-    // The player is already gone.
-  }
+  disposePlayer(player);
 }
 
 /** Short effects keep one player each, rewound every time they play again. */
@@ -97,11 +114,7 @@ export function playSfx(name: SfxName): void {
 export function releaseAudio(): void {
   stopMusic();
   for (const player of sfxPlayers.values()) {
-    try {
-      player.remove();
-    } catch {
-      // The player is already gone.
-    }
+    disposePlayer(player);
   }
   sfxPlayers.clear();
 }

@@ -17,6 +17,7 @@ function fakePlayer() {
     play: jest.fn(),
     pause: jest.fn(),
     remove: jest.fn(),
+    release: jest.fn(),
     seekTo: jest.fn().mockResolvedValue(undefined),
   };
 }
@@ -81,6 +82,7 @@ describe('audio engine', () => {
       expect(players).toHaveLength(2);
       expect(players[0].pause).toHaveBeenCalledTimes(1);
       expect(players[0].remove).toHaveBeenCalledTimes(1);
+      expect(players[0].release).toHaveBeenCalledTimes(1);
       expect(players[1].play).toHaveBeenCalledTimes(1);
     });
 
@@ -92,6 +94,18 @@ describe('audio engine', () => {
 
       expect(players[0].pause).toHaveBeenCalledTimes(1);
       expect(players[0].remove).toHaveBeenCalledTimes(1);
+      expect(players[0].release).toHaveBeenCalledTimes(1);
+    });
+
+    it('still releases the native player when remove() fails', () => {
+      startMusic('lobby');
+      players[0].remove.mockImplementation(() => {
+        throw new Error('already removed');
+      });
+
+      expect(() => stopMusic()).not.toThrow();
+
+      expect(players[0].release).toHaveBeenCalledTimes(1);
     });
 
     it('plays the track again after it was stopped', () => {
@@ -147,6 +161,7 @@ describe('audio engine', () => {
 
       for (const player of players) {
         expect(player.remove).toHaveBeenCalledTimes(1);
+        expect(player.release).toHaveBeenCalledTimes(1);
       }
       playSfx('tick');
       expect(players).toHaveLength(4);
