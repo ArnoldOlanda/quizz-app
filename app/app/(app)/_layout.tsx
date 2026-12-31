@@ -1,11 +1,13 @@
 import { Redirect, Stack } from 'expo-router';
 import { QuizDetailsSheet } from '@/components/quiz-details-sheet';
+import { useConnectionToast } from '@/hooks/use-connection-toast';
 import { useRejoinOnReconnect } from '@/hooks/use-rejoin-on-reconnect';
 import { useAuthStore } from '@/stores/auth.store';
 
 export default function AppLayout() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   useRejoinOnReconnect();
+  useConnectionToast();
 
   if (!isAuthenticated) {
     return <Redirect href="/(auth)/login" />;

@@ -15,7 +15,9 @@ export function useSocket() {
     };
 
     const handleError = (error: Error) => {
-      console.error('[Socket] Error:', error);
+      // Not console.error: a dropped network is expected and would raise the
+      // dev red box. The connection toast tells the person instead.
+      console.log('[Socket] Connection error:', error.message);
     };
 
     socket.on('connect', handleConnect);

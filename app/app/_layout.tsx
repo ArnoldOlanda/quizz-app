@@ -19,6 +19,8 @@ import { queryClient, tokenStorage } from '@/lib';
 import { configureAudio } from '@/lib/audio';
 import { useAuthStore } from '@/stores/auth.store';
 import { useAudioSettingsStore } from '@/stores/audio-settings.store';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { ToastHost } from '@/components/ui/toast-host';
 import { colors, fontFamilies } from '@/constants/design-system';
 import { navigationTheme } from '@/theme/navigation';
 
@@ -88,6 +90,9 @@ export default function RootLayout() {
               )}
               <StatusBar style="auto" />
             </BottomSheetModalProvider>
+            {/* After the sheet provider so a toast also shows over an open sheet. */}
+            <ToastHost />
+            <ConfirmDialog />
           </ThemeProvider>
         </QueryClientProvider>
       </SafeAreaProvider>
