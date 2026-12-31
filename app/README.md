@@ -1,4 +1,4 @@
-# Quiz App: app móvil
+# Quizá: app móvil
 
 App de trivia multijugador en tiempo real hecha con [Expo](https://expo.dev) y React Native (Android, iOS y web). Para levantar todo el proyecto (API, base de datos y app), empezá por el [README de la raíz](../README.md).
 
