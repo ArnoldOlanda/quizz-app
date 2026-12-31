@@ -10,7 +10,6 @@ import {
 } from '@testing-library/react-native';
 import type { ReactTestInstance } from 'react-test-renderer';
 import {
-  Alert,
   Share,
   StyleSheet,
   type StyleProp,
@@ -25,6 +24,8 @@ import { useRoomStore } from '@/stores/room.store';
 import { useGameStore } from '@/stores/game.store';
 import { Difficulty, RoomStatus } from '@/types';
 import { colors, fontSizes, letterSpacings } from '@/constants/design-system';
+import { useConfirmStore } from '@/stores/confirm.store';
+import { useToastStore } from '@/stores/toast.store';
 
 const mockEmit = jest.fn();
 const mockRouterPush = jest.fn();
@@ -127,6 +128,13 @@ function styleOf(element: ReactTestInstance): ViewStyle & TextStyle {
   ) as ViewStyle & TextStyle;
 }
 
+const toasts = () => useToastStore.getState().toasts;
+
+beforeEach(() => {
+  useToastStore.setState({ toasts: [] });
+  useConfirmStore.setState({ request: null });
+});
+
 describe('LobbyScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -162,7 +170,6 @@ describe('LobbyScreen', () => {
     });
 
     it('alerts when the clipboard write fails', async () => {
-      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
       mockSetStringAsync.mockRejectedValueOnce(new Error('nope'));
       renderLobby();
 
@@ -170,12 +177,10 @@ describe('LobbyScreen', () => {
         fireEvent.press(screen.getByTestId('copy-room-code'));
       });
 
-      expect(alertSpy).toHaveBeenCalledWith(
-        'No se pudo copiar',
-        expect.any(String)
+      expect(toasts()).toContainEqual(
+        expect.objectContaining({ title: 'No se pudo copiar', message: expect.any(String) })
       );
       expect(screen.queryByText('¡Copiado!')).toBeNull();
-      alertSpy.mockRestore();
     });
 
     it('opens the system share sheet with the room code', async () => {
@@ -320,6 +325,52 @@ describe('LobbyScreen', () => {
     expect(screen.queryByRole('button', { name: 'Salir' })).toBeNull();
   });
 
+  it('asks the host to confirm before closing the room', async () => {
+    renderLobby();
+
+    fireEvent.press(screen.getByRole('button', { name: 'Cerrar sala' }));
+
+    expect(useConfirmStore.getState().request).toMatchObject({
+      title: 'Cerrar sala',
+      confirmLabel: 'Cerrar',
+      destructive: true,
+    });
+    expect(mockEmit).not.toHaveBeenCalled();
+
+    await act(async () => {
+      useConfirmStore.getState().resolve(true);
+    });
+
+    expect(mockEmit).toHaveBeenCalledWith('close-room', { roomCode: 'ABCD1234' });
+    expect(mockRouterReplace).toHaveBeenCalledWith('/(app)');
+  });
+
+  it('keeps the room open when the host cancels the confirmation', async () => {
+    renderLobby();
+
+    fireEvent.press(screen.getByRole('button', { name: 'Cerrar sala' }));
+    await act(async () => {
+      useConfirmStore.getState().resolve(false);
+    });
+
+    expect(mockEmit).not.toHaveBeenCalled();
+    expect(mockRouterReplace).not.toHaveBeenCalled();
+  });
+
+  it('reports a failed close as a toast', async () => {
+    mockEmit.mockRejectedValueOnce(new Error('No se pudo cerrar'));
+    renderLobby();
+
+    fireEvent.press(screen.getByRole('button', { name: 'Cerrar sala' }));
+    await act(async () => {
+      useConfirmStore.getState().resolve(true);
+    });
+
+    expect(toasts()).toContainEqual(
+      expect.objectContaining({ tone: 'danger', message: 'No se pudo cerrar' })
+    );
+  });
+
   it('does not offer the host-only actions to a guest', () => {
     useRoomStore.setState({ isHost: false });
 
@@ -366,19 +417,17 @@ describe('LobbyScreen', () => {
     expect(screen.getAllByTestId(/^player-row-/)).toHaveLength(3);
   });
 
-  it('keeps the room-closed subscription and its alert', () => {
-    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-
+  it('keeps the room-closed subscription and its notice', () => {
     renderLobby();
 
     act(() => {
       mockSocketHandlers['room-closed']?.({});
     });
 
-    expect(alertSpy).toHaveBeenCalledWith('Sala cerrada', 'El host cerró la sala');
+    expect(toasts()).toContainEqual(
+      expect.objectContaining({ title: 'Sala cerrada', message: 'El host cerró la sala' })
+    );
     expect(mockRouterReplace).toHaveBeenCalledWith('/(app)');
-
-    alertSpy.mockRestore();
   });
 
   it('reads every color and type value from the design tokens', () => {

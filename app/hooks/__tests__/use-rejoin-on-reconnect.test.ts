@@ -10,7 +10,6 @@ jest.mock('@/services/room.service', () => ({
 }));
 
 import { act, renderHook } from '@testing-library/react-native';
-import { Alert } from 'react-native';
 import { router } from 'expo-router';
 
 import { getSocket } from '@/lib';
@@ -18,6 +17,7 @@ import { roomService } from '@/services/room.service';
 import { RoomStatus } from '@/types';
 import { useGameStore } from '@/stores/game.store';
 import { useRoomStore } from '@/stores/room.store';
+import { useToastStore } from '@/stores/toast.store';
 import { useRejoinOnReconnect } from '../use-rejoin-on-reconnect';
 
 const handlers: Record<string, (...args: unknown[]) => void> = {};
@@ -39,6 +39,8 @@ async function reconnect(reason = 'transport close') {
   });
 }
 
+const toasts = () => useToastStore.getState().toasts;
+
 const NOTICE_TITLE = 'Saliste de la sala';
 const NOTICE_TEXT = 'La partida ya empezó o la sala se cerró mientras no tenías conexión.';
 
@@ -47,8 +49,8 @@ function expectLeftTheRoom() {
   expect(useRoomStore.getState().room).toBeNull();
   expect(useGameStore.getState().gameId).toBeNull();
   expect(router.replace).toHaveBeenCalledWith('/(app)');
-  expect(Alert.alert).toHaveBeenCalledTimes(1);
-  expect(Alert.alert).toHaveBeenCalledWith(NOTICE_TITLE, NOTICE_TEXT);
+  expect(toasts()).toHaveLength(1);
+  expect(toasts()[0]).toMatchObject({ tone: 'info', title: NOTICE_TITLE, message: NOTICE_TEXT });
 }
 
 describe('useRejoinOnReconnect', () => {
@@ -57,7 +59,7 @@ describe('useRejoinOnReconnect', () => {
     jest.mocked(getSocket).mockReturnValue(fakeSocket as never);
     useRoomStore.setState({ room: null });
     useGameStore.getState().reset();
-    jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    useToastStore.setState({ toasts: [] });
     jest
       .mocked(roomService.findByCode)
       .mockResolvedValue({ ...(ROOM as object), status: RoomStatus.WAITING } as never);
@@ -113,7 +115,7 @@ describe('useRejoinOnReconnect', () => {
 
     expect(fakeSocket.emit).not.toHaveBeenCalled();
     expect(roomService.findByCode).not.toHaveBeenCalled();
-    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(toasts()).toEqual([]);
   });
 
   it('joins only once per reconnection', async () => {
@@ -146,7 +148,7 @@ describe('useRejoinOnReconnect', () => {
     await reconnect();
 
     expect(roomService.findByCode).toHaveBeenCalledWith('ABCD1234');
-    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(toasts()).toEqual([]);
     expect(router.replace).not.toHaveBeenCalled();
   });
 
@@ -186,7 +188,7 @@ describe('useRejoinOnReconnect', () => {
       { roomId: ROOM.id },
       expect.any(Function)
     );
-    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(toasts()).toEqual([]);
     expect(router.replace).not.toHaveBeenCalled();
   });
 
@@ -204,7 +206,7 @@ describe('useRejoinOnReconnect', () => {
       { roomId: ROOM.id },
       expect.any(Function)
     );
-    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(toasts()).toEqual([]);
   });
 
   it('does nothing when the room was left while the lookup was in flight', async () => {
@@ -221,7 +223,7 @@ describe('useRejoinOnReconnect', () => {
     });
 
     expect(fakeSocket.emit).not.toHaveBeenCalled();
-    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(toasts()).toEqual([]);
     expect(router.replace).not.toHaveBeenCalled();
   });
 
@@ -249,7 +251,7 @@ describe('useRejoinOnReconnect', () => {
     await reconnect();
 
     expect(roomService.findByCode).not.toHaveBeenCalled();
-    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(toasts()).toEqual([]);
   });
 
   it('stops listening when it unmounts', async () => {

@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  Alert,
   Share,
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
@@ -15,6 +14,8 @@ import { useSocket } from '@/hooks/use-socket';
 import { useAuthStore } from '@/stores/auth.store';
 import { useRoomStore } from '@/stores/room.store';
 import { useGameStore } from '@/stores/game.store';
+import { confirm } from '@/stores/confirm.store';
+import { toast } from '@/stores/toast.store';
 import { buildRoomShareMessage } from '@/lib/room-share';
 import { useBackgroundMusic } from '@/hooks/use-audio';
 import type { GameStartedEvent } from '@/types';
@@ -80,7 +81,7 @@ export default function LobbyScreen() {
     try {
       await Clipboard.setStringAsync(roomCode);
     } catch {
-      Alert.alert('No se pudo copiar', 'Inténtalo de nuevo.');
+      toast.error('No se pudo copiar', 'Inténtalo de nuevo.');
       return;
     }
 
@@ -103,7 +104,7 @@ export default function LobbyScreen() {
     try {
       await Share.share({ message: buildRoomShareMessage(roomCode) });
     } catch {
-      Alert.alert('No se pudo compartir', 'Inténtalo de nuevo.');
+      toast.error('No se pudo compartir', 'Inténtalo de nuevo.');
     }
   }, [roomCode]);
 
@@ -141,7 +142,7 @@ export default function LobbyScreen() {
     });
 
     const unsubRoomClosed = on('room-closed', () => {
-      Alert.alert('Sala cerrada', 'El host cerró la sala');
+      toast.info('Sala cerrada', 'El host cerró la sala');
       useRoomStore.getState().clearRoom();
       router.replace('/(app)');
     });
@@ -173,7 +174,7 @@ export default function LobbyScreen() {
     try {
       await emit('start-game', useRoomStore.getState().gameId);
     } catch (error: any) {
-      Alert.alert('Error', error.message);
+      toast.error('Error', error.message);
     }
   };
 
@@ -185,33 +186,28 @@ export default function LobbyScreen() {
       useRoomStore.getState().clearRoom();
       router.replace('/(app)');
     } catch (error: any) {
-      Alert.alert('Error', error.message);
+      toast.error('Error', error.message);
     }
   };
 
   const handleCloseRoom = async () => {
     if (!room || !user) return;
 
-    Alert.alert(
-      'Cerrar sala',
-      '¿Seguro que quieres cerrar la sala? Todos los jugadores serán expulsados.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Cerrar',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await emit('close-room', { roomCode: room.roomCode });
-              useRoomStore.getState().clearRoom();
-              router.replace('/(app)');
-            } catch (error: any) {
-              Alert.alert('Error', error.message);
-            }
-          },
-        },
-      ]
-    );
+    const accepted = await confirm({
+      title: 'Cerrar sala',
+      message: '¿Seguro que quieres cerrar la sala? Todos los jugadores serán expulsados.',
+      confirmLabel: 'Cerrar',
+      destructive: true,
+    });
+    if (!accepted) return;
+
+    try {
+      await emit('close-room', { roomCode: room.roomCode });
+      useRoomStore.getState().clearRoom();
+      router.replace('/(app)');
+    } catch (error: any) {
+      toast.error('Error', error.message);
+    }
   };
 
   const subtitle = selectedQuiz

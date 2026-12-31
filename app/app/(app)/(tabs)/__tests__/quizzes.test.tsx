@@ -2,9 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import type { ReactNode } from 'react';
 
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import {
-  Alert,
   RefreshControl,
   StyleSheet,
   type StyleProp,
@@ -14,6 +13,7 @@ import type { ReactTestInstance } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import QuizzesScreen from '../quizzes';
+import { useConfirmStore } from '@/stores/confirm.store';
 import { AnswerOption, Difficulty, type Question, type Quiz } from '@/types';
 
 const mockRouterPush = jest.fn();
@@ -140,6 +140,7 @@ function styleOf(element: ReactTestInstance): ViewStyle {
 
 describe('QuizzesScreen', () => {
   beforeEach(() => {
+    useConfirmStore.setState({ request: null });
     jest.clearAllMocks();
 
     mockQuizzesState.data = [EASY_QUIZ, MEDIUM_QUIZ];
@@ -264,32 +265,35 @@ describe('QuizzesScreen', () => {
     expect(mockRouterPush).not.toHaveBeenCalled();
   });
 
-  it('asks for confirmation before deleting the quiz', () => {
-    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-
+  it('asks for confirmation before deleting the quiz', async () => {
     renderQuizzes();
 
     fireEvent.press(screen.getByRole('button', { name: 'Eliminar Trivia de Ada' }));
 
-    expect(alertSpy).toHaveBeenCalledWith(
-      'Eliminar quiz',
-      expect.stringContaining('Trivia de Ada'),
-      expect.any(Array)
-    );
+    expect(useConfirmStore.getState().request).toMatchObject({
+      title: 'Eliminar quiz',
+      message: expect.stringContaining('Trivia de Ada'),
+      confirmLabel: 'Eliminar',
+      destructive: true,
+    });
     expect(mockMutate).not.toHaveBeenCalled();
 
-    const actions = alertSpy.mock.calls[0][2] as {
-      text: string;
-      onPress?: () => void;
-    }[];
-    const confirm = actions.find((action) => action.text === 'Eliminar');
-
-    expect(confirm).toBeDefined();
-    confirm?.onPress?.();
+    await act(async () => {
+      useConfirmStore.getState().resolve(true);
+    });
 
     expect(mockMutate).toHaveBeenCalledWith('quiz-1');
+  });
 
-    alertSpy.mockRestore();
+  it('keeps the quiz when the deletion is cancelled', async () => {
+    renderQuizzes();
+
+    fireEvent.press(screen.getByRole('button', { name: 'Eliminar Trivia de Ada' }));
+    await act(async () => {
+      useConfirmStore.getState().resolve(false);
+    });
+
+    expect(mockMutate).not.toHaveBeenCalled();
   });
 
   it('shows the empty library state with the create action', () => {

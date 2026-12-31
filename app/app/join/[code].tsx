@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
-import { Alert } from 'react-native';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 
 import { useAuthStore } from '@/stores/auth.store';
 import { useGameStore } from '@/stores/game.store';
 import { usePendingJoinStore } from '@/stores/pending-join.store';
 import { useRoomStore } from '@/stores/room.store';
+import { toast } from '@/stores/toast.store';
 
 /** Same shape the API generates: eight letters or digits. */
 const ROOM_CODE_PATTERN = /^[A-Z0-9]{8}$/;
@@ -30,7 +30,7 @@ export default function JoinLinkScreen() {
       return;
     }
     if (inGame) {
-      Alert.alert(
+      toast.info(
         'Ya estás en una partida',
         'Cuando termine la partida podrás usar el link para unirte a la otra sala.'
       );

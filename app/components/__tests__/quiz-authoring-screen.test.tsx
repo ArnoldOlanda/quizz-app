@@ -10,7 +10,6 @@ import {
 } from '@testing-library/react-native';
 import { act } from 'react';
 import {
-  Alert,
   StyleSheet,
   type StyleProp,
   type TextStyle,
@@ -27,6 +26,7 @@ import { AppButton } from '../ui/app-button';
 import type { CreateQuestionFormData } from '@/schemas/quiz';
 import { AnswerOption, Difficulty, type Question, type Quiz } from '@/types';
 import { colors, spacing } from '@/constants/design-system';
+import { useToastStore } from '@/stores/toast.store';
 
 /**
  * The screen is driven through its public interface only: its props and the
@@ -381,6 +381,12 @@ beforeEach(() => {
   mockDeleteQuestionMutateAsync.mockResolvedValue({});
 });
 
+const toasts = () => useToastStore.getState().toasts;
+
+beforeEach(() => {
+  useToastStore.setState({ toasts: [] });
+});
+
 describe('QuizAuthoringScreen', () => {
   describe('the loading and the missing quiz', () => {
     it('shows a busy indicator while the quiz is loading', () => {
@@ -654,24 +660,19 @@ describe('QuizAuthoringScreen', () => {
     });
 
     it('raises the create guard when the save runs without a question', () => {
-      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
 
       renderScreen('create');
 
       pressSaveAction('Guardar quiz');
 
-      expect(alertSpy).toHaveBeenCalledWith(
-        'Error',
-        'Agregá al menos una pregunta'
+      expect(toasts()).toContainEqual(
+        expect.objectContaining({ title: 'Error', message: 'Agregá al menos una pregunta' })
       );
       expect(mockCreateQuestionMutateAsync).not.toHaveBeenCalled();
       expect(mockRouterBack).not.toHaveBeenCalled();
-
-      alertSpy.mockRestore();
     });
 
     it('raises the edit guard when the save runs without a question', () => {
-      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
 
       renderScreen('edit');
 
@@ -680,14 +681,11 @@ describe('QuizAuthoringScreen', () => {
 
       pressSaveAction('Guardar cambios');
 
-      expect(alertSpy).toHaveBeenCalledWith(
-        'Error',
-        'El quiz debe tener al menos una pregunta'
+      expect(toasts()).toContainEqual(
+        expect.objectContaining({ title: 'Error', message: 'El quiz debe tener al menos una pregunta' })
       );
       expect(mockUpdateQuestionMutateAsync).not.toHaveBeenCalled();
       expect(mockRouterBack).not.toHaveBeenCalled();
-
-      alertSpy.mockRestore();
     });
 
     it('creates every question it holds and goes back', async () => {
@@ -819,7 +817,6 @@ describe('QuizAuthoringScreen', () => {
     });
 
     it('reports a failed save through the error alert', async () => {
-      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
 
       mockCreateQuestionMutateAsync.mockRejectedValue(
         new Error('No se pudo guardar el quiz')
@@ -842,10 +839,9 @@ describe('QuizAuthoringScreen', () => {
       fireEvent.press(screen.getByRole('button', { name: 'Guardar quiz' }));
 
       await waitFor(() => {
-        expect(alertSpy).toHaveBeenCalledWith(
-          'Error',
-          'No se pudo guardar el quiz'
-        );
+        expect(toasts()).toContainEqual(
+        expect.objectContaining({ title: 'Error', message: 'No se pudo guardar el quiz' })
+      );
       });
 
       expect(mockRouterBack).not.toHaveBeenCalled();
@@ -856,8 +852,6 @@ describe('QuizAuthoringScreen', () => {
             .accessibilityState?.busy
         ).toBe(false);
       });
-
-      alertSpy.mockRestore();
     });
 
     it('shows the busy state of the save while it runs', async () => {
