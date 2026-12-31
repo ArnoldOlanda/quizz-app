@@ -76,7 +76,7 @@ Si el correo ya estaba registrado pero sin activar, entrar con Google activa la 
 
 ### Compartir el código de una sala
 
-El botón **Compartir** del lobby manda el código y un link `https://<api>/join/<codigo>`, que WhatsApp y otras apps hacen tocable. Con el link verificado, Android abre la app directo y deja el código cargado en "Unirse con código" (no se une solo; si no hay sesión, espera al login).
+El botón **Compartir** del lobby manda el código y un link `https://<api>/join/<codigo>`, que WhatsApp y otras apps hacen tocable. Con el link verificado, Android abre la app directo y la persona entra a la sala sin tocar nada más; si no hay sesión, el código espera al login. Si ya estaba en el lobby de otra sala, sale de ella y entra a la del link; si estaba en una partida en curso, el link no la saca (se le avisa). Un código inválido o de una sala cerrada muestra el error y deja el código en el campo para reintentar.
 
 1. Sacá la huella SHA-256 del certificado con que se firma el APK (`eas credentials`, Android, keystore).
 2. En el API definí `ANDROID_APP_SHA256_FINGERPRINTS` con esa huella (varias, separadas por coma). El API la publica en `/.well-known/assetlinks.json`.
