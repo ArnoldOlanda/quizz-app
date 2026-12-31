@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
-import { Alert } from 'react-native';
 import { router } from 'expo-router';
 
 import { getSocket } from '@/lib';
 import { roomService } from '@/services/room.service';
 import { RoomStatus } from '@/types';
+import { toast } from '@/stores/toast.store';
 import { useGameStore } from '@/stores/game.store';
 import { useRoomStore } from '@/stores/room.store';
 
@@ -33,7 +33,7 @@ export function useRejoinOnReconnect() {
       useRoomStore.getState().clearRoom();
       useGameStore.getState().reset();
       router.replace('/(app)');
-      Alert.alert(
+      toast.info(
         'Saliste de la sala',
         'La partida ya empezó o la sala se cerró mientras no tenías conexión.'
       );

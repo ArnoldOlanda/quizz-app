@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -18,6 +17,7 @@ import {
   useUpdateQuestion,
 } from '@/hooks/use-quiz';
 import { getErrorMessage } from '@/lib';
+import { toast } from '@/stores/toast.store';
 import type { CreateQuestionFormData } from '@/schemas/quiz';
 import {
   colors,
@@ -182,7 +182,7 @@ export function QuizAuthoringScreen({
 
   const handleSave = async () => {
     if (questions.length === 0) {
-      Alert.alert('Error', isEdit ? EDIT_GUARD : CREATE_GUARD);
+      toast.error('Error', isEdit ? EDIT_GUARD : CREATE_GUARD);
       return;
     }
 
@@ -216,7 +216,7 @@ export function QuizAuthoringScreen({
 
       router.back();
     } catch (error) {
-      Alert.alert('Error', getErrorMessage(error));
+      toast.error('Error', getErrorMessage(error));
     } finally {
       setIsSaving(false);
     }

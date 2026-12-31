@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { Alert, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 import type { ReactTestInstance } from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import HomeScreen from '../index';
 import { useAuthStore } from '@/stores/auth.store';
 import { useRoomStore } from '@/stores/room.store';
 import { usePendingJoinStore } from '@/stores/pending-join.store';
+import { useToastStore } from '@/stores/toast.store';
 
 const mockFindByCode = jest.fn();
 const mockCreateRoom = jest.fn();
@@ -137,6 +138,12 @@ function styleOf(element: ReactTestInstance): ViewStyle {
 function codeInput() {
   return screen.getByLabelText('Código de sala');
 }
+
+const toasts = () => useToastStore.getState().toasts;
+
+beforeEach(() => {
+  useToastStore.setState({ toasts: [] });
+});
 
 describe('HomeScreen', () => {
   beforeEach(() => {
@@ -340,23 +347,21 @@ describe('HomeScreen', () => {
   });
 
   it('reports a link to a room that cannot be joined and keeps the code to retry', async () => {
-    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
     mockFindByCode.mockRejectedValue(new Error('Sala no encontrada'));
     usePendingJoinStore.setState({ code: 'QWER7890' });
 
     renderHome();
 
     await waitFor(() => {
-      expect(alertSpy).toHaveBeenCalledWith('Error', 'Sala no encontrada');
+      expect(toasts()).toContainEqual(
+        expect.objectContaining({ title: 'Error', message: 'Sala no encontrada' })
+      );
     });
     expect(mockRouterReplace).not.toHaveBeenCalled();
     expect(codeInput().props.value).toBe('QWER7890');
-
-    alertSpy.mockRestore();
   });
 
   it('keeps the alert behavior when the room service fails', async () => {
-    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
     mockFindByCode.mockRejectedValue(new Error('Sala no encontrada'));
 
     renderHome();
@@ -365,12 +370,12 @@ describe('HomeScreen', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Unirse' }));
 
     await waitFor(() => {
-      expect(alertSpy).toHaveBeenCalledWith('Error', 'Sala no encontrada');
+      expect(toasts()).toContainEqual(
+        expect.objectContaining({ title: 'Error', message: 'Sala no encontrada' })
+      );
     });
 
     expect(mockRouterReplace).not.toHaveBeenCalled();
-
-    alertSpy.mockRestore();
   });
 
   it('opens the quiz picker when creating a room', () => {

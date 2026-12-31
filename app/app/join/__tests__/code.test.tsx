@@ -1,4 +1,3 @@
-import { Alert } from 'react-native';
 import { render } from '@testing-library/react-native';
 
 import JoinLinkScreen from '../[code]';
@@ -6,6 +5,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { usePendingJoinStore } from '@/stores/pending-join.store';
 import { useRoomStore } from '@/stores/room.store';
 import { useGameStore } from '@/stores/game.store';
+import { useToastStore } from '@/stores/toast.store';
 
 const mockRedirect = jest.fn();
 const mockState: { code: string | undefined } = { code: 'ABCD1234' };
@@ -23,6 +23,13 @@ jest.mock('expo-router', () => ({
  * `com.arnoldolanda.quizzapp://join/<code>`: it hands the code to the home
  * screen, through login when there is no session.
  */
+
+const toasts = () => useToastStore.getState().toasts;
+
+beforeEach(() => {
+  useToastStore.setState({ toasts: [] });
+});
+
 describe('JoinLinkScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -59,7 +66,6 @@ describe('JoinLinkScreen', () => {
   });
 
   it('does not take the person out of a game in progress: warns and stays in the game', () => {
-    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
     useRoomStore.setState({ room: { id: 'room-1', roomCode: 'OLDROOM1' } as never });
     useGameStore.setState({ gameId: 'game-1', phase: 'question' });
 
@@ -67,12 +73,9 @@ describe('JoinLinkScreen', () => {
 
     expect(usePendingJoinStore.getState().code).toBeNull();
     expect(mockRedirect).toHaveBeenCalledWith('/(app)/game/play');
-    expect(alertSpy).toHaveBeenCalledWith(
-      'Ya estás en una partida',
-      expect.stringContaining('termine')
-    );
-
-    alertSpy.mockRestore();
+    expect(toasts()).toContainEqual(
+        expect.objectContaining({ title: 'Ya estás en una partida', message: expect.stringContaining('termine') })
+      );
   });
 
   it('upper-cases a code typed in lower case', () => {

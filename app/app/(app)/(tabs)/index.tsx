@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useMutation } from '@tanstack/react-query';
 
 import { useAuthStore } from '@/stores/auth.store';
 import { useRoomStore } from '@/stores/room.store';
 import { usePendingJoinStore } from '@/stores/pending-join.store';
+import { toast } from '@/stores/toast.store';
 import { useSocket } from '@/hooks/use-socket';
 import { useQuizzes } from '@/hooks/use-quiz';
 import { roomService } from '@/services/room.service';
@@ -76,7 +77,7 @@ export default function HomeScreen() {
         setJoinError(message);
         return;
       }
-      Alert.alert('Error', message);
+      toast.error('Error', message);
     },
   });
 
@@ -113,7 +114,7 @@ export default function HomeScreen() {
       router.replace('/(app)/room/lobby');
     },
     onError: (error) => {
-      Alert.alert('Error', getErrorMessage(error));
+      toast.error('Error', getErrorMessage(error));
     },
   });
 

@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Pressable,
   RefreshControl,
@@ -13,6 +12,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useQuizzes, useDeleteQuiz } from '@/hooks/use-quiz';
+import { confirm } from '@/stores/confirm.store';
 import { useQuizSheetStore } from '@/stores/quiz-sheet.store';
 import { Difficulty, type Quiz } from '@/types';
 import {
@@ -75,15 +75,16 @@ export default function QuizzesScreen() {
     openEditSheet(quiz.id);
   };
 
-  const handleDelete = (quiz: Quiz) => {
-    Alert.alert('Eliminar quiz', `¿Seguro que quieres eliminar "${quiz.name}"?`, [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Eliminar',
-        style: 'destructive',
-        onPress: () => deleteQuiz.mutate(quiz.id),
-      },
-    ]);
+  const handleDelete = async (quiz: Quiz) => {
+    const accepted = await confirm({
+      title: 'Eliminar quiz',
+      message: `¿Seguro que quieres eliminar "${quiz.name}"?`,
+      confirmLabel: 'Eliminar',
+      destructive: true,
+    });
+    if (accepted) {
+      deleteQuiz.mutate(quiz.id);
+    }
   };
 
   return (
