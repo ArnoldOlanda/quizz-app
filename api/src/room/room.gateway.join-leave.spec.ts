@@ -77,6 +77,34 @@ describe('RoomGateway join-room', () => {
 });
 
 describe('RoomGateway leave-room', () => {
+  it('does not hand the room to someone who is not in it', async () => {
+    const room = makeRoom({
+      status: RoomStatus.IN_PROGRESS,
+      players: [{ id: 'host', name: 'Host' }],
+    });
+    const { gateway, roomService, emit, socket } = make(room);
+    roomService.leaveRoom.mockRejectedValue(new BadRequestException('Sala no disponible para unirse'));
+
+    const result = await gateway.leaveRoom(dto, socket as never);
+
+    expect(result).toEqual({ error: 'Sala no disponible para unirse' });
+    expect(socket.leave).not.toHaveBeenCalled();
+    expect(emit).not.toHaveBeenCalled();
+  });
+
+  it('answers with the error when a WAITING room rejects the leave for another reason', async () => {
+    const { gateway, roomService, emit, socket, playerRooms } = make(makeRoom());
+    roomService.leaveRoom.mockRejectedValue(new BadRequestException('otra razón'));
+    playerRooms().set('s1', { roomCode: 'ROOM', playerId: 'p1' });
+
+    const result = await gateway.leaveRoom(dto, socket as never);
+
+    expect(result).toEqual({ error: 'otra razón' });
+    expect(socket.leave).not.toHaveBeenCalled();
+    expect(playerRooms().has('s1')).toBe(true);
+    expect(emit).not.toHaveBeenCalled();
+  });
+
   it.each([RoomStatus.IN_PROGRESS, RoomStatus.FINISHED])(
     'on a %s room does not throw, returns the room, leaves the socket room and emits no player-left',
     async (status) => {

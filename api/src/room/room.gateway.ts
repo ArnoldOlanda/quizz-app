@@ -102,7 +102,11 @@ export class RoomGateway implements OnGatewayInit, OnGatewayDisconnect {
       if (!(error instanceof BadRequestException)) return this.ackError(error);
       try {
         // Started/finished game: the roster must not change, just drop the socket.
+        // Only for a member of a room that already left WAITING; any other
+        // rejection (or a caller outside the room) keeps its original error.
         const current = await this.roomService.findOne(joinRoomDto.roomId);
+        const isMember = current.players.some((p) => p.id === userId);
+        if (current.status === RoomStatus.WAITING || !isMember) return this.ackError(error);
         this.playerRooms.delete(socket.id);
         socket.leave(current.roomCode);
         return current;
