@@ -1,0 +1,17 @@
+{
+  "arrangement": "free",
+  "positions": {
+    "01-ronda.html": {
+      "x": 190,
+      "y": 100
+    },
+    "02-quiza.html": {
+      "x": 1719,
+      "y": 40
+    },
+    "03-ocho.html": {
+      "x": 3247,
+      "y": 0
+    }
+  }
+}
