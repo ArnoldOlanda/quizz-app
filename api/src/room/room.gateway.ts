@@ -15,7 +15,7 @@ import { Server, Socket } from 'socket.io';
 import { CreateGameDto } from 'src/game/dto/create-game.dto';
 import { GameService } from 'src/game/game.service';
 import { CloseRoomDto } from './dto/close-room.dto';
-import { Logger } from '@nestjs/common';
+import { BadRequestException, HttpException, Logger } from '@nestjs/common';
 import { WsAuthService } from 'src/auth/ws/ws-auth.service';
 import { getSocketUser } from 'src/auth/ws/socket-user';
 
@@ -45,6 +45,11 @@ export class RoomGateway implements OnGatewayInit, OnGatewayDisconnect {
     return user.id;
   }
 
+  private ackError(error: unknown): never {
+    if (error instanceof HttpException) return { error: error.message } as never;
+    throw error;
+  }
+
   private assertHost(hostId: string | null | undefined, userId: string) {
     if (!hostId || hostId !== userId) {
       throw new WsException('Only the host can do this');
@@ -57,7 +62,13 @@ export class RoomGateway implements OnGatewayInit, OnGatewayDisconnect {
     @ConnectedSocket() socket: Socket,
   ) {
     const userId = this.requireUserId(socket);
-    const room = await this.roomService.joinRoom({ roomId: joinRoomDto.roomId, userId });
+    let room: Awaited<ReturnType<RoomService['joinRoom']>>;
+    try {
+      room = await this.roomService.joinRoom({ roomId: joinRoomDto.roomId, userId });
+    } catch (error) {
+      // Throwing sends no ack and the app's emit() would hang: answer with { error }.
+      return this.ackError(error);
+    }
 
     // Track player connection
     this.playerRooms.set(socket.id, {
@@ -84,7 +95,21 @@ export class RoomGateway implements OnGatewayInit, OnGatewayDisconnect {
     @ConnectedSocket() socket: Socket,
   ) {
     const userId = this.requireUserId(socket);
-    const room = await this.roomService.leaveRoom({ roomId: joinRoomDto.roomId, userId });
+    let room: Awaited<ReturnType<RoomService['leaveRoom']>>;
+    try {
+      room = await this.roomService.leaveRoom({ roomId: joinRoomDto.roomId, userId });
+    } catch (error) {
+      if (!(error instanceof BadRequestException)) return this.ackError(error);
+      try {
+        // Started/finished game: the roster must not change, just drop the socket.
+        const current = await this.roomService.findOne(joinRoomDto.roomId);
+        this.playerRooms.delete(socket.id);
+        socket.leave(current.roomCode);
+        return current;
+      } catch (lookupError) {
+        return this.ackError(lookupError);
+      }
+    }
 
     // Remove player from tracking
     this.playerRooms.delete(socket.id);

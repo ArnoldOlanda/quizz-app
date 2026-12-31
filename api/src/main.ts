@@ -15,13 +15,13 @@ import type { Server, ServerOptions } from 'socket.io';
 
 // Both gateways (@WebSocketGateway() with no port) share ONE socket.io server created
 // by this adapter, so these options apply to room and game sockets alike. Detect a
-// silent network loss in ~20 s instead of the ~45 s default (25 s + 20 s).
+// silent network loss in ~10 s instead of the ~45 s default (25 s + 20 s).
 class HeartbeatIoAdapter extends IoAdapter {
   createIOServer(port: number, options?: ServerOptions): Server {
     return super.createIOServer(port, {
       ...options,
-      pingInterval: 10000,
-      pingTimeout: 10000,
+      pingInterval: 5000,
+      pingTimeout: 5000,
     }) as Server;
   }
 }
