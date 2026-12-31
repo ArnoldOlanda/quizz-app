@@ -28,6 +28,13 @@ const mockEmit = jest.fn();
 const mockRouterPush = jest.fn();
 const mockRouterReplace = jest.fn();
 const mockSocketHandlers: Record<string, (data: unknown) => void> = {};
+const mockPlaySoundEffect = jest.fn();
+const mockUseBackgroundMusic = jest.fn();
+
+jest.mock('@/hooks/use-audio', () => ({
+  playSoundEffect: (...args: unknown[]) => mockPlaySoundEffect(...args),
+  useBackgroundMusic: (...args: unknown[]) => mockUseBackgroundMusic(...args),
+}));
 
 jest.mock('@/hooks/use-socket', () => ({
   useSocket: () => ({
@@ -541,6 +548,119 @@ describe('PlayScreen', () => {
     expect(errorSpy).toHaveBeenCalledWith('Error submitting answer:', failure);
 
     errorSpy.mockRestore();
+  });
+
+  describe('sound', () => {
+    it('plays the question music while the round is on screen', () => {
+      renderPlay();
+
+      expect(mockUseBackgroundMusic).toHaveBeenCalledWith('question');
+    });
+
+    it('plays the lock effect once when the player answers', async () => {
+      renderPlay();
+
+      await act(async () => {
+        fireEvent.press(screen.getByRole('button', { name: /Opción B: Lyon/ }));
+        await Promise.resolve();
+      });
+
+      expect(mockPlaySoundEffect).toHaveBeenCalledTimes(1);
+      expect(mockPlaySoundEffect).toHaveBeenCalledWith('answerLocked');
+    });
+
+    it('plays nothing for an answer that is not accepted', async () => {
+      useGameStore.setState({ questionClosed: true });
+      renderPlay();
+
+      await act(async () => {
+        fireEvent.press(screen.getByRole('button', { name: /Opción B: Lyon/ }));
+        await Promise.resolve();
+      });
+
+      expect(mockPlaySoundEffect).not.toHaveBeenCalled();
+    });
+
+    it('plays the start effect when a question starts', () => {
+      renderPlay();
+
+      act(() => {
+        mockSocketHandlers['question-started']?.({
+          questionNumber: 3,
+          question: {
+            id: 'question-9',
+            text: '¿2+2?',
+            options: ['3', '4', '5', '6'],
+            timeLimit: 30,
+          },
+          timeRemaining: 30,
+        });
+      });
+
+      expect(mockPlaySoundEffect).toHaveBeenCalledWith('questionStart');
+    });
+
+    it('ticks in the last five seconds while the player has not answered', () => {
+      renderPlay();
+
+      act(() => {
+        mockSocketHandlers['timer-update']?.({ timeRemaining: 5 });
+      });
+
+      expect(mockPlaySoundEffect).toHaveBeenCalledWith('tick');
+    });
+
+    it('does not tick before the last five seconds', () => {
+      renderPlay();
+
+      act(() => {
+        mockSocketHandlers['timer-update']?.({ timeRemaining: 6 });
+      });
+
+      expect(mockPlaySoundEffect).not.toHaveBeenCalled();
+    });
+
+    it('does not tick when the time is up', () => {
+      renderPlay();
+
+      act(() => {
+        mockSocketHandlers['timer-update']?.({ timeRemaining: 0 });
+      });
+
+      expect(mockPlaySoundEffect).not.toHaveBeenCalled();
+    });
+
+    it('does not tick for a player who already answered', () => {
+      useGameStore.setState({ answerSubmitted: true, myAnswer: AnswerOptionValue.B });
+      renderPlay();
+
+      act(() => {
+        mockSocketHandlers['timer-update']?.({ timeRemaining: 3 });
+      });
+
+      expect(mockPlaySoundEffect).not.toHaveBeenCalled();
+    });
+
+    it('plays the closing effect when the game ends', () => {
+      renderPlay();
+
+      act(() => {
+        mockSocketHandlers['game-ended']?.({
+          gameId: 'game-1',
+          endedAt: '2026-01-01T00:00:00.000Z',
+          finalLeaderboard: FINAL_LEADERBOARD,
+          statistics: { totalQuestions: 10, averageScore: 70 },
+        });
+      });
+
+      expect(mockPlaySoundEffect).toHaveBeenCalledWith('gameEnd');
+    });
+
+    it('plays no effect that says whether an answer was right', () => {
+      expect(sourceOfScreen()).not.toMatch(
+        /playSoundEffect\('(correct|wrong|incorrect)/i
+      );
+    });
   });
 
   it('reads every color and type value from the design tokens', () => {

@@ -16,6 +16,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { useRoomStore } from '@/stores/room.store';
 import { useGameStore } from '@/stores/game.store';
 import { buildRoomShareMessage } from '@/lib/room-share';
+import { useBackgroundMusic } from '@/hooks/use-audio';
 import type { GameStartedEvent } from '@/types';
 import {
   colors,
@@ -56,6 +57,7 @@ export default function LobbyScreen() {
   const { setGameId, setTotalQuestions } = useGameStore();
   const { on, emit } = useSocket();
   const isFocused = useIsFocused();
+  useBackgroundMusic('lobby');
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 

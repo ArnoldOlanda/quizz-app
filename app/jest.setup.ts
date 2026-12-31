@@ -33,3 +33,17 @@ jest.mock('@react-native-google-signin/google-signin', () => ({
     signOut: jest.fn().mockResolvedValue(null),
   },
 }));
+
+// expo-audio is a native module with no JS implementation: screens that play
+// sounds import it through lib/audio, so every suite gets an inert player.
+jest.mock("expo-audio", () => ({
+  createAudioPlayer: () => ({
+    loop: false,
+    volume: 1,
+    play: () => {},
+    pause: () => {},
+    remove: () => {},
+    seekTo: () => Promise.resolve(),
+  }),
+  setAudioModeAsync: () => Promise.resolve(),
+}));

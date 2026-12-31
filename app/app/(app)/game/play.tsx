@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useIsFocused } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { playSoundEffect, useBackgroundMusic } from '@/hooks/use-audio';
 import { useSocket } from '@/hooks/use-socket';
 import { useAuthStore } from '@/stores/auth.store';
 import { useRoomStore } from '@/stores/room.store';
@@ -29,6 +30,9 @@ import {
 import { EmptyState } from '@/components/ui/empty-state';
 import { RondaRail } from '@/components/ui/ronda-rail';
 import { Surface } from '@/components/ui/surface';
+
+/** The countdown starts ticking when this many seconds are left. */
+const LAST_SECONDS = 5;
 
 /** Seconds elapsed since `startMs`; read in the answer handler, never while rendering. */
 function secondsSince(startMs: number): number {
@@ -60,6 +64,7 @@ export default function PlayScreen() {
   const insets = useSafeAreaInsets();
   const { on, emit } = useSocket();
   const isFocused = useIsFocused();
+  useBackgroundMusic('question');
   // Only read when answering, never rendered: a ref keeps render pure.
   const questionStartTime = useRef<number>(0);
 
@@ -85,10 +90,19 @@ export default function PlayScreen() {
       };
       useGameStore.getState().startQuestion(question, data.questionNumber - 1, data.question.timeLimit);
       questionStartTime.current = Date.now();
+      playSoundEffect('questionStart');
     });
 
     const unsubTimerUpdate = on('timer-update', (data: { timeRemaining: number }) => {
       useGameStore.getState().updateTimer(data.timeRemaining);
+      // A tick for the last seconds, only for who is still deciding.
+      if (
+        data.timeRemaining > 0 &&
+        data.timeRemaining <= LAST_SECONDS &&
+        !useGameStore.getState().answerSubmitted
+      ) {
+        playSoundEffect('tick');
+      }
     });
 
     // The question only closes the input: correctness is shown at the end.
@@ -102,6 +116,7 @@ export default function PlayScreen() {
 
     const unsubGameEnded = on('game-ended', (data: GameEndedEvent) => {
       useGameStore.getState().endGame(data.statistics);
+      playSoundEffect('gameEnd');
       useGameStore.getState().setFinalLeaderboard(data.finalLeaderboard);
       router.push('/(app)/game/results');
     });
@@ -123,6 +138,7 @@ export default function PlayScreen() {
     const timeElapsed = secondsSince(questionStartTime.current);
 
     useGameStore.getState().submitAnswer(option);
+    playSoundEffect('answerLocked');
 
     try {
       await emit('submit-answer', {
