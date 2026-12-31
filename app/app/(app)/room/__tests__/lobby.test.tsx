@@ -31,6 +31,11 @@ const mockRouterPush = jest.fn();
 const mockRouterReplace = jest.fn();
 const mockSocketHandlers: Record<string, (data: unknown) => void> = {};
 const mockSetStringAsync = jest.fn();
+const mockUseBackgroundMusic = jest.fn();
+
+jest.mock('@/hooks/use-audio', () => ({
+  useBackgroundMusic: (...args: unknown[]) => mockUseBackgroundMusic(...args),
+}));
 
 jest.mock('expo-clipboard', () => ({
   setStringAsync: (...args: unknown[]) => mockSetStringAsync(...args),
@@ -188,6 +193,12 @@ describe('LobbyScreen', () => {
       });
       shareSpy.mockRestore();
     });
+  });
+
+  it('plays the lobby music while the room waits', () => {
+    renderLobby();
+
+    expect(mockUseBackgroundMusic).toHaveBeenCalledWith('lobby');
   });
 
   it('shows the compact header with the screen title and the selected quiz name', () => {

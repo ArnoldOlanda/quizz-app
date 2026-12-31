@@ -16,7 +16,9 @@ import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
 import { queryClient, tokenStorage } from '@/lib';
+import { configureAudio } from '@/lib/audio';
 import { useAuthStore } from '@/stores/auth.store';
+import { useAudioSettingsStore } from '@/stores/audio-settings.store';
 import { colors, fontFamilies } from '@/constants/design-system';
 import { navigationTheme } from '@/theme/navigation';
 
@@ -43,6 +45,13 @@ export default function RootLayout() {
     }
     loadInitialAuth();
   }, [hydrate]);
+
+  // The audio mode and the stored music/effects choice are ready before any
+  // screen asks for a sound.
+  useEffect(() => {
+    void configureAudio();
+    void useAudioSettingsStore.getState().hydrate();
+  }, []);
 
   // Screens must not lay out before the typeface exists: Android measures the
   // text with the fallback font and then clips it once Space Grotesk is wider.

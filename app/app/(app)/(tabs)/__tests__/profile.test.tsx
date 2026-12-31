@@ -4,6 +4,14 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import ProfileScreen from '../profile';
 import type { User } from '@/types';
+import { useAudioSettingsStore } from '@/stores/audio-settings.store';
+
+jest.mock('@/lib/audio-settings-storage', () => ({
+  audioSettingsStorage: {
+    save: jest.fn().mockResolvedValue(undefined),
+    load: jest.fn().mockResolvedValue({ musicEnabled: true, sfxEnabled: true }),
+  },
+}));
 
 const mockLogout = jest.fn();
 const mockAuthState: { user: User | null } = { user: null };
@@ -176,6 +184,7 @@ beforeEach(() => {
   mockStatsState.data = STATS;
   mockStatsState.isLoading = false;
   mockStatsState.isError = false;
+  useAudioSettingsStore.setState({ musicEnabled: true, sfxEnabled: true });
 });
 
 describe('ProfileScreen', () => {
@@ -244,6 +253,58 @@ describe('ProfileScreen', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Historial de partidas' }));
 
     expect(mockPush).toHaveBeenCalledWith('/(app)/game/history');
+  });
+
+  describe('sound settings', () => {
+    it('shows the title and both labels', () => {
+      renderProfile();
+
+      expect(screen.getByTestId('profile-audio')).toBeTruthy();
+      expect(screen.getByText('Sonido')).toBeTruthy();
+      expect(screen.getByText('Música de fondo')).toBeTruthy();
+      expect(screen.getByText('Efectos de sonido')).toBeTruthy();
+    });
+
+    it('reflects the stored values, both on by default', () => {
+      renderProfile();
+
+      expect(screen.getByTestId('profile-audio-music').props.value).toBe(true);
+      expect(screen.getByTestId('profile-audio-sfx').props.value).toBe(true);
+    });
+
+    it('reflects the switches being off in the store', () => {
+      useAudioSettingsStore.setState({ musicEnabled: false, sfxEnabled: false });
+
+      renderProfile();
+
+      expect(screen.getByTestId('profile-audio-music').props.value).toBe(false);
+      expect(screen.getByTestId('profile-audio-sfx').props.value).toBe(false);
+    });
+
+    it('exposes both as labelled switches', () => {
+      renderProfile();
+
+      expect(screen.getByRole('switch', { name: 'Música de fondo' })).toBeTruthy();
+      expect(screen.getByRole('switch', { name: 'Efectos de sonido' })).toBeTruthy();
+    });
+
+    it('toggling the music updates only musicEnabled', () => {
+      renderProfile();
+
+      fireEvent(screen.getByTestId('profile-audio-music'), 'valueChange', false);
+
+      expect(useAudioSettingsStore.getState().musicEnabled).toBe(false);
+      expect(useAudioSettingsStore.getState().sfxEnabled).toBe(true);
+    });
+
+    it('toggling the effects updates only sfxEnabled', () => {
+      renderProfile();
+
+      fireEvent(screen.getByTestId('profile-audio-sfx'), 'valueChange', false);
+
+      expect(useAudioSettingsStore.getState().sfxEnabled).toBe(false);
+      expect(useAudioSettingsStore.getState().musicEnabled).toBe(true);
+    });
   });
 
   describe('statistics', () => {

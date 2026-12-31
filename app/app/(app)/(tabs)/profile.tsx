@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Pressable,
   StyleSheet,
+  Switch,
   Text,
   View,
 } from 'react-native';
@@ -12,6 +13,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 
 import { useAuthStore } from '@/stores/auth.store';
+import { useAudioSettingsStore } from '@/stores/audio-settings.store';
 import { useMyStatistics } from '@/services/answer.service';
 import { useUploadAvatar } from '@/services/user.service';
 import {
@@ -31,6 +33,34 @@ const EDIT_SIZE = 36;
 /** "1,4 s" from milliseconds, with the decimal comma of the audience. */
 function formatSeconds(milliseconds: number): string {
   return `${(milliseconds / 1000).toFixed(1).replace('.', ',')} s`;
+}
+
+function SoundRow({
+  testID,
+  label,
+  value,
+  onValueChange,
+}: {
+  testID: string;
+  label: string;
+  value: boolean;
+  onValueChange: (value: boolean) => void;
+}) {
+  return (
+    <View style={styles.soundRow}>
+      <Text style={styles.soundLabel}>{label}</Text>
+      <Switch
+        testID={testID}
+        accessibilityRole="switch"
+        accessibilityLabel={label}
+        value={value}
+        onValueChange={onValueChange}
+        trackColor={{ false: colors.border, true: colors.accent }}
+        thumbColor={colors.text}
+        ios_backgroundColor={colors.border}
+      />
+    </View>
+  );
 }
 
 function Figure({ value, label }: { value: string; label: string }) {
@@ -54,6 +84,11 @@ export default function ProfileScreen() {
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const { data: stats, isLoading, isError, refetch } = useMyStatistics();
+
+  const musicEnabled = useAudioSettingsStore((s) => s.musicEnabled);
+  const sfxEnabled = useAudioSettingsStore((s) => s.sfxEnabled);
+  const setMusicEnabled = useAudioSettingsStore((s) => s.setMusicEnabled);
+  const setSfxEnabled = useAudioSettingsStore((s) => s.setSfxEnabled);
 
   const name = user?.name ?? 'Usuario';
   const email = user?.email ?? '';
@@ -189,6 +224,23 @@ export default function ProfileScreen() {
           }}
         />
 
+        <Surface testID="profile-audio" style={styles.upcoming}>
+          <Text style={styles.upcomingTitle}>Sonido</Text>
+
+          <SoundRow
+            testID="profile-audio-music"
+            label="Música de fondo"
+            value={musicEnabled}
+            onValueChange={setMusicEnabled}
+          />
+          <SoundRow
+            testID="profile-audio-sfx"
+            label="Efectos de sonido"
+            value={sfxEnabled}
+            onValueChange={setSfxEnabled}
+          />
+        </Surface>
+
         <Surface style={styles.upcoming}>
           <Text style={styles.upcomingTitle}>Próximamente</Text>
 
@@ -309,6 +361,19 @@ const styles = StyleSheet.create({
   },
   figureLabel: {
     color: colors.textMuted,
+    fontFamily: fontFamilies.regular,
+    fontSize: fontSizes.body,
+    fontWeight: fontWeights.regular,
+  },
+  soundRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  soundLabel: {
+    color: colors.text,
+    flexShrink: 1,
     fontFamily: fontFamilies.regular,
     fontSize: fontSizes.body,
     fontWeight: fontWeights.regular,
